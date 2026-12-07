@@ -48,7 +48,7 @@ fs.writeFileSync(lockFile, JSON.stringify(lock, null, 2) + '\n');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'bc-vendor-'));
 fs.writeFileSync(path.join(tmp, 'package.json'), '{"name":"bc-vendor","private":true}');
 const specs = [...Object.entries(CORE), ...Object.entries(lock)].map(([p, v]) => `${p}@${v}`);
-run(`npm install --no-audit --no-fund --save-exact ${specs.map(s => `"${s}"`).join(' ')}`, { cwd: tmp });
+run(`npm install --ignore-scripts --no-audit --no-fund --save-exact ${specs.map(s => `"${s}"`).join(' ')}`, { cwd: tmp });
 const NM = path.join(tmp, 'node_modules');
 const cp = (from, to) => { mk(path.dirname(to)); fs.cpSync(from, to, { recursive: true }); };
 const first = (...c) => c.find(p => fs.existsSync(p));
