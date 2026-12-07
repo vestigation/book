@@ -1,5 +1,5 @@
 {
- "version": "2026-12-07T11:14:47.467Z",
+ "version": "2026-12-07T21:32:23.000Z",
  "packs": {
   "essentials": {
    "label": "App essentials",
@@ -7,11 +7,15 @@
    "files": [
     {
      "url": "index.html",
-     "size": 573748
+     "size": 624127
     },
     {
      "url": "manifest.webmanifest",
      "size": 522
+    },
+    {
+     "url": "offline-manifest.json",
+     "size": 42424
     },
     {
      "url": "icons/apple-touch-icon.png",
