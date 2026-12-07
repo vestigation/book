@@ -8430,7 +8430,7 @@ body.marking #book .pg-body mark.hl::selection { background:color-mix(in srgb,va
 .bc-dot{position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#52525b;box-shadow:0 0 0 1.5px var(--bg-panel)}
 #bcOffBtn[data-s=ok] .bc-dot{background:#fff}#bcOffBtn[data-s=upd] .bc-dot{background:#5b9bff}#bcOffBtn[data-s=off] .bc-dot{background:#f59e0b}
 #bcOffPill{display:none;margin-left:10px;color:#f59e0b;border-color:rgba(245,158,11,.35)}body.bc-offline #bcOffPill{display:inline-flex}
-#bcOffModal .mx-dlg{width:min(640px,95vw)!important;height:min(720px,92vh)!important}
+
 #bcOffModal .mx-col{padding:16px 20px 24px}
 #bcOffModal .mx-bd{display:block;overflow:auto}
 .bco-sec{font:600 10.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:18px 0 8px}.bco-sec:first-child{margin-top:0}
@@ -8451,6 +8451,44 @@ body.marking #book .pg-body mark.hl::selection { background:color-mix(in srgb,va
 .toast-box.bc-pop button.x{background:transparent;color:#a1a1aa;padding:5px 6px}
 @media (pointer:coarse){#bcOffModal .insp-action-btn,#bcOffModal .tm-footer-btn-use{min-height:44px}#bcOffBtn{min-width:44px;min-height:44px}}
 @media (max-width:767.98px){#bcOffModal{align-items:flex-end}#bcOffModal .mx-dlg{width:100%!important;height:88dvh!important;border-radius:18px 18px 0 0}}
+
+#bcOffBtn{width:auto!important;padding:0 12px 0 10px!important;display:inline-flex;align-items:center;gap:7px}.bc-lbl{font:600 12px Inter,sans-serif;white-space:nowrap}
+@media (max-width:1180px){.bc-lbl{display:none}#bcOffBtn{padding:0!important;width:auto}}
+#bcOffModal .mx-dlg{width:min(900px,96vw)!important;height:min(860px,94vh)!important}
+#bcOffModal .mx-col{padding:22px 28px 28px}
+.bco-hero{display:flex;gap:18px;align-items:center;padding:20px;border-radius:14px;border:1px solid var(--border-color);background:radial-gradient(120% 140% at 0 0,rgba(59,130,246,.18),transparent 60%),var(--bg-panel);margin-bottom:16px}
+.bco-logo{flex:none;width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:#18181b;box-shadow:0 6px 18px -6px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.06)}
+.bco-hero h2{font:700 20px/1.25 Inter,sans-serif;margin:0 0 6px;color:var(--text-main)}.bco-hero p{margin:0;font-size:13px;line-height:1.55;color:var(--text-secondary)}
+.bco-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px;padding:0}
+.bco-steps li{display:flex;flex-direction:column;gap:1px;padding:10px 12px 10px 46px;position:relative;border-radius:10px;border:1px solid var(--border-color);font-size:11.5px;color:var(--text-muted)}
+.bco-steps li>i{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 12px Inter,sans-serif;font-style:normal;background:#27272a;color:#a1a1aa}
+.bco-steps b{font-size:13px;color:var(--text-main)}
+.bco-steps li.now{border-color:rgba(91,155,255,.6)}.bco-steps li.now>i{background:#3b82f6;color:#fff}.bco-steps li.done>i{background:#10b981;color:#fff}
+.bco-sec{display:flex;align-items:center;justify-content:space-between;font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);margin:24px 0 10px}
+.bco-sec .insp-action-btn{width:auto;height:28px;padding:0 12px;text-transform:none;letter-spacing:0}
+.bco-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bco-card{position:relative;display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:14px;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-panel)}
+.bco-card.saved{border-color:rgba(16,185,129,.4)}.bco-card.run{border-color:rgba(91,155,255,.7)}
+.bco-card.prot{margin-bottom:10px}.bco-card+.bco-card{margin-top:10px}.bco-grid .bco-card+.bco-card{margin-top:0}
+.bco-ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:24px}
+.t-blue{background:rgba(59,130,246,.16);color:#7db1ff}.t-green{background:rgba(16,185,129,.16);color:#34d399}.t-violet{background:rgba(139,92,246,.18);color:#a78bfa}.t-amber{background:rgba(245,158,11,.16);color:#fbbf24}
+.bco-tx{min-width:0;display:flex;flex-direction:column;gap:3px}.bco-tx b{font-size:13.5px;color:var(--text-main)}.bco-tx span{font-size:12px;line-height:1.45;color:var(--text-secondary)}
+.bco-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}.bco-side em{font:500 11px 'JetBrains Mono',monospace;font-style:normal;color:var(--text-muted)}
+.bco-side .insp-action-btn{width:auto;height:28px;padding:0 12px}
+.bco-chip{font:600 10.5px Inter,sans-serif;padding:3px 8px;border-radius:99px;background:#27272a;color:#a1a1aa;white-space:nowrap}.bco-chip.ok{background:rgba(16,185,129,.16);color:#34d399}
+.bco-card .exp-prog-wrap{display:none;grid-column:1/-1;margin:2px 0 0}.bco-card.run .exp-prog-wrap{display:block}
+.bco-card .bco-seg{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;padding:0;background:none}
+.bco-seg button{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;height:auto!important;padding:8px 12px!important;text-align:left}.bco-seg small{font-size:10.5px;opacity:.7;font-weight:400}
+.bco-cat{display:flex;align-items:center;gap:8px;font:600 12px Inter,sans-serif;color:var(--text-secondary);margin:14px 0 6px}
+.bco-book{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--border-color);margin-bottom:5px;background:var(--bg-panel);font-size:12.5px}
+.bco-book span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bco-book em{font:500 11px 'JetBrains Mono',monospace;font-style:normal;color:var(--text-muted)}
+.bco-book .insp-action-btn{width:auto;height:28px;padding:0 12px}
+.bco-foot{font-size:11.5px;color:var(--text-muted);margin:18px 2px 0;line-height:1.5}.bco-foot b{color:var(--text-secondary)}
+.bco-sum{display:flex;flex-direction:column;font-size:13px;color:var(--text-main)}.bco-sum small{font-size:11px;color:var(--text-muted)}
+.bco-go{height:42px!important;padding:0 20px!important;font-size:13.5px}
+.bco-spin{display:inline-block;animation:gpu-spin 1s linear infinite;margin-right:6px}
+#bcOffModal .mx-ft{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 28px}
+@media (max-width:767.98px){.bco-grid{grid-template-columns:1fr}.bco-steps{grid-template-columns:1fr}.bco-hero{flex-direction:column;align-items:flex-start}#bcOffModal .mx-col{padding:16px}.bco-card{grid-template-columns:44px 1fr auto}}
 </style>
 <script id="bc-offline-js">
 (() => {
@@ -8462,7 +8500,7 @@ const persistRec = () => { try { localStorage.setItem(LS, JSON.stringify(rec)); 
 const abs = p => new URL(p, document.baseURI).href;
 const secure = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const mb = b => b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(b >= 1.05e7 ? 0 : 1) + ' MB' : b >= 1024 ? Math.round(b / 1024) + ' KB' : b + ' B';
-const S = { man: null, cached: new Set(), sizes: {}, sel: { essentials: true }, bookSel: new Set(), running: null, err: null, upd: false, deferred: null, persisted: null, est: null, progress: {}, pending: {}, voiceMode: (App.st.kokoroMode === 'cpu' || !navigator.gpu) ? 'cpu' : 'auto', reg: null };
+const S = { man: null, cached: new Set(), sizes: {}, sel: { essentials: true, 'ocr-eng': true }, bookSel: new Set(), running: null, err: null, upd: false, deferred: null, persisted: null, est: null, progress: {}, pending: {}, voiceMode: (App.st.kokoroMode === 'cpu' || !navigator.gpu) ? 'cpu' : 'auto', reg: null };
 const variantOf = m => (m === 'cpu' || !navigator.gpu) ? 'CPU' : 'GPU';
 const once = {};
 const BC = window.BCOffline = {
@@ -8515,8 +8553,8 @@ function pop(id, html, bottom) {
 
 /* ---------- header button, dot, pill ---------- */
 const btn = document.createElement('button');
-btn.className = 'zoom-btn'; btn.id = 'bcOffBtn'; btn.title = 'Make available offline'; btn.setAttribute('aria-label', 'Make available offline');
-btn.innerHTML = '<i class="ti ti-cloud-download"></i><i class="bc-dot"></i>'; btn.onclick = () => openOffline();
+btn.className = 'zoom-btn'; btn.id = 'bcOffBtn'; btn.title = 'Use Bookcraft without internet'; btn.setAttribute('aria-label', 'Make available offline');
+btn.innerHTML = '<i class="ti ti-cloud-download"></i><span class="bc-lbl">Use offline</span><i class="bc-dot"></i>'; btn.onclick = () => openOffline();
 const bar0 = $('#actBar'); if (bar0) bar0.appendChild(btn); else $('.header-right').prepend(btn);
 const pill = document.createElement('span'); pill.id = 'bcOffPill'; pill.className = 'tl-pill-meta'; pill.textContent = 'Offline'; pill.setAttribute('role', 'status');
 ($('.header-left')||document.body).appendChild(pill);
@@ -8589,7 +8627,9 @@ async function run(force) {
     const urls = [...S.bookSel].map(i => (Books.list || [])[i]).filter(Boolean).map(e => abs(e.url)).filter(u => !S.cached.has(u));
     if (urls.length && !S.running.cancel) { S.running.pack = 'books'; render(); await sendPack('books', urls); S.bookSel.clear(); }
   } catch (e) { S.err = friendly(e); }
-  S.running = null; S.progress = {}; await refresh(); render();
+  S.running = null; S.progress = {};
+  try { if (essentialsOn() && navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) { S.persisted = await navigator.storage.persist(); } } catch (e) {}
+  await refresh(); render();
 }
 function cancel() { if (!S.running) return; S.running.cancel = true; if (S.running.pack) post({ type: 'CANCEL', pack: S.running.pack }); if (S.running.pack === 'voice') { Kokoro.reset(); } }
 async function removePack(id) {
@@ -8604,7 +8644,7 @@ async function removePack(id) {
 async function removeBook(i) { const e = Books.list[i]; try { await call({ type: 'REMOVE', pack: 'books', urls: [abs(e.url)] }); } catch (x) { S.err = friendly(x); } await refresh(); if (App.comp === 'Books') renderRight(); }
 
 /* ---------- modal ---------- */
-document.body.insertAdjacentHTML('beforeend', '<div class="modal-overlay" id="bcOffModal" onclick="if(event.target===this)closeModals()"><div class="tm-dialog mx-dlg" role="dialog" aria-modal="true" aria-labelledby="bcoT"><div class="mx-hd"><div class="mx-ttl"><b id="bcoT">Offline mode</b><span>Use Bookcraft without internet</span></div><button class="insp-head-btn" onclick="closeModals()" aria-label="Close"><i class="ti ti-x"></i></button></div><div class="mx-bd"><div class="mx-col"></div></div><div class="mx-ft"></div></div></div>');
+document.body.insertAdjacentHTML('beforeend', '<div class="modal-overlay" id="bcOffModal" onclick="if(event.target===this)closeModals()"><div class="tm-dialog mx-dlg" role="dialog" aria-modal="true" aria-labelledby="bcoT"><div class="mx-hd"><div class="mx-ttl"><b id="bcoT">Offline mode</b><span>Save Bookcraft to this device</span></div><button class="insp-head-btn" onclick="closeModals()" aria-label="Close"><i class="ti ti-x"></i></button></div><div class="mx-bd"><div class="mx-col"></div></div><div class="mx-ft"></div></div></div>');
 const modal = $('#bcOffModal'), isOpen = () => modal.style.display === 'flex';
 async function openOffline() {
   closeModals(); modal.style.display = 'flex'; render();
@@ -8616,44 +8656,48 @@ window.openOffline = openOffline;
 function bar(id) { const b = $('#bco-bar-' + id); if (b) b.style.width = Math.round((S.progress[id] || 0) * 100) + '%'; }
 function render() {
   const col = $('#bcOffModal .mx-col'), ft = $('#bcOffModal .mx-ft'); if (!col) return;
-  const run_ = !!S.running, esc_ = esc;
+  const run_ = !!S.running;
   const used = S.est && S.est.usage || 0, quota = S.est && S.est.quota || 0;
-  const row = (ic, name, sub, size, ctl, id, extra = '') => `<div class="bco-item${run_ && S.running.pack === id ? ' run' : ''}"><div class="row-item bco-row"><i class="ti ti-${ic}"></i><span class="ri-text">${name}<small>${sub}</small></span><em>${size || ''}</em>${ctl}</div>${id ? `<div class="exp-prog-wrap"><div class="exp-prog-bar" id="bco-bar-${id}" style="width:${Math.round((S.progress[id] || 0) * 100)}%"></div></div>` : ''}${extra}</div>`;
-  const sw_ = (id, label) => `<button class="switch ${S.sel[id] ? 'on' : ''}" role="switch" aria-checked="${!!S.sel[id]}" aria-label="Select ${label}" data-act="toggle:${id}" ${run_ ? 'disabled' : ''}><i></i></button>`;
-  const rm = id => `<button class="insp-action-btn" data-act="remove:${id}" ${run_ ? 'disabled' : ''}>Remove</button>`;
-  let h = '';
-  if (S.err) h += `<div class="bco-err" role="alert"><i class="ti ti-alert-circle"></i><span>${esc_(S.err)}</span>${secure ? '<button class="insp-action-btn" data-act="run">Retry</button>' : ''}</div>`;
-  if (!secure) h += '<p class="bco-note">Offline mode needs the app to be served over HTTPS or localhost.</p>';
-  if (S.manErr) h += '<p class="bco-note">offline-manifest.json was not found. Run <code>node scripts/build-vendor.mjs</code>.</p>';
-  h += '<div class="bco-sec">Storage</div><div class="bco-item bco-meter"><div class="exp-prog-wrap"><div class="exp-prog-bar" style="width:' + (quota ? Math.min(100, used / quota * 100) : 0) + '%"></div></div><p class="bco-note" style="margin-top:0">' + (quota ? `Using ${mb(used)} of ${mb(quota)}` : 'Storage usage is not available in this browser') + '</p></div>';
-  h += row('lock', 'Keep this data on my device', S.persisted === true ? 'Granted. The browser will not clear it automatically.' : S.persisted === false ? 'Not granted yet. The browser may clear it when space runs low.' : 'Not supported here', '', `<button class="switch ${S.persisted ? 'on' : ''}" role="switch" aria-checked="${!!S.persisted}" aria-label="Keep this data on my device" data-act="persist"><i></i></button>`, '');
-  if (S.upd) h += row('refresh', 'Update ready', 'A new version is waiting.', '', '<button class="insp-action-btn" data-act="reload">Reload</button>', '');
-  if (S.deferred) h += row('device-mobile-down', 'Install Bookcraft', 'Add it to your home screen or desktop.', '', '<button class="insp-action-btn" data-act="install">Install</button>', '');
-  else if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches) h += '<p class="bco-note">On iPhone and iPad: Share → Add to Home Screen. Safari clears site data after about 7 days unused unless the app is installed.</p>';
-  h += '<div class="bco-sec">Packs</div>';
-  const ess = packOn('essentials');
-  h += row('app-window', 'App essentials', 'Required · fonts, icons, converters, OCR engine', sizeLabel('essentials'), ess ? rm('essentials') : '<em>Required</em>', 'essentials');
-  [['ocr-eng', 'OCR: English'], ['ocr-ara', 'OCR: Arabic']].forEach(([id, n]) => { h += row('scan', n, 'Read scanned PDFs and photos', sizeLabel(id), packOn(id) ? rm(id) : sw_(id, n), id); });
-  const mOn = musicOn();
-  h += row('music', 'Calm music', 'Kevin MacLeod · CC BY 4.0' + (rec.music ? ' · ' + rec.music : ''), sizeLabel('music'), mOn ? rm('music') : sw_('music', 'music'), 'music');
-  const vOn = voiceOn(), other = !vOn && has('voice') && Object.keys(rec.voice || {}).length;
-  const seg = `<div class="trx-seg bco-seg"><button class="${S.voiceMode === 'cpu' ? 'on' : ''}" data-act="vmode:cpu">CPU · about 90 MB</button><button class="${S.voiceMode !== 'cpu' ? 'on' : ''}" data-act="vmode:auto" ${navigator.gpu ? '' : 'disabled title="WebGPU is not available"'}>GPU · about 330 MB</button></div>`;
-  h += row('microphone', 'Narration voice (Kokoro)', vOn ? `Installed for ${variantOf(S.voiceMode)}` : other ? 'Download this variant for offline use' : 'Natural voices that work without internet', sizeLabel('voice'), vOn ? rm('voice') : sw_('voice', 'voice'), 'voice', run_ ? '' : seg);
-  h += '<div class="bco-sec">Catalog books</div>';
-  const list = Books.list || [];
-  if (!list.length) h += '<p class="bco-note">No catalog books found.</p>';
-  else {
+  const ess = packOn('essentials'), vOn = voiceOn(), mOn = musicOn(), list = Books.list || [];
+  const gpuMode = S.voiceMode !== 'cpu';
+  const voiceMB = packSize('voice') + (gpuMode ? 330e6 : 90e6), musicMB = (S.man && S.man.music.localSize) || 206e6;
+  const item = (id, ic, tone, name, desc, size, state, extra = '') => `<div class="bco-card${run_ && S.running.pack === id ? ' run' : ''}${state === 'saved' ? ' saved' : ''}"><div class="bco-ic t-${tone}"><i class="ti ti-${ic}"></i></div><div class="bco-tx"><b>${name}</b><span>${desc}</span></div><div class="bco-side"><em>${size}</em>${state === 'req' ? '<span class="bco-chip">Required</span>' : state === 'saved' ? `<span class="bco-chip ok"><i class="ti ti-check"></i> Saved</span><button class="insp-action-btn" data-act="remove:${id}" ${run_ ? 'disabled' : ''}>Remove</button>` : `<button class="switch ${S.sel[id] ? 'on' : ''}" role="switch" aria-checked="${!!S.sel[id]}" aria-label="Save ${name}" data-act="toggle:${id}" ${run_ ? 'disabled' : ''}><i></i></button>`}</div><div class="exp-prog-wrap"><div class="exp-prog-bar" id="bco-bar-${id}" style="width:${Math.round((S.progress[id] || 0) * 100)}%"></div></div>${extra}</div>`;
+  const picked = ['ocr-eng', 'ocr-ara', 'music', 'voice'].filter(id => S.sel[id] && !packOn(id));
+  const bytes = (ess ? 0 : packSize('essentials')) + picked.reduce((a, id) => a + (id === 'voice' ? voiceMB : id === 'music' ? musicMB : packSize(id)), 0) + [...S.bookSel].reduce((a, i) => a + ((list[i] && list[i].size) || 0), 0);
+  const pend = picked.length + (ess ? 0 : 1) + S.bookSel.size;
+  const st = n => ({ done: 'done', now: 'now' }[n] || '');
+  const s1 = ess || pend > 1 ? 'done' : 'now', s2 = ess ? 'done' : (pend ? 'now' : ''), s3 = S.persisted ? 'done' : (ess ? 'now' : '');
+  let h = `<div class="bco-hero"><div class="bco-logo"><svg viewBox="0 0 64 64" width="44" height="44"><rect width="64" height="64" rx="14" fill="#f4f4f5"/><path d="M17 0H47V53L32 41.5 17 53Z" fill="#3b82f6"/></svg></div><div><h2>Read anywhere, even without internet</h2><p>Save Bookcraft and the things you pick onto this device. After that it opens and works with no connection, and looks exactly the same.</p></div></div>
+  <ol class="bco-steps"><li class="${s1}"><i>${s1 === 'done' ? '<i class="ti ti-check"></i>' : '1'}</i><b>Choose</b><span>what to save</span></li><li class="${s2}"><i>${s2 === 'done' ? '<i class="ti ti-check"></i>' : '2'}</i><b>Download</b><span>one tap, keep this page open</span></li><li class="${s3}"><i>${s3 === 'done' ? '<i class="ti ti-check"></i>' : '3'}</i><b>Protect</b><span>so it is not cleared</span></li></ol>`;
+  if (S.err) h += `<div class="bco-err" role="alert"><i class="ti ti-alert-circle"></i><span>${esc(S.err)}</span>${secure ? '<button class="insp-action-btn" data-act="run">Retry</button>' : ''}</div>`;
+  if (!secure) h += '<div class="bco-err"><i class="ti ti-plug-off"></i><span>Offline mode needs the app to be opened from a web address (https or localhost), not straight from a file.</span></div>';
+  if (S.manErr) h += '<div class="bco-err"><i class="ti ti-file-alert"></i><span>The offline file list is missing. Run the "Build offline files" action on GitHub first.</span></div>';
+  h += '<div class="bco-sec">1 · Choose what to save</div><div class="bco-grid">';
+  h += item('essentials', 'app-window', 'blue', 'The app itself', 'Fonts, icons and the tools that open your files', mb(packSize('essentials')), ess ? 'saved' : 'req');
+  h += item('ocr-eng', 'scan', 'green', 'Read scanned pages: English', 'Turns photos and scanned PDFs into text', mb(packSize('ocr-eng')), packOn('ocr-eng') ? 'saved' : '');
+  h += item('ocr-ara', 'language', 'green', 'Read scanned pages: Arabic', 'Same, for Arabic documents', mb(packSize('ocr-ara')), packOn('ocr-ara') ? 'saved' : '');
+  h += item('music', 'music', 'violet', 'Calm music', '19 relaxing tracks by Kevin MacLeod', mb(musicMB), mOn ? 'saved' : '');
+  const seg = `<div class="trx-seg bco-seg"><button class="${!gpuMode ? 'on' : ''}" data-act="vmode:cpu"><b>Standard</b><small>about 90 MB · works everywhere</small></button><button class="${gpuMode ? 'on' : ''}" data-act="vmode:auto" ${navigator.gpu ? '' : 'disabled title="Not available on this device"'}><b>High quality</b><small>about 330 MB · needs a fast graphics card</small></button></div>`;
+  h += item('voice', 'microphone', 'amber', 'Natural reading voice', vOn ? `Installed (${variantOf(S.voiceMode) === 'CPU' ? 'Standard' : 'High quality'})` : (Object.keys(rec.voice || {}).length ? 'Download this variant for offline use' : 'Reads your book aloud with a lifelike voice'), mb(voiceMB), vOn ? 'saved' : '', run_ || vOn ? '' : seg);
+  h += '</div>';
+  if (list.length) {
     const groups = new Map(); list.forEach((e, i) => { const c = Books.catOf(e); if (!groups.has(c)) groups.set(c, []); groups.get(c).push([e, i]); });
     const todo = list.map((e, i) => i).filter(i => !S.cached.has(abs(list[i].url)));
-    h += `<div class="bco-item"><button class="insp-action-btn" data-act="selall" ${run_ || !todo.length ? 'disabled' : ''}>${todo.length && todo.every(i => S.bookSel.has(i)) ? 'Select none' : 'Select all'}</button></div>`;
+    h += `<div class="bco-sec">Library books <button class="insp-action-btn" data-act="selall" ${run_ || !todo.length ? 'disabled' : ''}>${todo.length && todo.every(i => S.bookSel.has(i)) ? 'Select none' : 'Select all'}</button></div>`;
     [...groups.keys()].sort().forEach(c => {
-      h += `<div class="bco-sec" style="margin-top:12px">${esc_(c)}</div>`;
-      groups.get(c).forEach(([e, i]) => { const on = S.cached.has(abs(e.url)); h += `<div class="bco-item"><div class="row-item bco-row bk"><span class="ri-text" dir="auto">${esc_(e.title)}</span><em>${e.size ? mb(e.size) : ''}</em>${on ? `<button class="insp-action-btn" data-act="rmbook:${i}" ${run_ ? 'disabled' : ''}>Remove</button>` : `<button class="switch ${S.bookSel.has(i) ? 'on' : ''}" role="switch" aria-checked="${S.bookSel.has(i)}" aria-label="Select ${esc_(e.title)}" data-act="book:${i}" ${run_ ? 'disabled' : ''}><i></i></button>`}</div></div>`; });
+      h += `<div class="bco-cat"><i class="ti ti-books"></i>${esc(c)}</div>`;
+      groups.get(c).forEach(([e, i]) => { const on = S.cached.has(abs(e.url)); h += `<div class="bco-book"><span dir="auto">${esc(e.title)}</span><em>${e.size ? mb(e.size) : ''}</em>${on ? `<span class="bco-chip ok"><i class="ti ti-check"></i> Saved</span><button class="insp-action-btn" data-act="rmbook:${i}" ${run_ ? 'disabled' : ''}>Remove</button>` : `<button class="switch ${S.bookSel.has(i) ? 'on' : ''}" role="switch" aria-checked="${S.bookSel.has(i)}" aria-label="Save ${esc(e.title)}" data-act="book:${i}" ${run_ ? 'disabled' : ''}><i></i></button>`}</div>`; });
     });
   }
+  h += '<div class="bco-sec">3 · Protect your downloads</div>';
+  h += `<div class="bco-card prot ${S.persisted ? 'saved' : ''}"><div class="bco-ic t-blue"><i class="ti ti-shield-lock"></i></div><div class="bco-tx"><b>${S.persisted ? 'Your downloads are protected' : 'Keep my downloads safe'}</b><span>${S.persisted ? 'Your browser will not delete them when space runs low.' : S.persistMsg || 'Browsers may delete saved files when the device runs low on space. Allow Bookcraft to keep them.'}</span></div><div class="bco-side">${S.persisted ? '<span class="bco-chip ok"><i class="ti ti-check"></i> On</span>' : navigator.storage && navigator.storage.persist ? '<button class="insp-action-btn pri" data-act="persist">Allow</button>' : '<span class="bco-chip">Not supported</span>'}</div></div>`;
+  if (S.deferred) h += `<div class="bco-card"><div class="bco-ic t-violet"><i class="ti ti-device-mobile-down"></i></div><div class="bco-tx"><b>Add Bookcraft to your device</b><span>Opens like a normal app from your home screen or desktop.</span></div><div class="bco-side"><button class="insp-action-btn" data-act="install">Install</button></div></div>`;
+  else if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches) h += '<div class="bco-card"><div class="bco-ic t-violet"><i class="ti ti-share"></i></div><div class="bco-tx"><b>Add to Home Screen</b><span>Tap Share, then Add to Home Screen. Safari clears unused websites after about 7 days, installing prevents that.</span></div></div>';
+  if (S.upd) h += `<div class="bco-card"><div class="bco-ic t-blue"><i class="ti ti-refresh"></i></div><div class="bco-tx"><b>Update ready</b><span>A new version of Bookcraft is waiting.</span></div><div class="bco-side"><button class="insp-action-btn pri" data-act="reload">Reload</button></div></div>`;
+  h += `<p class="bco-foot">Bookcraft is using <b>${mb(used)}</b> on this device${quota ? `. Your browser allows up to ${mb(quota)} for this site, you will not use that much.` : '.'}</p>`;
   col.innerHTML = h;
-  const pend = ['ocr-eng', 'ocr-ara', 'music', 'voice'].filter(id => S.sel[id] && !packOn(id)).length + (ess ? 0 : 1) + S.bookSel.size;
-  ft.innerHTML = `<span class="mx-hint">${run_ ? 'Downloading…' : pend ? pend + ' selected' : 'Nothing to download'}</span><div style="display:flex;gap:8px">${run_ ? '<button class="insp-action-btn" data-act="cancel">Cancel</button>' : `<button class="insp-action-btn pri" data-act="run" ${pend && secure ? '' : 'disabled'}><i class="ti ti-download"></i> Download everything selected</button>`}</div>`;
+  const cur = run_ && S.running.pack ? ({ essentials: 'the app', 'ocr-eng': 'English scanning', 'ocr-ara': 'Arabic scanning', music: 'music', voice: 'the voice', books: 'books' }[S.running.pack] || '') : '';
+  ft.innerHTML = `<div class="bco-sum">${run_ ? `<i class="ti ti-loader-2 bco-spin"></i> Downloading ${cur}…` : pend ? `<b>${mb(bytes)}</b> to download<small>${pend} item${pend > 1 ? 's' : ''} selected</small>` : '<b>Everything selected is saved</b><small>Pick more above, or you are all set</small>'}</div><div style="display:flex;gap:8px">${run_ ? '<button class="insp-action-btn" data-act="cancel">Cancel</button>' : `<button class="insp-action-btn pri bco-go" data-act="run" ${pend && secure ? '' : 'disabled'}><i class="ti ti-download"></i> Download for offline use</button>`}</div>`;
 }
 modal.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
@@ -8667,7 +8711,7 @@ modal.addEventListener('click', async e => {
   else if (a === 'run') run();
   else if (a === 'cancel') cancel();
   else if (a === 'reload') reload();
-  else if (a === 'persist') { try { S.persisted = await navigator.storage.persist(); } catch (x) { S.persisted = false; } if (!S.persisted) showToast('The browser did not grant persistent storage', 'error'); render(); }
+  else if (a === 'persist') { try { S.persisted = await navigator.storage.persist(); } catch (x) { S.persisted = false; } S.persistMsg = S.persisted ? '' : 'Your browser did not allow it yet. It usually does after you install the app or use it a few times. Your downloads still work.'; render(); }
   else if (a === 'install' && S.deferred) { S.deferred.prompt(); try { await S.deferred.userChoice; } catch (x) {} S.deferred = null; render(); }
 });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.deferred = e; if (isOpen()) render(); });
