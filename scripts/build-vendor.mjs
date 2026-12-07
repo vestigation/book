@@ -1,12 +1,19 @@
 #!/usr/bin/env node
 /* Builds /vendor, /icons and offline-manifest.json from pinned npm packages.
-   Usage: node scripts/build-vendor.mjs [--music]      (--music also copies the MP3s into /music)
+   Usage: node scripts/build-vendor.mjs [--music] [--no-model]
+     --music     also copies the MP3s into /music
+     --no-model  skips downloading the voice model into vendor/kokoro/model
+   The voice model (about 100 MB) is downloaded ONCE from Hugging Face at build time and then served
+   from your own site, so your users never depend on Hugging Face. It is kept between builds.
+   Set HF_BASE=https://your-mirror/.../resolve/main/ to download it from somewhere else.
    Versions of the core libraries are pinned below. @fontsource versions are resolved once
-   and then frozen in scripts/vendor.lock.json (commit it). Needs network + npm. */
+   and then frozen in scripts/vendor.lock.json (commit it). Needs network + npm + Node 18+. */
 import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
@@ -39,6 +46,15 @@ const VARIABLE = { literata: ['full.css', 'full-italic.css'], fraunces: ['full.c
 const TRACKS = ['Clean Soul', 'Windswept', 'Autumn Day', 'Bathed in the Light', 'Calmant', 'Dream Culture', 'Enchanted Journey', 'Danse Morialta', 'On the Passing of Time', 'Silver Blue Light', 'Smoother Move', 'Sovereign Quarter', 'Winter Reflections', 'Inner Light', 'Meditation Impromptu 01', 'Meditation Impromptu 02', 'Meditation Impromptu 03', 'Impromptu in Quarter Comma Meantone', 'Tranquility'];
 const MUSIC_BASE = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/';
 
+/* the voice model: one 92 MB quantized model, the tokenizer files and the reading voices */
+const VOICE_IDS = ['af_heart', 'af_bella', 'af_nicole', 'am_michael', 'am_fenrir', 'am_puck', 'bf_emma', 'bm_george', 'af_sarah', 'af_nova', 'af_sky', 'af_river', 'am_adam', 'am_onyx', 'bf_isabella', 'bm_lewis'];
+const MODEL_FILES = [
+  ['config.json', 1], ['tokenizer.json', 1], ['tokenizer_config.json', 1],
+  ['onnx/model_quantized.onnx', 80e6],
+  ...VOICE_IDS.map(v => [`voices/${v}.bin`, 1e5])
+];
+const HF = (process.env.HF_BASE || 'https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/').replace(/\/?$/, '/');
+
 /* ---- resolve + install pinned packages in a temp dir ---- */
 const lockFile = out('scripts', 'vendor.lock.json');
 const lock = fs.existsSync(lockFile) ? JSON.parse(fs.readFileSync(lockFile, 'utf8')) : {};
@@ -53,7 +69,18 @@ const NM = path.join(tmp, 'node_modules');
 const cp = (from, to) => { mk(path.dirname(to)); fs.cpSync(from, to, { recursive: true }); };
 const first = (...c) => c.find(p => fs.existsSync(p));
 
-fs.rmSync(out('vendor'), { recursive: true, force: true });
+/* wipe /vendor, but keep the downloaded voice model so it is not fetched on every build */
+const KEEP = out('vendor/kokoro/model');
+const clean = d => {
+  if (!fs.existsSync(d)) return;
+  for (const e of fs.readdirSync(d)) {
+    const p = path.join(d, e);
+    if (p === KEEP) continue;
+    if (KEEP.startsWith(p + path.sep)) { clean(p); continue; }
+    fs.rmSync(p, { recursive: true, force: true });
+  }
+};
+clean(out('vendor'));
 
 /* ---- fonts: latin, latin-ext, arabic only; unicode-range kept; one fonts.css ---- */
 const faces = new Set();
@@ -107,6 +134,34 @@ const ort = first(path.join(NM, 'onnxruntime-web/dist'), path.join(NM, '@hugging
 if (!ort) throw new Error('onnxruntime-web not found');
 for (const f of fs.readdirSync(ort)) if (/^ort-wasm.*\.(wasm|mjs)$/.test(f)) cp(path.join(ort, f), out('vendor/kokoro/ort', f));
 
+/* ---- the voice model, self-hosted so users never touch Hugging Face ---- */
+async function getModelFile(rel, minBytes) {
+  const dest = out('vendor/kokoro/model', rel);
+  if (fs.existsSync(dest) && fs.statSync(dest).size >= minBytes) return;
+  mk(path.dirname(dest));
+  const part = dest + '.part';
+  for (let a = 1; a <= 4; a++) {
+    try {
+      const r = await fetch(HF + rel, { redirect: 'follow' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(part));
+      if (fs.statSync(part).size < minBytes) throw new Error('file is too small, probably an error page');
+      fs.renameSync(part, dest);
+      return;
+    } catch (e) {
+      fs.rmSync(part, { force: true });
+      if (a === 4) throw new Error(`could not download ${rel}: ${e.message}`);
+      await new Promise(r => setTimeout(r, 2000 * a));
+    }
+  }
+}
+if (!OPT.has('--no-model')) {
+  for (const [rel, min] of MODEL_FILES) { process.stdout.write(`voice model: ${rel} ... `); await getModelFile(rel, min); console.log('ok'); }
+  const big = fs.statSync(out('vendor/kokoro/model/onnx/model_quantized.onnx')).size;
+  console.log(`voice model ready (${(big / 1048576).toFixed(1)} MB main file)`);
+  if (big > 95 * 1048576) console.warn('WARNING: the model file is close to GitHub\'s 100 MB per-file limit.');
+} else console.log('skipping voice model (--no-model)');
+
 /* ---- icons from the inline logo ---- */
 const sharp = createRequire(path.join(tmp, 'x.js'))('sharp');
 const inner = '<defs><linearGradient id="bcm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9bff"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="#f4f4f5"/><path d="M17 0H47V53L32 41.5 17 53Z" fill="url(#bcm)"/>';
@@ -133,6 +188,8 @@ const walk = (d, base = d) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTy
 const ent = f => ({ url: f.split('/').map(encodeURIComponent).join('/'), size: fs.statSync(out(f)).size });
 const vend = walk(out('vendor'));
 const only = (re, neg) => vend.filter(f => (neg ? !re.test(f) : re.test(f))).map(ent);
+/* the voice pack lists only the engine files; the model itself is downloaded by the page with live progress */
+const voiceEngine = vend.filter(f => /^vendor\/kokoro\//.test(f) && !/^vendor\/kokoro\/model\//.test(f)).map(ent);
 const musicLocal = TRACKS.map(t => `music/${t}.mp3`).filter(f => fs.existsSync(out(f))).map(ent);
 const man = {
   version: new Date().toISOString(),
@@ -140,7 +197,7 @@ const man = {
     essentials: { label: 'App essentials', required: true, files: [...['index.html', 'manifest.webmanifest', 'offline-manifest.json'].filter(f => fs.existsSync(out(f))).map(ent), ...walk(out('icons')).map(ent), ...only(/^vendor\/(kokoro|tesseract\/lang)\//, true)] },
     'ocr-eng': { label: 'OCR: English', files: only(/^vendor\/tesseract\/lang\/eng\./) },
     'ocr-ara': { label: 'OCR: Arabic', files: only(/^vendor\/tesseract\/lang\/ara\./) },
-    voice: { label: 'Narration voice', files: only(/^vendor\/kokoro\//) },
+    voice: { label: 'Narration voice', files: voiceEngine },
     music: { label: 'Calm music', files: [] }
   },
   music: { remote: TRACKS.map(t => MUSIC_BASE + encodeURIComponent(t) + '.mp3'), local: musicLocal.map(m => m.url), localSize: musicLocal.reduce((a, m) => a + m.size, 0) }
