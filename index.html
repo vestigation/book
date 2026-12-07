@@ -9071,14 +9071,13 @@ function render() {
       + item('music', 'music', 'violet', 'Calm music', '19 relaxing tracks by Kevin MacLeod', mb(musicMB), mOn ? 'saved' : '') + '</div>';
     left = pend ? sum(mb(bytes), 'to download') : sum('All set', 'Nothing left to download here');
     right = (S.err ? btn('next', 'Continue anyway') : '') + (pend ? btn('run', '<i class="ti ti-download"></i> Download and continue', 'pri bco-go', !secure) : btn('next', 'Continue', 'pri bco-go'));
-     right = (vi ? '' : btn('next', 'Skip for now')) + (vi ? btn('next', 'Continue', 'pri bco-go') : btn('run', `<i class="ti ti-download"></i> Download voice · ${mb(vsz)}`, 'pri bco-go', !secure));
   
   } else if (step === 'voice') {
     const vi = voiceOn(), vsz = vFiles + 100e6;
     body = head('Natural reading voice', 'A lifelike voice that reads your books aloud, with no internet. One download of about ' + mb(vsz) + ', saved on this device.')
       + `<div class="bco-card${vi ? ' saved' : ''}"><div class="bco-ic t-violet"><i class="ti ti-microphone"></i></div><div class="bco-tx"><b>Kokoro natural voice</b><span>Sixteen voices, works on any device. English.</span></div><div class="bco-side"><em>${mb(vsz)}</em>${vi ? '<span class="bco-chip ok"><i class="ti ti-check"></i> Saved</span><button class="insp-action-btn" data-act="remove:voice">Remove</button>' : ''}</div></div>`;
     right = vi ? btn('next', 'Continue', 'pri bco-go') : btn('next', 'Skip for now') + btn('run', `<i class="ti ti-download"></i> Download voice · ${mb(vsz)}`, 'pri bco-go', !secure);
-    
+
 } else if (step === 'books') {
     const todo = list.map((e, i) => i).filter(i => !S.cached.has(abs(list[i].url)));
     const n = S.bookSel.size, bsz = [...S.bookSel].reduce((a, i) => a + ((list[i] && list[i].size) || 0), 0);
