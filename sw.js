@@ -1,6 +1,6 @@
 'use strict';
 /* Bookcraft service worker. Bump V on every release; old bc-* caches are deleted on activate. */
-const V = 'bc-v1';
+const V = 'bc-v2';
 const C = { shell: `${V}-shell`, vendor: `${V}-vendor`, runtime: `${V}-runtime`, books: `${V}-books`, music: `${V}-music`, model: `${V}-model` };
 const SCOPE = new URL('./', self.registration.scope).href;
 const INDEX = SCOPE + 'index.html';
@@ -27,7 +27,8 @@ function cacheFor(url) {
   return u.hostname === 'incompetech.com' ? C.music : C.runtime;
 }
 
-self.addEventListener('install', () => { /* no automatic skipWaiting: the page asks for it */ });
+/* The page owns the update prompt, but this release replaces poisoned caches, so take over right away. */
+self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const keep = new Set(Object.values(C));
   for (const k of await caches.keys()) if (k.startsWith('bc-') && !keep.has(k)) await caches.delete(k);
@@ -103,37 +104,98 @@ self.addEventListener('fetch', e => {
 });
 
 /* ---------- pack downloads ---------- */
+const MAX_PARALLEL = 2;      /* big files (21 MB wasm, voice model) must not fight each other */
+const TRIES = 4;
+const STALL_MS = 30000;      /* abort a file that has sent no data for this long */
 const jobs = new Map();
+
+const fileName = url => { try { return decodeURIComponent(new URL(url).pathname.split('/').pop()) || url; } catch (e) { return url; } };
+const TYPES = { wasm: 'application/wasm', mjs: 'text/javascript', js: 'text/javascript', json: 'application/json', webmanifest: 'application/manifest+json', css: 'text/css', woff2: 'font/woff2', woff: 'font/woff', png: 'image/png', mp3: 'audio/mpeg', pdf: 'application/pdf', onnx: 'application/octet-stream', bin: 'application/octet-stream', gz: 'application/gzip', html: 'text/html' };
+/* The body we store is already decoded, so we never copy Content-Encoding / Vary / etc. from the server. */
+function typeFor(url, res) {
+  const ext = (fileName(url).split('.').pop() || '').toLowerCase();
+  const server = (res.headers.get('content-type') || '').split(';')[0].trim();
+  if (ext === 'wasm' || ext === 'mjs' || ext === 'js') return TYPES[ext]; /* wasm streaming and module imports are strict */
+  return server || TYPES[ext] || 'application/octet-stream';
+}
+
+async function download(url, job, onFrac) {
+  const ac = new AbortController();
+  job.aborts.add(ac);
+  let timer, stalled = false;
+  const kick = () => { clearTimeout(timer); timer = setTimeout(() => { stalled = true; ac.abort(); }, STALL_MS); };
+  try {
+    kick();
+    const res = await fetch(url, { mode: 'cors', cache: 'reload', signal: ac.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const ct = (res.headers.get('content-type') || '').toLowerCase();
+    const path = new URL(url).pathname;
+    if (ct.includes('text/html') && !/\.html?$/i.test(path) && !path.endsWith('/')) throw new Error('the server returned a web page instead of the file');
+    const len = +res.headers.get('content-length') || 0, encoded = !!res.headers.get('content-encoding');
+    const reader = res.body.getReader(), parts = [];
+    let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value); got += value.length; kick();
+      onFrac(len ? Math.min(0.99, got / len) : 0);
+    }
+    if (!got) throw new Error('empty response');
+    if (len && !encoded && got !== len) throw new Error(`incomplete download (${got} of ${len} bytes)`);
+    return { blob: new Blob(parts), type: typeFor(url, res) };
+  } catch (err) {
+    if (stalled) throw new Error('no data for ' + STALL_MS / 1000 + ' seconds');
+    throw err;
+  } finally {
+    clearTimeout(timer);
+    job.aborts.delete(ac);
+  }
+}
+
 async function precache({ pack, urls }) {
   const old = jobs.get(pack);
-  if (old && !old.done) return;
-  const job = { cancel: false, done: false }; jobs.set(pack, job);
-  const total = urls.length, queue = [...urls];
+  if (old && !old.done) { old.cancel = true; old.superseded = true; old.aborts.forEach(a => a.abort()); } /* a retry replaces the previous attempt */
+  const job = { cancel: false, done: false, superseded: false, aborts: new Set() };
+  jobs.set(pack, job);
+  const total = urls.length, queue = [...urls], inflight = new Map();
   let done = 0, bytes = 0, failed = null;
-  const report = () => say({ type: 'PROGRESS', pack, done, total, bytes });
+  const report = () => {
+    if (job.superseded) return;
+    let partial = 0; inflight.forEach(f => { partial += f; });
+    say({ type: 'PROGRESS', pack, done: Math.min(total, done + partial), total, bytes });
+  };
   report();
+
   const one = async url => {
     const cname = cacheFor(url), cache = await caches.open(cname);
     if (await cache.match(url)) { done++; report(); return; }
     let last;
-    for (let a = 0; a < 3; a++) {
+    for (let a = 0; a < TRIES; a++) {
       if (job.cancel || failed) return;
       try {
-        const res = await fetch(url, { mode: 'cors', cache: cname === C.shell ? 'reload' : 'default' });
-        if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-        const blob = await res.blob();
-        await cache.put(url, new Response(blob, { status: 200, headers: res.headers }));
+        inflight.set(url, 0);
+        const { blob, type } = await download(url, job, f => { inflight.set(url, f); report(); });
+        if (job.cancel) { inflight.delete(url); return; }
+        await cache.put(url, new Response(blob, { status: 200, headers: { 'Content-Type': type, 'Content-Length': String(blob.size) } }));
+        if (!(await cache.match(url))) throw new Error('the browser did not keep the file (storage full?)');
+        inflight.delete(url);
         bytes += blob.size; done++; report(); return;
       } catch (err) {
+        inflight.delete(url);
+        if (job.cancel) return;
         last = err;
         if (/quota/i.test(String(err && (err.name + err.message)))) break;
-        await sleep(400 * 2 ** a);
+        await sleep(600 * 2 ** a);
       }
     }
-    failed = { url, message: String((last && (last.name === 'QuotaExceededError' ? 'QuotaExceededError' : last.message)) || last) };
+    failed = { url, message: `${fileName(url)}: ${String((last && (last.name === 'QuotaExceededError' ? 'not enough storage space' : last.message)) || last)}` };
   };
-  await Promise.all(Array.from({ length: 3 }, async () => { while (queue.length && !job.cancel && !failed) await one(queue.shift()); }));
+
+  await Promise.all(Array.from({ length: Math.min(MAX_PARALLEL, queue.length) }, async () => {
+    while (queue.length && !job.cancel && !failed) await one(queue.shift());
+  }));
   job.done = true;
+  if (job.superseded) return; /* the newer job reports instead */
   if (job.cancel) say({ type: 'CANCELLED', pack });
   else if (failed) say({ type: 'ERROR', pack, url: failed.url, message: failed.message });
   else say({ type: 'DONE', pack });
@@ -161,7 +223,7 @@ self.addEventListener('message', e => {
   const m = e.data || {};
   if (m.type === 'SKIP_WAITING') self.skipWaiting();
   else if (m.type === 'PRECACHE') e.waitUntil(precache(m));
-  else if (m.type === 'CANCEL') { const j = jobs.get(m.pack); if (j) j.cancel = true; }
+  else if (m.type === 'CANCEL') { const j = jobs.get(m.pack); if (j) { j.cancel = true; j.aborts.forEach(a => a.abort()); } }
   else if (m.type === 'REMOVE') e.waitUntil(remove(m).then(() => reply(e, { type: 'REMOVED', pack: m.pack })));
   else if (m.type === 'STATUS') e.waitUntil(status().then(s => reply(e, s)));
 });
