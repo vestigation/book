@@ -1,112 +1,117 @@
-﻿[
-    {
-        "title":  "Atomic habits",
-        "file":  "Atomic habits.pdf",
-        "size":  5111325
-    },
-    {
-        "title":  "Frank Herbert - Dune 1 - Dune",
-        "file":  "Frank Herbert - Dune 1 - Dune.pdf",
-        "size":  3429890
-    },
-    {
-        "title":  "From-Third-World-to-First-World The-Singapore-Story-1965-2000-Lee-Kwan-Yew",
-        "file":  "From-Third-World-to-First-World_The-Singapore-Story-1965-2000-Lee-Kwan-Yew.pdf",
-        "size":  22434651
-    },
-    {
-        "title":  "Good to Great Why Some Companies Make th",
-        "file":  "Good_to_Great_Why_Some_Companies_Make_th.pdf",
-        "size":  8674356
-    },
-    {
-        "title":  "great-expectations",
-        "file":  "great-expectations.pdf",
-        "size":  2175080
-    },
-    {
-        "title":  "Guns, Germs, and Steel The Fates of Human Societies - Jared Diamond",
-        "file":  "Guns, Germs, and Steel The Fates of Human Societies - Jared Diamond.pdf",
-        "size":  3814492
-    },
-    {
-        "title":  "OUTLANDER",
-        "file":  "OUTLANDER.pdf",
-        "size":  55626
-    },
-    {
-        "title":  "Pride-Prejudice-Jane-Austen",
-        "file":  "Pride-Prejudice-Jane-Austen.pdf",
-        "size":  2569961
-    },
-    {
-        "title":  "Shoe Dog A Memoir by the Creator of Nike",
-        "file":  "Shoe_Dog_A_Memoir_by_the_Creator_of_Nike.pdf",
-        "size":  35533
-    },
-    {
-        "title":  "The Adventures of Sherlock Holmes",
-        "file":  "The Adventures of Sherlock Holmes.pdf",
-        "size":  746449
-    },
-    {
-        "title":  "The Hating Game - Sally Thorne",
-        "file":  "The Hating Game - Sally Thorne.pdf",
-        "size":  1271897
-    },
-    {
-        "title":  "The Psychology of Money by Morgan Housel",
-        "file":  "The Psychology of Money by Morgan Housel.pdf",
-        "size":  272725
-    },
-    {
-        "title":  "The Song of Achilles by Madeline Miller",
-        "file":  "The Song of Achilles by Madeline Miller.pdf",
-        "size":  603060
-    },
-    {
-        "title":  "The Souls of Black Folk",
-        "file":  "The Souls of Black Folk.pdf",
-        "size":  2173415
-    },
-    {
-        "title":  "The Hard Thing About the Hard Thing Buil",
-        "file":  "The_Hard_Thing_About_the_Hard_Thing_Buil.pdf",
-        "size":  326181
-    },
-    {
-        "title":  "the importance of being earnest",
-        "file":  "the_importance_of_being_earnest.pdf",
-        "size":  4337265
-    },
-    {
-        "title":  "The Scarlet Letter T",
-        "file":  "The_Scarlet_Letter_T.pdf",
-        "size":  1236957
-    },
-    {
-        "title":  "The-Almanack-of-Naval-Ravikant Final",
-        "file":  "The-Almanack-of-Naval-Ravikant_Final.pdf",
-        "size":  1884309
-    },
-    {
-        "title":  "the-great-gatsby",
-        "file":  "the-great-gatsby.pdf",
-        "size":  763582
-    },
-    {
-        "title":  "the-innovators-dilemma",
-        "file":  "the-innovators-dilemma.pdf",
-        "size":  10107089
-    },
-    {
-        "title":  "the-personal-mba-kaufman-josh-679-pages compress",
-        "file":  "the-personal-mba-kaufman-josh-679-pages_compress.pdf",
-        "size":  3088208
-    },
-    {
-        "title":  "Why-Nations-Fail -The-Origins-o-Daron-Acemoglu",
-        "file":  "Why-Nations-Fail_-The-Origins-o-Daron-Acemoglu.pdf",
-        "size":  7047640
-    }
+[
+ {
+  "file": "Atomic habits.pdf",
+  "title": "Atomic habits",
+  "size": 5111325
+ },
+ {
+  "file": "Frank Herbert - Dune 1 - Dune.pdf",
+  "title": "Frank Herbert - Dune 1 - Dune",
+  "size": 3429890
+ },
+ {
+  "file": "From-Third-World-to-First-World_The-Singapore-Story-1965-2000-Lee-Kwan-Yew.pdf",
+  "title": "From-Third-World-to-First-World The-Singapore-Story-1965-2000-Lee-Kwan-Yew",
+  "size": 22434651
+ },
+ {
+  "file": "Good_to_Great_Why_Some_Companies_Make_th.pdf",
+  "title": "Good to Great Why Some Companies Make th",
+  "size": 8674356
+ },
+ {
+  "file": "great-expectations.pdf",
+  "title": "great-expectations",
+  "size": 2175080
+ },
+ {
+  "file": "Guns, Germs, and Steel The Fates of Human Societies - Jared Diamond.pdf",
+  "title": "Guns, Germs, and Steel The Fates of Human Societies - Jared Diamond",
+  "size": 3814492
+ },
+ {
+  "file": "OUTLANDER.pdf",
+  "title": "OUTLANDER",
+  "size": 55626
+ },
+ {
+  "file": "Pride-Prejudice-Jane-Austen.pdf",
+  "title": "Pride-Prejudice-Jane-Austen",
+  "size": 2569961
+ },
+ {
+  "file": "Shoe_Dog_A_Memoir_by_the_Creator_of_Nike.pdf",
+  "title": "Shoe Dog A Memoir by the Creator of Nike",
+  "size": 35533
+ },
+ {
+  "file": "Show_your_work.pdf",
+  "title": "Show your work",
+  "size": 5349285
+ },
+ {
+  "file": "The Adventures of Sherlock Holmes.pdf",
+  "title": "The Adventures of Sherlock Holmes",
+  "size": 746449
+ },
+ {
+  "file": "The Hating Game - Sally Thorne.pdf",
+  "title": "The Hating Game - Sally Thorne",
+  "size": 1271897
+ },
+ {
+  "file": "The Psychology of Money by Morgan Housel.pdf",
+  "title": "The Psychology of Money by Morgan Housel",
+  "size": 272725
+ },
+ {
+  "file": "The Song of Achilles by Madeline Miller.pdf",
+  "title": "The Song of Achilles by Madeline Miller",
+  "size": 603060
+ },
+ {
+  "file": "The Souls of Black Folk.pdf",
+  "title": "The Souls of Black Folk",
+  "size": 2173415
+ },
+ {
+  "file": "The-Almanack-of-Naval-Ravikant_Final.pdf",
+  "title": "The-Almanack-of-Naval-Ravikant Final",
+  "size": 1884309
+ },
+ {
+  "file": "the-great-gatsby.pdf",
+  "title": "the-great-gatsby",
+  "size": 763582
+ },
+ {
+  "file": "the-innovators-dilemma.pdf",
+  "title": "the-innovators-dilemma",
+  "size": 10107089
+ },
+ {
+  "file": "the-personal-mba-kaufman-josh-679-pages_compress.pdf",
+  "title": "the-personal-mba-kaufman-josh-679-pages compress",
+  "size": 3088208
+ },
+ {
+  "file": "The_Hard_Thing_About_the_Hard_Thing_Buil.pdf",
+  "title": "The Hard Thing About the Hard Thing Buil",
+  "size": 326181
+ },
+ {
+  "file": "the_importance_of_being_earnest.pdf",
+  "title": "the importance of being earnest",
+  "size": 4337265
+ },
+ {
+  "file": "The_Scarlet_Letter_T.pdf",
+  "title": "The Scarlet Letter T",
+  "size": 1236957
+ },
+ {
+  "file": "Why-Nations-Fail_-The-Origins-o-Daron-Acemoglu.pdf",
+  "title": "Why-Nations-Fail -The-Origins-o-Daron-Acemoglu",
+  "size": 7047640
+ }
 ]
