@@ -8507,6 +8507,31 @@ body.marking #book .pg-body mark.hl::selection { background:color-mix(in srgb,va
 #bcOffModal .mx-col{padding:22px 28px 28px}
 /* tablet/narrow-sidebar fix: tag strip must not spill past the left sidebar */
 @media (min-width:768px) and (max-width:1023.98px){.left-sidebar{overflow-x:hidden}.left-sidebar .marquee-container{margin:0;max-width:100%}.left-sidebar .marquee-container::before,.left-sidebar .marquee-container::after{width:18px}}
+
+.bcx-ov{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.bcx-ov.on{display:flex;animation:bcxIn .22s ease-out}@keyframes bcxIn{from{opacity:0}to{opacity:1}}
+.bcx-card{position:relative;width:min(480px,100%);max-height:92vh;overflow:auto;padding:30px 28px 22px;border-radius:20px;border:1px solid var(--border-color);background:radial-gradient(120% 90% at 50% -10%,rgba(59,130,246,.2),transparent 55%),var(--bg-panel);box-shadow:0 30px 80px -20px rgba(0,0,0,.85);text-align:center;color:var(--text-main);animation:bcxUp .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes bcxUp{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.bcx-card h3{font:700 22px/1.25 Inter,sans-serif;margin:6px 0 8px}.bcx-card p{font-size:13.5px;line-height:1.55;color:var(--text-secondary);margin:0 auto 16px;max-width:380px}
+.bcx-art{position:relative;width:76px;height:76px;margin:0 auto 12px;border-radius:20px;display:grid;place-items:center;background:#18181b;box-shadow:0 10px 24px -8px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.07)}
+.bcx-art>i{position:absolute;right:-10px;bottom:-10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#3b82f6;color:#fff;font-size:16px;box-shadow:0 0 0 3px var(--bg-panel)}
+.bcx-pts{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:8px;text-align:left;max-width:300px;margin-inline:auto}
+.bcx-pts li{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--text-main)}.bcx-pts i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(59,130,246,.16);color:#7db1ff;font-size:15px}
+.bcx-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.bcx-actions .insp-action-btn{width:auto;height:42px;padding:0 18px;font-size:13px}
+.bcx-link{margin-top:12px;border:0;background:none;color:var(--text-muted);font:500 12px Inter,sans-serif;cursor:pointer;min-height:32px}.bcx-link:hover{color:var(--text-secondary)}
+.bcx-badge{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:rgba(16,185,129,.16);color:#34d399;box-shadow:0 0 0 8px rgba(16,185,129,.07)}
+.bcx-eyebrow{display:block;font:700 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted)}
+.bcx-sub{margin-bottom:16px!important}.bcx-sub b{color:var(--text-main);font-size:14px}
+.bcx-list{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;text-align:left}
+.bcx-tile{display:flex;align-items:center;gap:14px;padding:10px;border-radius:14px;border:1px solid var(--border-color);background:rgba(255,255,255,.03);color:inherit;cursor:pointer;font:inherit;text-align:left;min-height:64px}
+.bcx-tile:hover:not(:disabled){border-color:#52525b;background:rgba(255,255,255,.06)}.bcx-tile:disabled{opacity:.45;cursor:not-allowed}
+.bcx-cv{flex:none;width:44px;height:60px;border-radius:3px 6px 6px 3px;display:flex;align-items:flex-end;padding:5px;overflow:hidden;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:inset 3px 0 0 rgba(255,255,255,.12),0 6px 12px -4px rgba(0,0,0,.7)}
+.bcx-cv b{font:700 6.5px/1.15 Inter,sans-serif;color:var(--i);text-transform:uppercase;letter-spacing:.03em;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.bcx-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.bcx-meta b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.bcx-meta small{font-size:11.5px;color:var(--text-muted)}
+.bcx-go{flex:none;font:600 12px Inter,sans-serif;color:#7db1ff;white-space:nowrap}
+.bcx-ov button:focus-visible{outline:2px solid #9cc4ff;outline-offset:2px}
+@media (max-width:480px){.bcx-card{padding:24px 18px 18px}.bcx-actions .insp-action-btn{flex:1}}
+@media (prefers-reduced-motion:reduce){.bcx-ov.on,.bcx-card{animation:none}}
 </style>
 <script id="bc-offline-js">
 (() => {
@@ -8772,9 +8797,72 @@ if (M) {
 net();
 addEventListener('load', () => {
   initSW();
-  let seen = false; try { seen = !!localStorage.getItem(HINT); } catch (e) {}
-  if (!seen && secure) setTimeout(() => pop('bcHint', '<i class="ti ti-cloud-download"></i><span>Use Bookcraft without internet. Set up offline mode.</span><button data-a="setup">Set up</button><button class="x" data-a="close" aria-label="Dismiss"><i class="ti ti-x"></i></button>', 24 + (S.upd ? 56 : 0)), 3500);
+  setTimeout(nudge, 5000);
 });
+
+/* ---------- popups: offline reminder + "what to read next" ---------- */
+const NUDGE = 'bookcraft.offlineNudge', FIN = 'bookcraft.finished';
+const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const LOGO = '<svg viewBox="0 0 64 64" width="40" height="40"><rect width="64" height="64" rx="14" fill="#f4f4f5"/><path d="M17 0H47V53L32 41.5 17 53Z" fill="#3b82f6"/></svg>';
+const ov = document.createElement('div'); ov.className = 'bcx-ov'; document.body.appendChild(ov);
+let ovKey = '';
+function showPop(html, key, onAct) {
+  ov.innerHTML = html; ovKey = key; ov.classList.add('on');
+  ov.onclick = e => { if (e.target === ov) hidePop(); const b = e.target.closest('[data-a]'); if (b) onAct(b.dataset.a, b); };
+  const f = ov.querySelector('.insp-action-btn.pri, .bcx-tile'); if (f) f.focus();
+}
+function hidePop() { ov.classList.remove('on'); ovKey = ''; }
+addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('on')) { hidePop(); e.stopPropagation(); } }, true);
+function busyNow() { return ov.classList.contains('on') || isOpen() || !!$('.modal-overlay[style*="flex"]'); }
+async function nudge() {
+  const n = lsGet(NUDGE, {});
+  if (!secure || !S.reg || n.never || (n.until && n.until > Date.now()) || busyNow()) return;
+  try { if (!S.man) S.man = await (await fetch('offline-manifest.json')).json(); } catch (e) {}
+  await refresh();
+  if (essentialsOn() || busyNow()) return;
+  showPop(`<div class="bcx-card" role="dialog" aria-modal="true" aria-labelledby="bcxT"><div class="bcx-art"><div class="bcx-logo">${LOGO}</div><i class="ti ti-cloud-download"></i></div><h3 id="bcxT">Read without internet</h3><p>Save Bookcraft to this device once, and it keeps working on planes, trains and bad connections.</p><ul class="bcx-pts"><li><i class="ti ti-wifi-off"></i>Works with no connection</li><li><i class="ti ti-bolt"></i>Opens faster every time</li><li><i class="ti ti-books"></i>Keep the books you choose</li></ul><div class="bcx-actions"><button class="insp-action-btn pri" data-a="setup"><i class="ti ti-cloud-download"></i> Set up offline</button><button class="insp-action-btn" data-a="later">Remind me later</button></div><button class="bcx-link" data-a="never">Don't show this again</button></div>`, 'nudge', a => {
+    if (a === 'never') lsSet(NUDGE, { never: true });
+    else lsSet(NUDGE, { until: Date.now() + 3 * 864e5 });
+    hidePop(); if (a === 'setup') openOffline();
+  });
+}
+const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+const PAL = [['#262626', '#0e0e0e', '#d6b25e'], ['#5b1f26', '#2c0d11', '#f1dcc0'], ['#22403a', '#0f1f1c', '#e4d2a2'], ['#1d2a4d', '#0c1328', '#dcc690'], ['#43285a', '#1d1028', '#efd0dd'], ['#175a5d', '#0a2c2e', '#efe4c4'], ['#8a3f1a', '#3c1a0a', '#f5e0b8'], ['#3a4252', '#181c25', '#e8ecf2']];
+let recFor = '', tick = 0; const shownRec = new Set();
+async function readSet() {
+  const s = new Set(lsGet(FIN, []));
+  try { (await DB.all()).forEach(b => { if ((b.progress || 0) >= 0.9) s.add(b.src || b.title); }); } catch (e) {}
+  return s;
+}
+async function bookFinished() {
+  const b = App.book, list = Books.list || []; if (!b) return;
+  const id = b.src || b.id || b.title, title = b.title || 'this book';
+  const read = await readSet(); const fin = lsGet(FIN, []); if (!fin.includes(id)) { fin.push(id); lsSet(FIN, fin.slice(-300)); }
+  read.add(id);
+  const cur = list.find(e => e.file === b.src);
+  let cands = list.filter(e => e.file !== b.src && !read.has(e.file) && !read.has(e.title));
+  let heading, sub;
+  if (cur) { const cat = Books.catOf(cur); cands = cands.filter(e => Books.catOf(e) === cat); heading = `More ${esc(cat)} to enjoy`; sub = 'Since you liked this one, you might enjoy these.'; }
+  else { heading = 'Try this next'; sub = 'A book we think is worth your time.'; }
+  if (!cands.length) return;
+  const off = hash(id) % cands.length; cands = cands.slice(off).concat(cands.slice(0, off)).slice(0, cur ? 3 : 1);
+  const tile = e => { const p = PAL[hash(e.file) % PAL.length], i = list.indexOf(e), dis = !navigator.onLine && BC.bookState(e.file) === false;
+    return `<button class="bcx-tile" data-a="open" data-i="${i}" ${dis ? 'disabled' : ''}><span class="bcx-cv" style="--a:${p[0]};--b:${p[1]};--i:${p[2]}"><b dir="auto">${esc(e.title)}</b></span><span class="bcx-meta"><b dir="auto">${esc(e.title)}</b><small>${esc(Books.catOf(e))}${e.size ? ' · ' + mb(e.size) : ''}</small></span><span class="bcx-go">${dis ? 'Not downloaded' : 'Read <i class="ti ti-arrow-right"></i>'}</span></button>`; };
+  showPop(`<div class="bcx-card rec" role="dialog" aria-modal="true" aria-labelledby="bcxT"><div class="bcx-badge"><i class="ti ti-circle-check"></i></div><small class="bcx-eyebrow">You finished</small><h3 id="bcxT" dir="auto">${esc(title)}</h3><p class="bcx-sub"><b>${heading}</b><br>${sub}</p><div class="bcx-list">${cands.map(tile).join('')}</div><div class="bcx-actions"><button class="insp-action-btn" data-a="browse"><i class="ti ti-books"></i> Browse all books</button><button class="insp-action-btn pri" data-a="later">Maybe later</button></div></div>`, 'rec', (a, btn) => {
+    hidePop();
+    if (a === 'open') { closeModals(); Books.open(list[+btn.dataset.i]); }
+    else if (a === 'browse') { const c = [...document.querySelectorAll('.comp-card')].find(x => x.dataset.name === 'Books'); if (c) c.click(); }
+  });
+}
+setInterval(() => {
+  try {
+    const b = App.book, last = b && View.data && View.count && View.count() > 3 && View.v >= View.count() - 1;
+    const id = b && (b.src || b.id || b.title);
+    if (!last || !id || shownRec.has(id) || busyNow()) { tick = 0; return; }
+    if (++tick >= 2) { tick = 0; shownRec.add(id); bookFinished(); }
+  } catch (e) {}
+}, 1200);
 })();
 </script>
 </body>
