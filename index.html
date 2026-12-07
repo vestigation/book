@@ -8505,6 +8505,8 @@ body.marking #book .pg-body mark.hl::selection { background:color-mix(in srgb,va
 .bco-extra{margin-top:16px}.bco-extra .bco-card+.bco-card{margin-top:10px}
 .bco-two{margin-bottom:0}.bco-opt{min-height:190px}
 #bcOffModal .mx-col{padding:22px 28px 28px}
+/* tablet/narrow-sidebar fix: tag strip must not spill past the left sidebar */
+@media (min-width:768px) and (max-width:1023.98px){.left-sidebar{overflow-x:hidden}.left-sidebar .marquee-container{margin:0;max-width:100%}.left-sidebar .marquee-container::before,.left-sidebar .marquee-container::after{width:18px}}
 </style>
 <script id="bc-offline-js">
 (() => {
