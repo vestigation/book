@@ -2760,7 +2760,7 @@ const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 async function load(mode) {
   let gpu = false;
   if (mode !== 'cpu' && self.navigator.gpu) gpu = !!(await self.navigator.gpu.requestAdapter().catch(() => null));
-  const progress_callback = p => { if (p.status === 'progress' && /onnx$/.test(p.file)) self.postMessage({ type: 'progress', value: p.progress / 100 }); };
+  const progress_callback = p => { if (p.status === 'progress' && /onnx$/.test(p.file)) self.postMessage({ type: 'progress', value: p.progress / 100 }); else if (p.status === 'initiate' && p.file) self.postMessage({ type: 'status', text: 'Fetching ' + String(p.file).split('/').pop() }); };
   if (gpu) {
     try { tts = await KokoroTTS.from_pretrained(MODEL, { dtype: 'fp32', device: 'webgpu', progress_callback }); return 'GPU'; }
     catch (e) { console.warn('WebGPU failed, using CPU', e); }
@@ -2795,6 +2795,7 @@ const Kokoro = {
     this.worker = new Worker(url, { type: 'module' });
     this.worker.onmessage = e => {
       const m = e.data;
+      if (m.type === 'status') { narratorStatus(m.text, this.progress || 0); return; }
       if (m.type === 'progress') { this.progress = m.value; narratorStatus(`Downloading voice model ${Math.round(m.value * 100)}%`, m.value); return; }
       const j = this.jobs.get(m.id); if (!j) return; this.jobs.delete(m.id);
       m.error ? j.no(new Error(m.error)) : j.ok(m);
@@ -8599,6 +8600,8 @@ body.marking #book .pg-body mark.hl::selection { background:color-mix(in srgb,va
 .bco-card.inc .bco-inc.act i{color:#7db1ff}.bco-card.inc .bco-inc.done i{color:#34d399}.bco-card.inc .bco-inc.fail i{color:#f87171}
 .bco-card.inc .bco-inc.queue{opacity:.55}
 .bco-card.inc .bco-inc.act .exp-prog-wrap{display:block}
+.bco-card.run .exp-prog-wrap{display:none!important}
+.bco-card.inc .bco-inc.act em{color:#7db1ff}
 @media (prefers-reduced-motion:reduce){.exp-prog-bar.ind{animation:none;width:100%!important;opacity:.4}}
 </style>
 <script id="bc-offline-js">
@@ -8725,7 +8728,7 @@ function paintNow() {
   set('bco-ov-pct', e => { e.textContent = pct + '%'; });
   set('bco-ov-lbl', e => { e.textContent = 'Downloading ' + (NAMES[r.pack] || '') + (n > 1 ? ' · ' + i + ' of ' + n : ''); });
   set('bco-ov-sub', e => { e.textContent = r.note || (Date.now() - r.last > 8000 ? 'Waiting for data…' : mb(o.got) + ' of ' + mb(o.tot)); });
-  r.plan.forEach(p => bar(p.id));
+  set('bco-pct-' + r.pack, e => { e.textContent = Math.round((S.progress[r.pack] || 0) * 100) + '%'; });
 }
 function sendOnce(pack, urls) {
   return new Promise(async (ok, no) => {
@@ -8766,7 +8769,7 @@ async function pickMusic() {
 async function installVoice(mode) {
   App.st.kokoroMode = mode; saveSettings(); Kokoro.reset();
   const prev = window.narratorStatus; let t;
-  window.narratorStatus = (msg, p) => { if (p != null) setProg('voice', p, 'model'); return prev(msg, p); };
+  window.narratorStatus = (msg, p) => { if (/^Fetching /.test(msg || '')) { if (S.running) { S.running.note = msg; S.running.last = Date.now(); } paint(); } else if (p != null) setProg('voice', p, 'model'); return prev(msg, p); };
   const guard = new Promise((_, no) => { t = setInterval(() => { if (S.running && S.vf && S.vf.model < 1 && Date.now() - S.running.last > STALL_MS) { Kokoro.reset(); no(new Error('stalled')); } }, 3000); });
   try {
     await Promise.race([(async () => {
@@ -8783,12 +8786,18 @@ async function installPack(id) {
     S.vf = { files: 0, model: 0 };
     const r = await sendPack('voice', files('voice').map(f => f.url)); if (r === 'cancelled') return r;
     setProg('voice', 1, 'files');
-    for (let i = 0; ; i++) {
+    let retried = false, fell = false;
+    for (;;) {
       try { await installVoice(S.voiceMode); return; }
       catch (e) {
         if (S.running && S.running.cancel) return 'cancelled';
-        if (i || !/stalled|fetch|network|load failed/i.test(String((e && e.message) || e))) throw e;
-        S.running.note = 'Connection hiccup, resuming'; S.running.last = Date.now(); S.vf.model = 0; paint();
+        console.warn('Voice install failed', e);
+        const net = /stalled|fetch|network|load failed/i.test(String((e && e.message) || e));
+        S.running.last = Date.now(); S.vf.model = 0;
+        if (net && !retried) { retried = true; S.running.note = 'Connection hiccup, resuming'; }
+        else if (S.voiceMode !== 'cpu' && !fell) { fell = true; S.voiceMode = 'cpu'; S.running.note = 'High quality voice failed on this device, switching to Standard'; }
+        else throw e;
+        paint();
       }
     }
   }
@@ -8861,7 +8870,7 @@ function render() {
   const picked = ['ocr-eng', 'ocr-ara', 'music', 'voice'].filter(id => S.sel[id] && !packOn(id));
   const bytes = (ess ? 0 : packSize('essentials')) + picked.reduce((a, id) => a + (id === 'voice' ? voiceMB : id === 'music' ? musicMB : packSize(id)), 0) + [...S.bookSel].reduce((a, i) => a + ((list[i] && list[i].size) || 0), 0);
   const pend = picked.length + (ess ? 0 : 1) + S.bookSel.size;
-  const item = (id, ic, tone, name, desc, size, state, extra = '') => `<div class="bco-card${run_ && S.running.pack === id ? ' run' : ''}${state === 'saved' ? ' saved' : ''}"><div class="bco-ic t-${tone}"><i class="ti ti-${ic}"></i></div><div class="bco-tx"><b>${name}</b><span>${desc}</span></div><div class="bco-side"><em>${size}</em>${state === 'req' ? '<span class="bco-chip">Required</span>' : state === 'saved' ? `<span class="bco-chip ok"><i class="ti ti-check"></i> Saved</span><button class="insp-action-btn" data-act="remove:${id}" ${run_ ? 'disabled' : ''}>Remove</button>` : `<button class="switch ${S.sel[id] ? 'on' : ''}" role="switch" aria-checked="${!!S.sel[id]}" aria-label="Save ${name}" data-act="toggle:${id}" ${run_ ? 'disabled' : ''}><i></i></button>`}</div><div class="exp-prog-wrap"><div class="exp-prog-bar" id="bco-bar-${id}" style="width:${Math.round((S.progress[id] || 0) * 100)}%"></div></div>${extra}</div>`;
+  const item = (id, ic, tone, name, desc, size, state, extra = '') => `<div class="bco-card${run_ && S.running.pack === id ? ' run' : ''}${state === 'saved' ? ' saved' : ''}"><div class="bco-ic t-${tone}"><i class="ti ti-${ic}"></i></div><div class="bco-tx"><b>${name}</b><span>${desc}</span></div><div class="bco-side"><em id="bco-pct-${id}">${run_ && S.running.pack === id ? Math.round((S.progress[id] || 0) * 100) + '%' : size}</em>${state === 'req' ? '<span class="bco-chip">Required</span>' : state === 'saved' ? `<span class="bco-chip ok"><i class="ti ti-check"></i> Saved</span><button class="insp-action-btn" data-act="remove:${id}" ${run_ ? 'disabled' : ''}>Remove</button>` : `<button class="switch ${S.sel[id] ? 'on' : ''}" role="switch" aria-checked="${!!S.sel[id]}" aria-label="Save ${name}" data-act="toggle:${id}" ${run_ ? 'disabled' : ''}><i></i></button>`}</div><div class="exp-prog-wrap"><div class="exp-prog-bar" id="bco-bar-${id}" style="width:${Math.round((S.progress[id] || 0) * 100)}%"></div></div>${extra}</div>`;
   const back = view !== 'choose' && !ess && !run_ ? '<button class="bco-back" data-act="view:choose"><i class="ti ti-arrow-left"></i> Back</button>' : '';
   let h = '';
   if (!secure) h += '<div class="bco-err"><i class="ti ti-plug-off"></i><span>Offline mode needs the app to be opened from a web address (https or localhost), not straight from a file.</span></div>';
@@ -8889,9 +8898,9 @@ function render() {
   if (view === 'all' && (!ess || run_)) {
     const fl = S.failed || [];
     const st = id => !run_ ? '' : S.running.done.has(id) ? ' done' : S.running.pack === id ? ' act' : fl.some(f => f.id === id) ? ' fail' : ' queue';
-    const inc = (id, ic, t, sz) => { const c = st(id); return `<div class="bco-inc${c}"><i class="ti ti-${c === ' done' ? 'circle-check' : c === ' fail' ? 'alert-circle' : ic}"></i><div class="bco-inc-tx"><span>${t}</span><div class="exp-prog-wrap"><div class="exp-prog-bar" id="bco-bar-${id}" style="width:${Math.round((S.progress[id] || 0) * 100)}%"></div></div></div><em>${sz}</em></div>`; };
+    const inc = (id, ic, t, sz) => { const c = st(id); return `<div class="bco-inc${c}"><i class="ti ti-${c === ' done' ? 'circle-check' : c === ' fail' ? 'alert-circle' : ic}"></i><div class="bco-inc-tx"><span>${t}</span></div><em id="bco-pct-${id}">${c === ' act' ? Math.round((S.progress[id] || 0) * 100) + '%' : c === ' done' ? 'Saved' : sz}</em></div>`; };
     const bk = run_ && S.running.plan.find(p => p.id === 'books');
-    h += back + `<h3 class="bco-h">Download everything</h3><div class="bco-card inc">${inc('essentials', 'app-window', 'The app itself', mb(packSize('essentials')))}${inc('ocr-eng', 'scan', 'Scanned page reading: English', mb(packSize('ocr-eng')))}${inc('ocr-ara', 'language', 'Scanned page reading: Arabic', mb(packSize('ocr-ara')))}${inc('music', 'music', 'Calm music, 19 tracks', mb(musicMB))}${inc('voice', 'microphone', 'Natural reading voice (Standard)', mb(voiceMB))}${bk ? inc('books', 'books', 'Your selected books', mb(bk.w)) : ''}</div>` + books();
+    h += back + `<h3 class="bco-h">Download everything</h3><div class="bco-card inc">${inc('essentials', 'app-window', 'The app itself', mb(packSize('essentials')))}${inc('ocr-eng', 'scan', 'Scanned page reading: English', mb(packSize('ocr-eng')))}${inc('ocr-ara', 'language', 'Scanned page reading: Arabic', mb(packSize('ocr-ara')))}${inc('music', 'music', 'Calm music, 19 tracks', mb(musicMB))}${inc('voice', 'microphone', 'Natural reading voice (' + (gpuMode ? 'High quality' : 'Standard') + ')', mb(voiceMB))}${bk ? inc('books', 'books', 'Your selected books', mb(bk.w)) : ''}</div>` + books();
   } else {
     h += back + (ess ? '<h3 class="bco-h">Your offline downloads</h3>' : '<h3 class="bco-h">Choose what to save</h3>') + '<div class="bco-grid">';
     h += item('essentials', 'app-window', 'blue', 'The app itself', 'Fonts, icons and the tools that open your files', mb(packSize('essentials')), ess ? 'saved' : 'req');
@@ -8913,7 +8922,7 @@ function render() {
 modal.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const [a, v] = b.dataset.act.split(':'), list = Books.list || [];
-  if (a === 'view') { S.view = v; if (v === 'all') { S.sel = { essentials: true, 'ocr-eng': true, 'ocr-ara': true, music: true, voice: true }; S.voiceMode = 'cpu'; } else if (v === 'custom') S.sel = { essentials: true, 'ocr-eng': true }; render(); }
+  if (a === 'view') { S.view = v; if (v === 'all') { S.sel = { essentials: true, 'ocr-eng': true, 'ocr-ara': true, music: true, voice: true }; S.voiceMode = navigator.gpu ? 'auto' : 'cpu'; } else if (v === 'custom') S.sel = { essentials: true, 'ocr-eng': true }; render(); }
   else if (a === 'toggle') { S.sel[v] = !S.sel[v]; render(); }
   else if (a === 'book') { const i = +v; S.bookSel.has(i) ? S.bookSel.delete(i) : S.bookSel.add(i); render(); }
   else if (a === 'selall') { const todo = list.map((x, i) => i).filter(i => !S.cached.has(abs(list[i].url))); const all = todo.every(i => S.bookSel.has(i)); todo.forEach(i => all ? S.bookSel.delete(i) : S.bookSel.add(i)); render(); }
