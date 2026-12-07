@@ -8744,14 +8744,18 @@ function friendly(e) {
 }
 
 /* ---------- downloads ---------- */
-/* progress: one source of truth, painted without rebuilding the modal */
+S.voiceMode = 'cpu'; /* one voice: the 92 MB model, served from your own site */
+
+/* progress: monotonic (never goes backwards), painted without rebuilding the modal */
 function setProg(pack, f, part) {
   f = Math.max(0, Math.min(1, f || 0));
   if (pack === 'voice') {
-    S.vf = S.vf || { files: 0, model: 0 }; S.vf[part || 'files'] = part === 'model' ? Math.max(S.vf.model || 0, f) : f;
-    const fw = packSize('voice'), mw = S.voiceMode !== 'cpu' ? 330e6 : 90e6;
-    S.progress.voice = (S.vf.files * fw + S.vf.model * mw) / ((fw + mw) || 1);
-  } else S.progress[pack] = f;
+    const v = S.vf = S.vf || { files: 0, model: 0, voices: 0, engine: 0 }, k = part || 'files';
+    v[k] = Math.max(v[k] || 0, f);
+    const fw = packSize('voice'), mw = 92e6, vw = 8e6;
+    const bytes = (v.files * fw + v.model * mw + v.voices * vw) / ((fw + mw + vw) || 1);
+    S.progress.voice = Math.max(S.progress.voice || 0, 0.97 * bytes + 0.03 * v.engine);
+  } else S.progress[pack] = Math.max(S.progress[pack] || 0, f);
   if (S.running) { S.running.last = Date.now(); S.running.note = ''; }
   paint();
 }
@@ -8765,17 +8769,22 @@ let raf = 0;
 function paint() { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paintNow(); }); }
 function paintNow() {
   const r = S.running; if (!r) return;
-  const o = overall(), pct = Math.round(o.f * 100), set = (id, fn) => { const e = document.getElementById(id); if (e) fn(e); };
+  const o = overall(), pct = Math.min(99, Math.round(o.f * 100)), set = (id, fn) => { const e = document.getElementById(id); if (e) fn(e); };
   const n = r.plan.length, i = Math.max(1, r.plan.findIndex(p => p.id === r.pack) + 1);
-  set('bco-ov-bar', e => { e.style.width = pct + '%'; e.classList.toggle('ind', o.got === 0); });
+  set('bco-ov-bar', e => { e.style.width = pct + '%'; e.classList.toggle('ind', o.got === 0 && !r.engine); });
   set('bco-ov-pct', e => { e.textContent = pct + '%'; });
-  set('bco-ov-lbl', e => { e.textContent = 'Downloading ' + (NAMES[r.pack] || '') + (n > 1 ? ' · ' + i + ' of ' + n : '') + '…'; });
+  set('bco-ov-lbl', e => { e.textContent = r.phase || ('Downloading ' + (NAMES[r.pack] || '') + (n > 1 ? ' · ' + i + ' of ' + n : '') + '…'); });
   const now = Date.now(); r.samples = r.samples || [];
   if (!r.samples.length || now - r.samples[r.samples.length - 1].t > 500) r.samples.push({ t: now, got: o.got });
   while (r.samples.length > 2 && now - r.samples[0].t > 12000) r.samples.shift();
   const a0 = r.samples[0], z0 = r.samples[r.samples.length - 1], sp = z0.t > a0.t ? (z0.got - a0.got) / ((z0.t - a0.t) / 1000) : 0;
   let more = ''; if (sp > 50e3 && o.got > 0) { const left = (o.tot - o.got) / sp; more = ' · ' + mb(sp) + '/s · ' + (left < 60 ? 'under a minute left' : 'about ' + Math.ceil(left / 60) + ' min left'); }
-  set('bco-ov-sub', e => { e.textContent = r.note || (now - r.last > 8000 ? 'Waiting for data…' : mb(o.got) + ' of ' + mb(o.tot) + more); });
+  set('bco-ov-sub', e => {
+    e.textContent = r.note
+      || (r.engine ? 'Setting up the voice. The first start can take up to a minute, nothing is wrong.'
+        : o.got === 0 ? 'Connecting…'
+        : mb(o.got) + ' of ' + mb(o.tot) + more);
+  });
   set('bco-pct-' + r.pack, e => { e.textContent = Math.round((S.progress[r.pack] || 0) * 100) + '%'; });
 }
 function sendOnce(pack, urls) {
@@ -8814,41 +8823,49 @@ async function pickMusic() {
   if (m.local && m.local.length === m.remote.length) return 'local';
   throw new Error('incompetech.com does not allow offline caching (no CORS) and /music is empty. Run: node scripts/build-vendor.mjs --music');
 }
-/* Where the voice model can come from, in order. Whatever source works, the file is stored under the
-   huggingface.co address, which is where the voice engine looks for it. */
+
+/* ---------- the voice ----------
+   Sources are tried in order: your own site first (vendor/kokoro/model, filled by build-vendor.mjs),
+   then Hugging Face, then a mirror. Whatever source works, the file is stored under the huggingface.co
+   address, which is where the voice engine looks for it. */
 const CANON = 'https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/';
-const SOURCES = () => window.__HF_BASES || [abs('vendor/kokoro/model/'), CANON, 'https://hf-mirror.com/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/'];
-const hostOf = u => { try { return new URL(u).host; } catch (e) { return u; } };
+const LOCAL = () => abs('vendor/kokoro/model/');
+const SOURCES = () => window.__HF_BASES || [LOCAL(), CANON, 'https://hf-mirror.com/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/'];
+const hostOf = u => { try { const x = new URL(u); return x.origin === location.origin ? 'this site' : x.host; } catch (e) { return u; } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const cancelled = () => !!(S.running && S.running.cancel);
+
+/* One file from one source. Resumes with Range after a drop, aborts after 30 s of silence. */
 async function fetchFile(base, file, est, onBytes) {
-  const url = base + file; let chunks = [], got = 0, total = 0, useRange = true, last = null;
-  for (let tries = 1; tries <= 3; tries++) {
+  const url = base + file; let chunks = [], got = 0, total = 0, last = null;
+  for (let tries = 1; tries <= 4; tries++) {
     const ac = new AbortController(); let t; const kick = () => { clearTimeout(t); t = setTimeout(() => ac.abort(), 30000); };
-    let ranged = false, gotResp = false;
+    const resume = got > 0; let gotResp = false;
     try {
-      kick(); ranged = got > 0 && useRange;
-      const r = await fetch(url, { signal: ac.signal, headers: ranged ? { Range: 'bytes=' + got + '-' } : undefined });
+      kick();
+      const r = await fetch(url, { signal: ac.signal, cache: 'no-store', headers: resume ? { Range: 'bytes=' + got + '-' } : undefined });
       gotResp = true;
-      if (!r.ok) { const e = new Error('HTTP ' + r.status); e.miss = [401, 403, 404].includes(r.status); throw e; }
+      if (!r.ok) {
+        if (r.status === 416) { got = 0; chunks = []; }
+        const e = new Error('HTTP ' + r.status); e.miss = [401, 403, 404].includes(r.status); throw e;
+      }
       if (/html/i.test(r.headers.get('content-type') || '')) { const e = new Error('not a model file'); e.miss = true; throw e; }
-      if (ranged && r.status !== 206) { got = 0; chunks = []; }
-      const len = +r.headers.get('content-length') || 0;
-      total = (ranged && r.status === 206 ? got : 0) + len || total || est;
-      if (est > 1e6 && len && total < est * 0.5) { const e = new Error('file too small'); e.miss = true; throw e; }
+      if (resume && r.status !== 206) { got = 0; chunks = []; } /* the server ignored Range: start again */
+      const len = +r.headers.get('content-length') || 0, enc = !!r.headers.get('content-encoding');
+      total = len && !enc ? got + len : (total || est);
+      if (est > 1e6 && len && !enc && total < est * 0.5) { const e = new Error('file too small'); e.miss = true; throw e; }
       const rd = r.body.getReader();
-      for (;;) { const x = await rd.read(); if (x.done) break; chunks.push(x.value); got += x.value.length; kick(); if (onBytes) onBytes(got, total); }
+      for (;;) { const x = await rd.read(); if (x.done) break; chunks.push(x.value); got += x.value.length; kick(); if (onBytes) onBytes(got, total || est); }
       clearTimeout(t);
-      if (len && got < total) throw new Error('connection closed early');
+      if (!enc && len && got < total) throw new Error('connection closed early');
       return { blob: new Blob(chunks), size: got };
     } catch (e) {
       clearTimeout(t); last = e;
       if (cancelled()) throw new Error('cancelled');
-      e.detail = (e.name === 'AbortError' ? 'no data for 30 seconds' : e.message) + (got ? ' after ' + mb(got) + ' of ' + mb(total || est) : '');
-      if (e.miss || (tries === 1 && !gotResp)) { e.miss = true; throw e; }        /* this source does not have it, or cannot be reached: try the next one */
+      e.detail = (e.name === 'AbortError' ? 'no data for 30 seconds' : e.message) + (got ? ' after ' + mb(got) : '');
+      if (e.miss || (tries === 1 && !gotResp && !got)) { e.miss = true; throw e; } /* this source does not have it or cannot be reached: try the next */
       console.warn('Voice download attempt ' + tries + ' from ' + hostOf(base) + ' failed', e.detail);
-      if (ranged && !gotResp) { useRange = false; got = 0; chunks = []; }          /* the resume request itself was refused, restart from zero */
-      if (S.running) { S.running.note = 'Connection hiccup, resuming (' + (tries + 1) + '/3)'; S.running.last = Date.now(); paint(); }
+      if (S.running) { S.running.note = 'Connection hiccup, resuming (' + (tries + 1) + '/4)'; S.running.last = Date.now(); paint(); }
       await sleep(1500 * tries);
     }
   }
@@ -8856,10 +8873,16 @@ async function fetchFile(base, file, est, onBytes) {
 }
 async function preload(file, est, onBytes, alsoCaches) {
   const key = CANON + file, main = await caches.open('transformers-cache');
-  if (await main.match(key)) { if (onBytes) onBytes(est, est); return; }
+  const have = await main.match(key);
+  if (have) {
+    const n = +have.headers.get('content-length') || 0;
+    if (!(est > 1e6) || n > est * 0.8) { if (onBytes) onBytes(1, 1); return 'saved copy'; }
+    await main.delete(key); /* a truncated copy from an earlier attempt */
+  }
   const errs = [];
   for (let pass = 0; pass < 2; pass++) {
     for (const base of SOURCES()) {
+      if (S.running && est > 1e6) { S.running.phase = 'Downloading the voice model from ' + hostOf(base) + '…'; paint(); }
       try {
         const x = await fetchFile(base, file, est, onBytes);
         const mk = () => new Response(x.blob, { status: 200, headers: { 'content-type': /json$/.test(file) ? 'application/json' : 'application/octet-stream', 'content-length': String(x.size) } });
@@ -8868,8 +8891,7 @@ async function preload(file, est, onBytes, alsoCaches) {
         return hostOf(base);
       } catch (e) {
         if (String(e.message) === 'cancelled' || cancelled()) throw new Error('cancelled');
-        if (!(e.miss && base === abs('vendor/kokoro/model/'))) errs.push(hostOf(base) + ': ' + (e.detail || e.message));
-        if (onBytes) onBytes(0, est);
+        if (!(e.miss && base === LOCAL())) errs.push(hostOf(base) + ': ' + (e.detail || e.message));
       }
     }
     if (pass === 0) { if (S.running) { S.running.note = 'Trying again…'; S.running.last = Date.now(); paint(); } await sleep(2000); }
@@ -8878,64 +8900,66 @@ async function preload(file, est, onBytes, alsoCaches) {
   throw new Error('voice-dl:Could not download ' + file.split('/').pop() + ' from any source (' + uniq + '). If it stops at about the same point each time, something on your network is cutting large downloads, such as a VPN, antivirus HTTPS scanning or a proxy.');
 }
 async function preloadVoice() {
-  const gpu = S.voiceMode !== 'cpu' && navigator.gpu && !!(await navigator.gpu.requestAdapter().catch(() => null));
-  for (const f of ['config.json', 'tokenizer.json', 'tokenizer_config.json']) { try { await preload(f, 5e3); } catch (e) { if (String(e.message) === 'cancelled') throw e; } }
-  await preload(gpu ? 'onnx/model.onnx' : 'onnx/model_quantized.onnx', gpu ? 326e6 : 92e6, (g, t) => setProg('voice', g / t, 'model'));
-  if (S.vf) S.vf.model = 0.99;
-  /* the eight reading voices, so switching voices also works offline (best effort) */
-  for (const v of KOKORO_VOICES) { try { await preload('voices/' + v.id + '.bin', 5.2e5, null, ['kokoro-voices']); } catch (e) { if (String(e.message) === 'cancelled') throw e; } }
-}
-async function voiceReach() {
-  const f = S.voiceMode !== 'cpu' && navigator.gpu ? 'model.onnx' : 'model_quantized.onnx';
-  for (const base of SOURCES()) {
-    const ac = new AbortController(); let timedOut = false; const to = setTimeout(() => { timedOut = true; ac.abort(); }, 12000);
-    try { const r = await fetch(base + 'onnx/' + f, { signal: ac.signal }); ac.abort(); if (r.ok) return; }
-    catch (e) { if (!timedOut && e.name === 'AbortError') return; console.warn('Voice source unreachable:', hostOf(base), e); }
-    finally { clearTimeout(to); }
+  for (const f of ['config.json', 'tokenizer.json', 'tokenizer_config.json']) await preload(f, 5e3);
+  await preload('onnx/model_quantized.onnx', 92.4e6, (g, t) => setProg('voice', g / t, 'model'));
+  setProg('voice', 1, 'model');
+  /* the reading voices, so switching voices also works offline; only the selected one is required */
+  if (S.running) { S.running.phase = 'Downloading the reading voices…'; paint(); }
+  let k = 0;
+  for (const v of KOKORO_VOICES) {
+    try { await preload('voices/' + v.id + '.bin', 5.2e5, null, ['kokoro-voices']); }
+    catch (e) { if (String(e.message) === 'cancelled' || cancelled()) throw e; if (v.id === App.st.voice) throw e; }
+    setProg('voice', ++k / KOKORO_VOICES.length, 'voices');
   }
-  throw new Error('hf-unreachable');
 }
-async function installVoice(mode) {
-  Kokoro.lastDiag = ''; Kokoro.diags = []; App.st.kokoroMode = mode; saveSettings(); Kokoro.reset();
-  const prev = window.narratorStatus; let t;
-  window.narratorStatus = (msg, p) => { if (/^Fetching /.test(msg || '')) { if (S.running) { S.running.note = msg; S.running.last = Date.now(); } paint(); } else if (p != null) setProg('voice', p, 'model'); return prev(msg, p); };
-  const guard = new Promise((_, no) => { t = setInterval(() => { if (S.running && S.vf && S.vf.model < 1 && Date.now() - S.running.last > STALL_MS) { Kokoro.reset(); no(new Error('stalled')); } }, 3000); });
+async function installVoice() {
+  App.st.kokoroMode = 'cpu'; saveSettings(); Kokoro.reset(); Kokoro.lastDiag = ''; Kokoro.diags = [];
+  if (S.running) { S.running.engine = true; S.running.phase = 'Starting the voice…'; }
+  setProg('voice', 0.3, 'engine');
+  const prev = window.narratorStatus; let timer;
+  window.narratorStatus = (msg, p) => {
+    if (S.running && /^Fetching /.test(msg || '')) { S.running.note = 'Loading ' + String(msg).slice(9); S.running.last = Date.now(); paint(); }
+    else if (S.running && /^Downloading voice model/.test(msg || '')) { S.running.note = msg + ' (the saved copy was not found, fetching it again)'; S.running.last = Date.now(); paint(); }
+    return prev(msg, p);
+  };
+  const guard = new Promise((_, no) => { timer = setTimeout(() => { Kokoro.reset(); no(new Error('The voice did not start within 3 minutes. Reload the page and press Retry.')); }, 180000); });
   try {
     await Promise.race([(async () => {
       await Kokoro.load();
+      setProg('voice', 0.7, 'engine');
       const a = await Kokoro.synth('Bookcraft voice check.', App.st.voice, 1);
-      if (!a) throw new Error('The voice model loaded but produced no audio.');
+      if (!a) throw new Error('The voice loaded but produced no audio.');
     })(), guard]);
-  } catch (e) { if (Kokoro.diags && Kokoro.diags.length && String(e.message).indexOf(Kokoro.diags[0]) < 0) e.message += ' [' + [...new Set(Kokoro.diags)].slice(0, 2).join(' | ') + ']'; throw e; }
-  finally { clearInterval(t); window.narratorStatus = prev; }
-  rec.voice = { ...rec.voice, [variantOf(mode)]: Date.now() }; rec.packs.voice = Date.now(); persistRec();
+  } catch (e) {
+    if (Kokoro.diags && Kokoro.diags.length && String(e.message).indexOf(Kokoro.diags[0]) < 0) e.message += ' [' + [...new Set(Kokoro.diags)].slice(0, 2).join(' | ') + ']';
+    throw e;
+  } finally { clearTimeout(timer); window.narratorStatus = prev; if (S.running) S.running.engine = false; }
+  setProg('voice', 1, 'engine');
+  rec.voice = { ...rec.voice, CPU: Date.now() }; rec.packs.voice = Date.now(); persistRec();
 }
 async function installPack(id) {
+  if (S.running) { S.running.phase = ''; S.running.engine = false; }
   if (id === 'music') { const r = await pickMusic(); rec.music = r; if (r === 'local') fixMusic(); persistRec(); return sendPack('music', musicUrls()); }
   if (id === 'voice') {
-    S.vf = { files: 0, model: 0 };
-    let r; try { r = await sendPack('voice', files('voice').map(f => f.url)); } catch (e) { e.message = '[voice files] ' + e.message; throw e; }
+    S.vf = { files: 0, model: 0, voices: 0, engine: 0 };
+    if (S.running) S.running.phase = 'Downloading the voice engine…';
+    let r; try { r = await sendPack('voice', files('voice').map(f => f.url)); } catch (e) { e.message = '[voice engine files] ' + e.message; throw e; }
     if (r === 'cancelled') return r;
     setProg('voice', 1, 'files');
-    await voiceReach();
     try { await preloadVoice(); } catch (e) { if (String(e.message) === 'cancelled' || (S.running && S.running.cancel)) return 'cancelled'; throw e; }
-    let retried = false, fell = false;
-    for (;;) {
-      try { await installVoice(S.voiceMode); return; }
+    for (let attempt = 0; ; attempt++) {
+      try { await installVoice(); return; }
       catch (e) {
         if (S.running && S.running.cancel) return 'cancelled';
-        console.warn('Voice install failed', e);
-        const net = /stalled|fetch|network|load failed/i.test(String((e && e.message) || e));
-        S.running.last = Date.now(); S.vf.model = 0;
-        if (net && !retried) { retried = true; S.running.note = 'Connection hiccup, resuming'; }
-        else if (S.voiceMode !== 'cpu' && !fell) { fell = true; S.voiceMode = 'cpu'; S.running.note = 'High quality voice failed on this device, switching to Standard'; }
-        else { if (!/^\[|voice-dl:/.test(String(e.message))) e.message = '[engine start] ' + e.message; throw e; }
-        paint();
+        console.warn('Voice start failed', e);
+        if (attempt >= 1) { if (!/^\[|voice-dl:/.test(String(e.message))) e.message = '[voice start] ' + e.message; throw e; }
+        if (S.running) { S.running.note = 'The voice did not start, trying once more…'; S.running.last = Date.now(); paint(); }
       }
     }
   }
   return sendPack(id, files(id).map(f => f.url));
 }
+
 const nextOf = k => STEPS[Math.min(STEPS.length - 1, STEPS.findIndex(x => x[0] === k) + 1)][0];
 async function run(scope) {
   if (S.running) return;
@@ -9047,16 +9071,15 @@ function render() {
       + item('music', 'music', 'violet', 'Calm music', '19 relaxing tracks by Kevin MacLeod', mb(musicMB), mOn ? 'saved' : '') + '</div>';
     left = pend ? sum(mb(bytes), 'to download') : sum('All set', 'Nothing left to download here');
     right = (S.err ? btn('next', 'Continue anyway') : '') + (pend ? btn('run', '<i class="ti ti-download"></i> Download and continue', 'pri bco-go', !secure) : btn('next', 'Continue', 'pri bco-go'));
+     right = (vi ? '' : btn('next', 'Skip for now')) + (vi ? btn('next', 'Continue', 'pri bco-go') : btn('run', `<i class="ti ti-download"></i> Download voice · ${mb(vsz)}`, 'pri bco-go', !secure));
+  
   } else if (step === 'voice') {
-    const vInst = m => has('voice') && !!(rec.voice && rec.voice[m === 'cpu' ? 'CPU' : 'GPU']);
-    const vcard = (m, ic, name, desc, sz, badge, dis) => `<button class="bco-opt bcw-v${S.voiceMode === m ? ' sel' : ''}" data-act="vmode:${m}" ${dis ? 'disabled' : ''} role="radio" aria-checked="${S.voiceMode === m}">${badge ? `<span class="bco-badge">${badge}</span>` : ''}<i class="ti ti-${ic}"></i><b>${name}</b><span>${desc}</span><em>${sz}</em>${vInst(m) ? '<span class="bco-chip ok"><i class="ti ti-check"></i> Installed</span>' : ''}</button>`;
-    const vi = vInst(S.voiceMode), vsz = vFiles + (hq ? 330e6 : 90e6);
-    body = head('Natural reading voice', 'A lifelike voice that reads your books aloud, with no internet. Pick the quality, it downloads once.')
-      + `<div class="bcw-vg" role="radiogroup" aria-label="Voice quality">${vcard('auto', 'sparkles', 'High quality', 'The most natural voice. Needs a fast graphics card (WebGPU).', mb(vFiles + 330e6), gpuOK ? 'Recommended' : '', !gpuOK)}${vcard('cpu', 'microphone', 'Standard', 'Good quality and works on any device.', mb(vFiles + 90e6), gpuOK ? '' : 'Recommended', false)}</div>`
-      + (!gpuOK ? '<p class="bcw-hint">This browser has no WebGPU, so Standard is the best option here.</p>' : '')
-      + (vi ? '<div class="bcw-rm"><button class="insp-action-btn" data-act="remove:voice">Remove this voice</button></div>' : '');
-    right = (vi ? '' : btn('next', 'Skip for now')) + (vi ? btn('next', 'Continue', 'pri bco-go') : btn('run', `<i class="ti ti-download"></i> Download voice · ${mb(vsz)}`, 'pri bco-go', !secure));
-  } else if (step === 'books') {
+    const vi = voiceOn(), vsz = vFiles + 100e6;
+    body = head('Natural reading voice', 'A lifelike voice that reads your books aloud, with no internet. One download of about ' + mb(vsz) + ', saved on this device.')
+      + `<div class="bco-card${vi ? ' saved' : ''}"><div class="bco-ic t-violet"><i class="ti ti-microphone"></i></div><div class="bco-tx"><b>Kokoro natural voice</b><span>Sixteen voices, works on any device. English.</span></div><div class="bco-side"><em>${mb(vsz)}</em>${vi ? '<span class="bco-chip ok"><i class="ti ti-check"></i> Saved</span><button class="insp-action-btn" data-act="remove:voice">Remove</button>' : ''}</div></div>`;
+    right = vi ? btn('next', 'Continue', 'pri bco-go') : btn('next', 'Skip for now') + btn('run', `<i class="ti ti-download"></i> Download voice · ${mb(vsz)}`, 'pri bco-go', !secure);
+    
+} else if (step === 'books') {
     const todo = list.map((e, i) => i).filter(i => !S.cached.has(abs(list[i].url)));
     const n = S.bookSel.size, bsz = [...S.bookSel].reduce((a, i) => a + ((list[i] && list[i].size) || 0), 0);
     let x = '';
