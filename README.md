@@ -348,3 +348,26 @@ When reporting a bug, please include your browser and version, window size, the 
 ## License
 
 Add your license here (for example MIT) and include a `LICENSE` file in the repository.
+
+---
+
+## Offline mode (PWA)
+
+Bookcraft can run fully offline after you opt in (header button with the cloud icon, or the burger menu). It must be served over HTTPS or `localhost` (not `file://`).
+
+**Build `/vendor` (once, needs internet and Node 18+):**
+
+```bash
+node scripts/build-vendor.mjs          # fonts, icons, pdf.js, mammoth, jszip, tesseract, kokoro, icons, offline-manifest.json
+node scripts/build-vendor.mjs --music  # also copy the 19 tracks into /music (use if incompetech.com has no CORS)
+```
+
+Commit `vendor/`, `icons/`, `offline-manifest.json` (and `music/`). Versions are pinned; font versions are frozen in `scripts/vendor.lock.json`.
+
+**Release / cache version:** edit `const V = 'bc-v1'` in `sw.js` (for example `bc-v2`) on every release. Users see "Update ready"; old `bc-*` caches are deleted on activation.
+
+**GitHub Pages / sub-path:** all URLs resolve against `document.baseURI`, so `https://user.github.io/repo/` works with no changes.
+
+**Adding books:** add PDFs to `books/`, run `python3 make-manifest.py`, then `node scripts/build-vendor.mjs` is not needed; the Offline modal lists whatever `books/books.json` contains. Books are downloaded only when the user selects them.
+
+**Voice:** the Kokoro model is not in the repo. The Offline modal downloads it (CPU about 90 MB or GPU about 330 MB) into the browser cache.

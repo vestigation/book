@@ -6,11 +6,13 @@
 <title>Bookcraft — Generate, design and read books in 3D</title>
 <meta name="theme-color" content="#0D0D0D">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bcm%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235b9bff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%232563eb%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23f4f4f5%22/%3E%3Cpath%20d%3D%22M17%200H47V53L32%2041.5%2017%2053Z%22%20fill%3D%22url%28%23bcm%29%22/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@400;500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&display=swap"></noscript>
-<link rel="preload" as="style" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"></noscript>
-<script>window.__lazyFonts=function(h){var go=function(){document.head.insertAdjacentHTML('beforeend',h)};document.readyState==='complete'?setTimeout(go,800):addEventListener('load',function(){setTimeout(go,800)},{once:true})};</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bookcraft"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" as="style" href="vendor/fonts/fonts.css" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="vendor/fonts/fonts.css"></noscript>
+<link rel="preload" as="style" href="vendor/tabler/tabler-icons.min.css" data-cdn="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css" onload="this.onload=null;this.rel='stylesheet'" onerror="this.onerror=null;this.href=this.dataset.cdn"><noscript><link rel="stylesheet" href="vendor/tabler/tabler-icons.min.css"></noscript>
+<script>window.__lazyFonts=function(){};</script>
 <style>
 @keyframes gpu-spin { to { transform: rotate(360deg); } }
 
@@ -1665,7 +1667,17 @@ body.focus .app-container { height:100vh; height:100dvh; }
    Block model: {t:'h'|'p'|'q'|'li'|'pre'|'img', text, lv, src, brk}
    ========================================================= */
 const CDN = 'https://cdn.jsdelivr.net/npm/';
+const ASSET = p => new URL(p, document.baseURI).href;
 const LIBS = {
+  pdf: ASSET('vendor/pdfjs/pdf.min.mjs'),
+  pdfWorker: ASSET('vendor/pdfjs/pdf.worker.min.mjs'),
+  cmaps: ASSET('vendor/pdfjs/cmaps/'),
+  fonts: ASSET('vendor/pdfjs/standard_fonts/'),
+  mammoth: ASSET('vendor/mammoth/mammoth.browser.min.js'),
+  jszip: ASSET('vendor/jszip/jszip.min.js'),
+  tesseract: ASSET('vendor/tesseract/tesseract.min.js')
+};
+const LIBS_CDN = {
   pdf: CDN + 'pdfjs-dist@4.10.38/build/pdf.min.mjs',
   pdfWorker: CDN + 'pdfjs-dist@4.10.38/build/pdf.worker.min.mjs',
   cmaps: CDN + 'pdfjs-dist@4.10.38/cmaps/',
@@ -1677,10 +1689,12 @@ const LIBS = {
 const scriptCache = {};
 function loadScript(src) {
   return scriptCache[src] || (scriptCache[src] = new Promise((ok, no) => {
-    const s = document.createElement('script');
-    s.src = src; s.onload = ok;
-    s.onerror = () => { delete scriptCache[src]; s.remove(); no(new Error('Could not load a converter library. Check your internet connection.')); };
-    document.head.appendChild(s);
+    const fb = Object.keys(LIBS).find(k => LIBS[k] === src), add = u => {
+      const s = document.createElement('script'); s.src = u; s.onload = ok;
+      s.onerror = () => { s.remove(); if (fb && u === src) add(LIBS_CDN[fb]); else { delete scriptCache[src]; no(new Error('Could not load a converter library. Check your internet connection.')); } };
+      document.head.appendChild(s);
+    };
+    add(src);
   }));
 }
 const clean = s => (s || '').normalize('NFKC').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u00AD\uFFFD]/g, '').replace(/\s+/g, ' ').trim();
@@ -2015,10 +2029,13 @@ function rtfToText(src) {
 /* ---------- OCR (scanned pages and photos) ---------- */
 let ocrWorker = null, ocrLang = '';
 async function ocr(image, lang) {
+  if (window.BCOffline && !BCOffline.ocrOk(lang)) { showToast('OCR language not downloaded. Skipped scanned text.', 'error'); return ''; }
   await loadScript(LIBS.tesseract);
   if (!ocrWorker || ocrLang !== lang) {
     if (ocrWorker) await ocrWorker.terminate();
-    ocrWorker = await Tesseract.createWorker(lang); ocrLang = lang;
+    try { ocrWorker = await Tesseract.createWorker(lang, 1, { workerPath: ASSET('vendor/tesseract/worker.min.js'), corePath: ASSET('vendor/tesseract/core/'), langPath: ASSET('vendor/tesseract/lang/'), workerBlobURL: false, gzip: true }); }
+    catch (e) { if (!navigator.onLine) throw e; ocrWorker = await Tesseract.createWorker(lang); }
+    ocrLang = lang;
   }
   const { data } = await ocrWorker.recognize(image);
   return data.text;
@@ -2139,9 +2156,10 @@ function stripRunningText(pages) {
 }
 async function pdfToBook(buf, opts, progress) {
   progress(0.02, 'Loading PDF engine');
-  const pdfjs = await import(LIBS.pdf);
-  pdfjs.GlobalWorkerOptions.workerSrc = LIBS.pdfWorker;
-  const doc = await pdfjs.getDocument({ data: buf, cMapUrl: LIBS.cmaps, cMapPacked: true, standardFontDataUrl: LIBS.fonts, isEvalSupported: false }).promise;
+  let PL = LIBS, pdfjs;
+  try { pdfjs = await import(LIBS.pdf); } catch (e) { PL = LIBS_CDN; pdfjs = await import(LIBS_CDN.pdf); }
+  pdfjs.GlobalWorkerOptions.workerSrc = PL.pdfWorker;
+  const doc = await pdfjs.getDocument({ data: buf, cMapUrl: PL.cmaps, cMapPacked: true, standardFontDataUrl: PL.fonts, isEvalSupported: false }).promise;
   const pages = []; let ocrCount = 0, imageCount = 0;
   for (let n = 1; n <= doc.numPages; n++) {
     progress(n / doc.numPages * 0.92, `Reading page ${n} of ${doc.numPages}`);
@@ -2732,7 +2750,11 @@ const KOKORO_VOICES = [
   { id: 'bm_george', name: 'George', sub: 'UK · male · classic', c: ['#d6b588', '#5c3a1e'] }
 ];
 const KOKORO_WORKER = `
-import { KokoroTTS } from 'https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js';
+let KokoroTTS, kmod;
+try { kmod = await import(${JSON.stringify(ASSET('vendor/kokoro/kokoro.web.js'))}); }
+catch (e) { kmod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js'); }
+KokoroTTS = kmod.KokoroTTS;
+try { if (kmod.env && kmod.env.backends && kmod.env.backends.onnx && kmod.env.backends.onnx.wasm && !self.__cdnWasm) kmod.env.backends.onnx.wasm.wasmPaths = ${JSON.stringify(ASSET('vendor/kokoro/ort/'))}; } catch (e) {}
 let tts = null, epoch = 0, chain = Promise.resolve();
 const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 async function load(mode) {
@@ -2814,6 +2836,7 @@ const Narrator = {
   },
   playFrom(i) {
     this.halt();
+    if (App.st.engine === 'kokoro' && !navigator.onLine && window.BCOffline && !BCOffline.voiceOk()) { App.st.engine = 'system'; BCOffline.fellBack = true; BCOffline.once('voice', 'Voice pack not downloaded. Using the system voice.'); }
     if (App.st.engine === 'kokoro') {
       const text = View.data.sentences[i]?.text || '';
       if (/[؀-ۿ֐-׿一-鿿Ѐ-ӿ]/.test(text)) { showToast('Kokoro narrates English. Switched to a system voice.'); App.st.engine = 'system'; saveSettings(); }
@@ -3712,13 +3735,13 @@ function openCover(){if(!App.book)return toast('Open or generate a book first');
 function csView(x,y){csSpin=false;cancelAnimationFrame(csRaf);csRot={x,y};csPose()}
 /* ---------- AI engine (Anthropic API, with offline fallback) ---------- */
 const AI={cfg:()=>{try{return JSON.parse(localStorage.getItem('bookmax.ai')||'{}')}catch{return{}}},
- async ask(prompt){const c=AI.cfg(),h={'content-type':'application/json'};if(c.key){h['x-api-key']=c.key;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true'}
+ async ask(prompt){if(!navigator.onLine)throw new Error('offline');const c=AI.cfg(),h={'content-type':'application/json'};if(c.key){h['x-api-key']=c.key;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true'}
   const r=await fetch(c.url||'https://api.anthropic.com/v1/messages',{method:'POST',headers:h,body:JSON.stringify({model:c.model||'claude-sonnet-4-6',max_tokens:4000,messages:[{role:'user',content:prompt}]})});if(!r.ok)throw new Error('AI '+r.status);const j=await r.json();return j.content.map(x=>x.text||'').join('')},
  offline(o){const g=GENRES.find(x=>x.id===o.genre),beats=(o.flow||o.story||'A quiet beginning').split(/\n|(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>s.length>3),pool=['The air felt different now, as if the whole story were holding its breath.','Small details began to matter more than anyone expected.','Nothing was quite as simple as it first appeared.','And so, step by step, the path opened up ahead.'];
   return{title:o.title||(o.story||'Untitled').split(/[.!?\n]/)[0].slice(0,48),author:'Bookcraft AI',chapters:Array.from({length:o.n},(_,i)=>{const b=beats[i%beats.length];return{title:b.split(' ').slice(0,5).join(' '),paragraphs:o.picture?[b,pool[i%4]]:[b,pool[i%4],pool[(i+1)%4],`This ${g.label.toLowerCase()} chapter carried the tale forward.`],scene:b}})}}};
 async function generate(o){const g=GENRES.find(x=>x.id===o.genre);busy('Writing your book',.08);let j;
  const prompt=`You are a published ${g.label} author. Write a ${o.picture?'children\'s picture book':'book'}.${o.title?` Title: ${o.title}.`:''} Story idea: ${o.story}. Intended flow / how it should read: ${o.flow||'natural'}. Exactly ${o.n} chapters. ${o.picture?'Each chapter: 1-2 very short paragraphs (max 45 words total) plus a "scene" visual description.':'Each chapter: 4-6 rich paragraphs plus a "scene" visual description.'} Return ONLY JSON: {"title":"","author":"","chapters":[{"title":"","paragraphs":[""],"scene":""}]}`;
- try{const t=await AI.ask(prompt);j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){j=AI.offline(o);toast('Offline draft used. Add an API key in the AI connection box for full writing.')}
+ try{const t=await AI.ask(prompt);j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){j=AI.offline(o);toast(navigator.onLine?'Offline draft used. Add an API key in the AI connection box for full writing.':'You are offline, so a simple draft was written instead.')}
  const blocks=[];j.chapters.forEach((c,i)=>{busy('Illustrating chapter '+(i+1),.2+.7*i/j.chapters.length);blocks.push({t:'h',lv:1,text:`Chapter ${i+1}: ${c.title}`});if(o.picture||o.illus)blocks.push({t:'img',src:Art.make(o.art,(c.scene||'')+i),text:''});c.paragraphs.forEach(p=>blocks.push({t:'p',text:p}))});
  const gc=g;const book={id:'b'+Date.now(),title:j.title||o.title||'Untitled',author:j.author||'Bookcraft AI',format:g.label.toUpperCase(),notes:'',blocks,bookmarks:[],pos:null,progress:0,added:Date.now(),opened:Date.now(),genre:o.genre,art:o.art,cv:{c1:gc.a,c2:gc.b,c3:'#fff7e6',pat:'vig',fin:'gloss',back:(j.chapters[0]?.paragraphs[0]||'').slice(0,220)}};
  App.st.cover=App.st.cover;DB.put(book);busy('');closeModals();await openBook_(book);toast('Your book is ready. Edit, preview or style the cover.')}
@@ -3819,6 +3842,7 @@ App.st.mDuck??=true;App.st.mAuto??=false;
 /* ---------- calm music: Kevin MacLeod "Calming" album, CC BY 4.0, streamed from incompetech.com ---------- */
 const BASE='https://incompetech.com/music/royalty-free/mp3-royaltyfree/';
 const MUSIC=[['Clean Soul','5:06'],['Windswept','3:28'],['Autumn Day','3:04'],['Bathed in the Light','2:46'],['Calmant','3:24'],['Dream Culture','3:34'],['Enchanted Journey','4:29'],['Danse Morialta','3:56'],['On the Passing of Time','3:45'],['Silver Blue Light','5:50'],['Smoother Move','4:38'],['Sovereign Quarter','4:51'],['Winter Reflections','2:22'],['Inner Light','9:36'],['Meditation Impromptu 01','3:32'],['Meditation Impromptu 02','4:09'],['Meditation Impromptu 03','4:15'],['Impromptu in Quarter Comma Meantone','—'],['Tranquility','16:26']].map(([t,l],i)=>({id:'m'+i,t,l,u:BASE+encodeURIComponent(t)+'.mp3'}));
+window.__MUSIC=MUSIC;
 const M=window.Music={a:new Audio(),i:-1,fails:0,
  get on(){return this.i>=0&&!this.a.paused},
  play(i){const n=MUSIC.length;i=(i+n)%n;this.i=i;const a=this.a;a.src=MUSIC[i].u;a.volume=0;App.st.mTrack=MUSIC[i].id;saveSettings();a.play().catch(()=>{});this.ui()},
@@ -7651,7 +7675,7 @@ refreshBtn();Camera.set(Camera.state(View.v));
 <script id="bc-books-js">
 (()=>{
 /* ================= Books: a catalog of PDFs hosted next to index.html in /books ================= */
-const KEY='bookcraft.books',PDF=/\.(pdf|epub|docx?|txt|md|fb2|odt|rtf)$/i;
+const KEY='bookcraft.books',PDF=/\.pdf$/i;
 const Books={list:null,err:null,loading:null,filter:'',opening:false};
 window.Books=Books;
 const nice=n=>n.replace(PDF,'').replace(/_+/g,' ').replace(/\s+/g,' ').trim();
@@ -7665,7 +7689,7 @@ async function fromGitHub(){const h=location.hostname;if(!/\.github\.io$/i.test(
   const repo=seg&&!/\./.test(seg)?seg:owner+'.github.io';const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/books`);if(!r.ok)throw 0;
   return norm((await r.json()).filter(f=>f.type==='file').map(f=>({file:f.name,size:f.size})))}
 async function fromListing(){const r=await fetch('books/');if(!r.ok)throw 0;const t=await r.text();
-  const out=[...t.matchAll(/href="([^"?#]+\.(?:pdf|epub|docx?|txt|md|fb2|odt|rtf))"/gi)].map(m=>({file:decodeURIComponent(m[1].split('/').pop())}));if(!out.length)throw 0;return norm(out)}
+  const out=[...t.matchAll(/href="([^"?#]+\.pdf)"/gi)].map(m=>({file:decodeURIComponent(m[1].split('/').pop())}));if(!out.length)throw 0;return norm(out)}
 Books.load=function(){
   if(this.loading)return this.loading;
   try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.length&&!this.list){this.list=c;refresh()}}catch{}
@@ -7689,7 +7713,7 @@ Books.open=async function(e){
     const total=+r.headers.get('content-length')||e.size||0,rd=r.body.getReader(),chunks=[];let got=0;
     for(;;){const{done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;
       busy(`Downloading ${e.title} · ${mb(got)}${total?' / '+mb(total):''}`,total?Math.min(.97,got/total):.5)}
-    await importFile(new File(chunks,e.file,{type:(e.file.match(/\.pdf$/i)?'application/pdf':'')}));
+    await importFile(new File(chunks,e.file,{type:'application/pdf'}));
     if(App.book&&!App.book.src){App.book.src=e.file;if(!App.book.title||/^untitled$/i.test(App.book.title))App.book.title=e.title;await DB.put(App.book);renderLibrarySlot()}
   }catch(err){showToast(err.message||'Could not open this book','error')}
   finally{busy('');this.opening=false;refresh()}
@@ -7720,6 +7744,7 @@ function row(e,saved){
   const {title,author}=parts(e),L=look(e),pct=saved?Math.round((saved.progress||0)*100):0;
   const r=document.createElement('div');r.className='bcb-card'+(App.book&&App.book.src===e.file?' on':'');r.tabIndex=0;r.title=e.title;
   r.innerHTML=`<div class="bcb-cover" data-s="${L.s}" style="--a:${L.a};--b:${L.b};--i:${L.i}"><i class="bcb-spine"></i><div class="bcb-frame"><div class="bcb-t" dir="auto">${esc(title)}</div><i class="bcb-rule"></i>${author?`<div class="bcb-au" dir="auto">${esc(author)}</div>`:''}</div>${pct?`<i class="bcb-prog" style="width:${pct}%"></i>`:''}${saved&&!pct?'<span class="bcb-tag">SAVED</span>':''}</div><div class="bcb-meta"><span>${e.size?mb(e.size):'PDF'}</span><span class="st">${pct?pct+'% read':saved?'On this device':'Open'}</span></div>`;
+  if(!navigator.onLine&&!saved&&window.BCOffline&&BCOffline.bookState(e.file)===false){r.classList.add('bcb-off');r.setAttribute('aria-disabled','true');r.querySelector('.bcb-cover').insertAdjacentHTML('beforeend','<span class="bcb-tag">NOT DOWNLOADED</span>');r.onclick=()=>showToast('Not downloaded. Download it from Offline mode while online.','error');return r}
   r.onclick=()=>Books.open(e);r.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();Books.open(e)}};return r;
 }
 /* ---- categories: books/categories.json  >  "category" in books.json  >  built-in keyword rules ---- */
@@ -7732,6 +7757,7 @@ const RULES=[
  ['Romance',/hating game|song of achilles|romance|\blove\b|heart|wedding/i],
  ['Mystery & Thriller',/mystery|murder|detective|thriller|crime|noir|spy/i]
 ];
+Books.catOf=e=>catOf(e);
 function catOf(e){
   const hay=(e.file+' '+e.title).toLowerCase().replace(/[-_]+/g,' ');
   for(const [c,arr] of Object.entries(Books.catMap||{}))if(arr.some(x=>hay.includes(String(x).toLowerCase())))return c;
@@ -8397,6 +8423,285 @@ body.marking #book .pg-body mark.hl::selection { background:color-mix(in srgb,va
   };
 
   if (App.comp === 'Bookmarks') renderRight();
+})();
+</script>
+<style id="bc-offline-css">
+#bcOffBtn{position:relative}
+.bc-dot{position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#52525b;box-shadow:0 0 0 1.5px var(--bg-panel)}
+#bcOffBtn[data-s=ok] .bc-dot{background:#fff}#bcOffBtn[data-s=upd] .bc-dot{background:#5b9bff}#bcOffBtn[data-s=off] .bc-dot{background:#f59e0b}
+#bcOffPill{display:none;margin-left:10px;color:#f59e0b;border-color:rgba(245,158,11,.35)}body.bc-offline #bcOffPill{display:inline-flex}
+#bcOffModal .mx-dlg{width:min(640px,95vw)!important;height:min(720px,92vh)!important}
+#bcOffModal .mx-col{padding:16px 20px 24px}
+#bcOffModal .mx-bd{display:block;overflow:auto}
+.bco-sec{font:600 10.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin:18px 0 8px}.bco-sec:first-child{margin-top:0}
+.bco-item{margin-bottom:6px}.bco-row{cursor:default;min-height:44px}.bco-row>i{font-size:16px;color:var(--text-secondary);flex:none}
+.bco-row .insp-action-btn{width:auto;height:30px;padding:0 12px;flex:none}.bco-row .insp-action-btn:disabled{opacity:.4;cursor:default}
+.bco-item .exp-prog-wrap{display:none;margin:6px 2px 2px}.bco-item.run .exp-prog-wrap{display:block}
+.bco-meter .exp-prog-wrap{display:block;margin:2px 0 6px}.bco-note{font-size:11.5px;line-height:1.5;color:var(--text-secondary);margin:6px 2px}
+.bco-err{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:0 0 12px;border-radius:8px;border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);color:#fca5a5;font-size:12px}.bco-err span{flex:1}
+.bco-err .insp-action-btn{width:auto;height:28px;padding:0 12px}.bco-seg{margin:6px 0 2px}
+.bco-row .ri-text small{white-space:normal}.bco-row.bk .ri-text{font-weight:400}
+#bcOffModal button:focus-visible{outline:2px solid #9cc4ff;outline-offset:2px}
+#bcOffModal .switch{position:relative;flex:none}#bcOffModal .switch::after{content:'';position:absolute;inset:-14px -8px}
+#bcOffModal .mx-ft .insp-action-btn{width:auto}
+.bcb-card.bcb-off{opacity:.45;cursor:not-allowed}
+.bc-dock-dis{opacity:.4}
+.toast-box.bc-pop{pointer-events:auto;transform:none;opacity:1;gap:12px}
+.toast-box.bc-pop button{border:0;border-radius:6px;padding:5px 10px;font:600 11.5px Inter,sans-serif;cursor:pointer;background:var(--text-main);color:#0d0d0d}
+.toast-box.bc-pop button.x{background:transparent;color:#a1a1aa;padding:5px 6px}
+@media (pointer:coarse){#bcOffModal .insp-action-btn,#bcOffModal .tm-footer-btn-use{min-height:44px}#bcOffBtn{min-width:44px;min-height:44px}}
+@media (max-width:767.98px){#bcOffModal{align-items:flex-end}#bcOffModal .mx-dlg{width:100%!important;height:88dvh!important;border-radius:18px 18px 0 0}}
+</style>
+<script id="bc-offline-js">
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const LS = 'bookcraft.offline', HINT = 'bookcraft.offlineHint';
+let rec = { packs: {}, voice: {}, music: null, bk: [] };
+try { rec = { ...rec, ...JSON.parse(localStorage.getItem(LS) || '{}') }; } catch (e) {}
+const persistRec = () => { try { localStorage.setItem(LS, JSON.stringify(rec)); } catch (e) {} };
+const abs = p => new URL(p, document.baseURI).href;
+const secure = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const mb = b => b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(b >= 1.05e7 ? 0 : 1) + ' MB' : b >= 1024 ? Math.round(b / 1024) + ' KB' : b + ' B';
+const S = { man: null, cached: new Set(), sizes: {}, sel: { essentials: true }, bookSel: new Set(), running: null, err: null, upd: false, deferred: null, persisted: null, est: null, progress: {}, pending: {}, voiceMode: (App.st.kokoroMode === 'cpu' || !navigator.gpu) ? 'cpu' : 'auto', reg: null };
+const variantOf = m => (m === 'cpu' || !navigator.gpu) ? 'CPU' : 'GPU';
+const once = {};
+const BC = window.BCOffline = {
+  fellBack: false,
+  once(k, msg) { if (!once[k]) { once[k] = 1; showToast(msg, 'error'); } },
+  bookState(file) { const e = (Books.list || []).find(b => b.file === file); if (!e) return null; return S.cached.has(abs(e.url)) || rec.bk.includes(abs(e.url)); },
+  ocrOk(lang) { if (navigator.onLine) return true; return String(lang).split('+').every(p => S.cached.has(abs(`vendor/tesseract/lang/${p}.traineddata.gz`)) || rec.packs['ocr-' + p]); },
+  voiceOk() { return !!(rec.voice && rec.voice[variantOf(App.st.kokoroMode)]); }
+};
+
+/* ---------- service worker plumbing ---------- */
+const sw = async () => (await navigator.serviceWorker.ready).active;
+const call = async m => { const w = await sw(); return new Promise((ok, no) => { const ch = new MessageChannel(); ch.port1.onmessage = e => ok(e.data); w.postMessage(m, [ch.port2]); setTimeout(() => no(new Error('timeout')), 20000); }); };
+const post = async m => (await sw()).postMessage(m);
+async function refresh() {
+  try {
+    const r = await call({ type: 'STATUS' });
+    S.cached = new Set(Object.values(r.cached).flat()); S.sizes = r.sizes;
+    rec.bk = (Books.list || []).map(e => abs(e.url)).filter(u => S.cached.has(u)); persistRec();
+  } catch (e) {}
+  try { S.est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; } catch (e) {}
+  try { S.persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null; } catch (e) {}
+  dot(); if (isOpen()) render();
+}
+function initSW() {
+  if (!('serviceWorker' in navigator) || !secure) return;
+  navigator.serviceWorker.register('sw.js', { scope: './' }).then(r => {
+    S.reg = r;
+    r.addEventListener('updatefound', () => { const w = r.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) setUpd(true); }); });
+    if (r.waiting && navigator.serviceWorker.controller) setUpd(true);
+    refresh();
+  }).catch(e => console.warn('SW registration failed', e));
+  navigator.serviceWorker.addEventListener('message', e => {
+    const m = e.data || {}, p = S.pending[m.pack];
+    if (m.type === 'PROGRESS') { S.progress[m.pack] = m.total ? m.done / m.total : 1; bar(m.pack); }
+    else if (m.type === 'DONE' && p) { delete S.pending[m.pack]; rec.packs[m.pack] = Date.now(); persistRec(); p.ok(); }
+    else if (m.type === 'ERROR' && p) { delete S.pending[m.pack]; p.no(new Error(m.message)); }
+    else if (m.type === 'CANCELLED' && p) { delete S.pending[m.pack]; p.ok('cancelled'); }
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (S.reloading) location.reload(); });
+}
+function setUpd(v) { S.upd = v; dot(); if (v) pop('bcUpd', '<i class="ti ti-refresh"></i><span>Update ready</span><button data-a="reload">Reload</button><button class="x" data-a="close" aria-label="Dismiss"><i class="ti ti-x"></i></button>', 24); if (isOpen()) render(); }
+function reload() { if (S.reg && S.reg.waiting) { S.reloading = true; S.reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } else location.reload(); }
+function pop(id, html, bottom) {
+  let el = document.getElementById(id); if (el) el.remove();
+  el = document.createElement('div'); el.id = id; el.className = 'toast-box show bc-pop'; el.style.bottom = bottom + 'px'; el.innerHTML = html;
+  el.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a; if (k === 'reload') reload(); else if (k === 'setup') { openOffline(); } if (id === 'bcHint') { try { localStorage.setItem(HINT, '1'); } catch (x) {} } el.remove(); };
+  document.body.appendChild(el);
+}
+
+/* ---------- header button, dot, pill ---------- */
+const btn = document.createElement('button');
+btn.className = 'zoom-btn'; btn.id = 'bcOffBtn'; btn.title = 'Make available offline'; btn.setAttribute('aria-label', 'Make available offline');
+btn.innerHTML = '<i class="ti ti-cloud-download"></i><i class="bc-dot"></i>'; btn.onclick = () => openOffline();
+const bar0 = $('#actBar'); if (bar0) bar0.appendChild(btn); else $('.header-right').prepend(btn);
+const pill = document.createElement('span'); pill.id = 'bcOffPill'; pill.className = 'tl-pill-meta'; pill.textContent = 'Offline'; pill.setAttribute('role', 'status');
+($('.header-left')||document.body).appendChild(pill);
+function essentialsOn() { const f = files('essentials'); return f.length ? f.every(x => S.cached.has(x.url)) : !!rec.packs.essentials; }
+function dot() { btn.dataset.s = !navigator.onLine ? 'off' : S.upd ? 'upd' : essentialsOn() ? 'ok' : 'none'; musicGate(); }
+
+/* ---------- manifest + pack helpers ---------- */
+const files = id => ((S.man && S.man.packs[id] && S.man.packs[id].files) || []).map(f => ({ url: abs(f.url), size: f.size || 0 }));
+const packSize = id => files(id).reduce((a, f) => a + f.size, 0);
+const has = id => { const f = files(id); return f.length > 0 && f.every(x => S.cached.has(x.url)); };
+const musicUrls = () => !S.man ? [] : (rec.music === 'local' ? S.man.music.local : S.man.music.remote).map(abs);
+const musicOn = () => !!rec.music && musicUrls().length > 0 && musicUrls().every(u => S.cached.has(u));
+const musicReady = () => !!rec.music;
+const voiceOn = () => has('voice') && !!(rec.voice && rec.voice[variantOf(S.voiceMode)]);
+const packOn = id => id === 'essentials' ? essentialsOn() : id === 'music' ? musicOn() : id === 'voice' ? voiceOn() : has(id);
+const sizeLabel = id => id === 'voice' ? `${mb(packSize(id))} + ${S.voiceMode === 'cpu' || !navigator.gpu ? '~90 MB' : '~330 MB'}` : id === 'music' ? (S.man && S.man.music.localSize ? mb(S.man.music.localSize) : '19 tracks') : (packSize(id) ? mb(packSize(id)) : '');
+if (rec.music === 'local' && window.__MUSIC) fixMusic();
+function fixMusic() { (window.__MUSIC || []).forEach(t => { t.u = abs('music/' + t.t + '.mp3'); }); }
+function friendly(e) {
+  const m = String((e && e.message) || e);
+  if (/quota/i.test(m)) return 'Not enough storage space on this device. Free some space, then press Retry.';
+  if (/Failed to fetch|NetworkError|Load failed|offline/i.test(m) || !navigator.onLine) return 'The network dropped during the download. Press Retry to resume where it stopped.';
+  return m;
+}
+
+/* ---------- downloads ---------- */
+function sendPack(pack, urls) {
+  return new Promise(async (ok, no) => {
+    S.pending[pack] = { ok, no }; S.progress[pack] = 0;
+    try { await post({ type: 'PRECACHE', pack, urls }); } catch (e) { delete S.pending[pack]; no(e); }
+  });
+}
+async function pickMusic() {
+  const m = S.man.music;
+  try {
+    const ac = new AbortController(), r = await fetch(m.remote[0], { mode: 'cors', signal: ac.signal }); ac.abort();
+    if (r.ok) return 'remote';
+  } catch (e) {}
+  if (m.local && m.local.length === m.remote.length) return 'local';
+  throw new Error('incompetech.com does not allow offline caching (no CORS) and /music is empty. Run: node scripts/build-vendor.mjs --music');
+}
+async function installVoice(mode) {
+  App.st.kokoroMode = mode; saveSettings(); Kokoro.reset();
+  const prev = window.narratorStatus;
+  window.narratorStatus = (msg, p) => { if (p != null) { S.progress.voice = p; bar('voice'); } return prev(msg, p); };
+  try {
+    await Kokoro.load();
+    const a = await Kokoro.synth('Bookcraft voice check.', App.st.voice, 1);
+    if (!a) throw new Error('The voice model loaded but produced no audio.');
+  } finally { window.narratorStatus = prev; }
+  rec.voice = { ...rec.voice, [variantOf(mode)]: Date.now() }; rec.packs.voice = Date.now(); persistRec();
+}
+async function installPack(id) {
+  if (id === 'music') { const r = await pickMusic(); rec.music = r; if (r === 'local') fixMusic(); persistRec(); return sendPack('music', musicUrls()); }
+  if (id === 'voice') { const r = await sendPack('voice', files('voice').map(f => f.url)); if (r === 'cancelled') return r; return installVoice(S.voiceMode); }
+  return sendPack(id, files(id).map(f => f.url));
+}
+async function run(force) {
+  if (S.running) return;
+  if (!S.reg) { S.err = 'Offline mode needs the app to be served over HTTPS or localhost.'; return render(); }
+  S.err = null; S.running = { cancel: false, pack: '' }; render();
+  try {
+    for (const id of ['essentials', 'ocr-eng', 'ocr-ara', 'music', 'voice']) {
+      if (S.running.cancel) break;
+      if (!S.sel[id] || (packOn(id) && !(force === id))) continue;
+      S.running.pack = id; render();
+      if (await installPack(id) === 'cancelled') break;
+      await refresh();
+    }
+    const urls = [...S.bookSel].map(i => (Books.list || [])[i]).filter(Boolean).map(e => abs(e.url)).filter(u => !S.cached.has(u));
+    if (urls.length && !S.running.cancel) { S.running.pack = 'books'; render(); await sendPack('books', urls); S.bookSel.clear(); }
+  } catch (e) { S.err = friendly(e); }
+  S.running = null; S.progress = {}; await refresh(); render();
+}
+function cancel() { if (!S.running) return; S.running.cancel = true; if (S.running.pack) post({ type: 'CANCEL', pack: S.running.pack }); if (S.running.pack === 'voice') { Kokoro.reset(); } }
+async function removePack(id) {
+  try {
+    if (id === 'music') await call({ type: 'REMOVE', pack: id, urls: [...S.man.music.remote, ...S.man.music.local].map(abs) }), rec.music = null;
+    else if (id === 'voice') await call({ type: 'REMOVE', pack: id, urls: files(id).map(f => f.url) }), rec.voice = {}, Kokoro.reset();
+    else await call({ type: 'REMOVE', pack: id, urls: files(id).map(f => f.url) });
+    delete rec.packs[id]; persistRec();
+  } catch (e) { S.err = friendly(e); }
+  await refresh();
+}
+async function removeBook(i) { const e = Books.list[i]; try { await call({ type: 'REMOVE', pack: 'books', urls: [abs(e.url)] }); } catch (x) { S.err = friendly(x); } await refresh(); if (App.comp === 'Books') renderRight(); }
+
+/* ---------- modal ---------- */
+document.body.insertAdjacentHTML('beforeend', '<div class="modal-overlay" id="bcOffModal" onclick="if(event.target===this)closeModals()"><div class="tm-dialog mx-dlg" role="dialog" aria-modal="true" aria-labelledby="bcoT"><div class="mx-hd"><div class="mx-ttl"><b id="bcoT">Offline mode</b><span>Use Bookcraft without internet</span></div><button class="insp-head-btn" onclick="closeModals()" aria-label="Close"><i class="ti ti-x"></i></button></div><div class="mx-bd"><div class="mx-col"></div></div><div class="mx-ft"></div></div></div>');
+const modal = $('#bcOffModal'), isOpen = () => modal.style.display === 'flex';
+async function openOffline() {
+  closeModals(); modal.style.display = 'flex'; render();
+  if (!S.man) { try { const r = await fetch('offline-manifest.json'); S.man = await r.json(); } catch (e) { S.manErr = true; } }
+  if (!Books.list) Books.load().then(() => isOpen() && render());
+  await refresh(); render();
+}
+window.openOffline = openOffline;
+function bar(id) { const b = $('#bco-bar-' + id); if (b) b.style.width = Math.round((S.progress[id] || 0) * 100) + '%'; }
+function render() {
+  const col = $('#bcOffModal .mx-col'), ft = $('#bcOffModal .mx-ft'); if (!col) return;
+  const run_ = !!S.running, esc_ = esc;
+  const used = S.est && S.est.usage || 0, quota = S.est && S.est.quota || 0;
+  const row = (ic, name, sub, size, ctl, id, extra = '') => `<div class="bco-item${run_ && S.running.pack === id ? ' run' : ''}"><div class="row-item bco-row"><i class="ti ti-${ic}"></i><span class="ri-text">${name}<small>${sub}</small></span><em>${size || ''}</em>${ctl}</div>${id ? `<div class="exp-prog-wrap"><div class="exp-prog-bar" id="bco-bar-${id}" style="width:${Math.round((S.progress[id] || 0) * 100)}%"></div></div>` : ''}${extra}</div>`;
+  const sw_ = (id, label) => `<button class="switch ${S.sel[id] ? 'on' : ''}" role="switch" aria-checked="${!!S.sel[id]}" aria-label="Select ${label}" data-act="toggle:${id}" ${run_ ? 'disabled' : ''}><i></i></button>`;
+  const rm = id => `<button class="insp-action-btn" data-act="remove:${id}" ${run_ ? 'disabled' : ''}>Remove</button>`;
+  let h = '';
+  if (S.err) h += `<div class="bco-err" role="alert"><i class="ti ti-alert-circle"></i><span>${esc_(S.err)}</span>${secure ? '<button class="insp-action-btn" data-act="run">Retry</button>' : ''}</div>`;
+  if (!secure) h += '<p class="bco-note">Offline mode needs the app to be served over HTTPS or localhost.</p>';
+  if (S.manErr) h += '<p class="bco-note">offline-manifest.json was not found. Run <code>node scripts/build-vendor.mjs</code>.</p>';
+  h += '<div class="bco-sec">Storage</div><div class="bco-item bco-meter"><div class="exp-prog-wrap"><div class="exp-prog-bar" style="width:' + (quota ? Math.min(100, used / quota * 100) : 0) + '%"></div></div><p class="bco-note" style="margin-top:0">' + (quota ? `Using ${mb(used)} of ${mb(quota)}` : 'Storage usage is not available in this browser') + '</p></div>';
+  h += row('lock', 'Keep this data on my device', S.persisted === true ? 'Granted. The browser will not clear it automatically.' : S.persisted === false ? 'Not granted yet. The browser may clear it when space runs low.' : 'Not supported here', '', `<button class="switch ${S.persisted ? 'on' : ''}" role="switch" aria-checked="${!!S.persisted}" aria-label="Keep this data on my device" data-act="persist"><i></i></button>`, '');
+  if (S.upd) h += row('refresh', 'Update ready', 'A new version is waiting.', '', '<button class="insp-action-btn" data-act="reload">Reload</button>', '');
+  if (S.deferred) h += row('device-mobile-down', 'Install Bookcraft', 'Add it to your home screen or desktop.', '', '<button class="insp-action-btn" data-act="install">Install</button>', '');
+  else if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches) h += '<p class="bco-note">On iPhone and iPad: Share → Add to Home Screen. Safari clears site data after about 7 days unused unless the app is installed.</p>';
+  h += '<div class="bco-sec">Packs</div>';
+  const ess = packOn('essentials');
+  h += row('app-window', 'App essentials', 'Required · fonts, icons, converters, OCR engine', sizeLabel('essentials'), ess ? rm('essentials') : '<em>Required</em>', 'essentials');
+  [['ocr-eng', 'OCR: English'], ['ocr-ara', 'OCR: Arabic']].forEach(([id, n]) => { h += row('scan', n, 'Read scanned PDFs and photos', sizeLabel(id), packOn(id) ? rm(id) : sw_(id, n), id); });
+  const mOn = musicOn();
+  h += row('music', 'Calm music', 'Kevin MacLeod · CC BY 4.0' + (rec.music ? ' · ' + rec.music : ''), sizeLabel('music'), mOn ? rm('music') : sw_('music', 'music'), 'music');
+  const vOn = voiceOn(), other = !vOn && has('voice') && Object.keys(rec.voice || {}).length;
+  const seg = `<div class="trx-seg bco-seg"><button class="${S.voiceMode === 'cpu' ? 'on' : ''}" data-act="vmode:cpu">CPU · about 90 MB</button><button class="${S.voiceMode !== 'cpu' ? 'on' : ''}" data-act="vmode:auto" ${navigator.gpu ? '' : 'disabled title="WebGPU is not available"'}>GPU · about 330 MB</button></div>`;
+  h += row('microphone', 'Narration voice (Kokoro)', vOn ? `Installed for ${variantOf(S.voiceMode)}` : other ? 'Download this variant for offline use' : 'Natural voices that work without internet', sizeLabel('voice'), vOn ? rm('voice') : sw_('voice', 'voice'), 'voice', run_ ? '' : seg);
+  h += '<div class="bco-sec">Catalog books</div>';
+  const list = Books.list || [];
+  if (!list.length) h += '<p class="bco-note">No catalog books found.</p>';
+  else {
+    const groups = new Map(); list.forEach((e, i) => { const c = Books.catOf(e); if (!groups.has(c)) groups.set(c, []); groups.get(c).push([e, i]); });
+    const todo = list.map((e, i) => i).filter(i => !S.cached.has(abs(list[i].url)));
+    h += `<div class="bco-item"><button class="insp-action-btn" data-act="selall" ${run_ || !todo.length ? 'disabled' : ''}>${todo.length && todo.every(i => S.bookSel.has(i)) ? 'Select none' : 'Select all'}</button></div>`;
+    [...groups.keys()].sort().forEach(c => {
+      h += `<div class="bco-sec" style="margin-top:12px">${esc_(c)}</div>`;
+      groups.get(c).forEach(([e, i]) => { const on = S.cached.has(abs(e.url)); h += `<div class="bco-item"><div class="row-item bco-row bk"><span class="ri-text" dir="auto">${esc_(e.title)}</span><em>${e.size ? mb(e.size) : ''}</em>${on ? `<button class="insp-action-btn" data-act="rmbook:${i}" ${run_ ? 'disabled' : ''}>Remove</button>` : `<button class="switch ${S.bookSel.has(i) ? 'on' : ''}" role="switch" aria-checked="${S.bookSel.has(i)}" aria-label="Select ${esc_(e.title)}" data-act="book:${i}" ${run_ ? 'disabled' : ''}><i></i></button>`}</div></div>`; });
+    });
+  }
+  col.innerHTML = h;
+  const pend = ['ocr-eng', 'ocr-ara', 'music', 'voice'].filter(id => S.sel[id] && !packOn(id)).length + (ess ? 0 : 1) + S.bookSel.size;
+  ft.innerHTML = `<span class="mx-hint">${run_ ? 'Downloading…' : pend ? pend + ' selected' : 'Nothing to download'}</span><div style="display:flex;gap:8px">${run_ ? '<button class="insp-action-btn" data-act="cancel">Cancel</button>' : `<button class="insp-action-btn pri" data-act="run" ${pend && secure ? '' : 'disabled'}><i class="ti ti-download"></i> Download everything selected</button>`}</div>`;
+}
+modal.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const [a, v] = b.dataset.act.split(':'), list = Books.list || [];
+  if (a === 'toggle') { S.sel[v] = !S.sel[v]; render(); }
+  else if (a === 'book') { const i = +v; S.bookSel.has(i) ? S.bookSel.delete(i) : S.bookSel.add(i); render(); }
+  else if (a === 'selall') { const todo = list.map((x, i) => i).filter(i => !S.cached.has(abs(list[i].url))); const all = todo.every(i => S.bookSel.has(i)); todo.forEach(i => all ? S.bookSel.delete(i) : S.bookSel.add(i)); render(); }
+  else if (a === 'vmode') { S.voiceMode = v; if (!voiceOn()) S.sel.voice = S.sel.voice; render(); }
+  else if (a === 'remove') { await removePack(v); render(); }
+  else if (a === 'rmbook') { await removeBook(+v); render(); }
+  else if (a === 'run') run();
+  else if (a === 'cancel') cancel();
+  else if (a === 'reload') reload();
+  else if (a === 'persist') { try { S.persisted = await navigator.storage.persist(); } catch (x) { S.persisted = false; } if (!S.persisted) showToast('The browser did not grant persistent storage', 'error'); render(); }
+  else if (a === 'install' && S.deferred) { S.deferred.prompt(); try { await S.deferred.userChoice; } catch (x) {} S.deferred = null; render(); }
+});
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.deferred = e; if (isOpen()) render(); });
+
+/* ---------- online / offline ---------- */
+function net() {
+  const off = !navigator.onLine;
+  document.body.classList.toggle('bc-offline', off); dot();
+  if (!off && BC.fellBack) { App.st.engine = 'kokoro'; BC.fellBack = false; }
+  if (App.comp === 'Books' && typeof renderRight === 'function') renderRight();
+}
+addEventListener('offline', () => { net(); showToast('You are offline. Downloaded content still works.'); });
+addEventListener('online', () => { net(); showToast('Back online', 'success'); });
+
+/* ---------- music gate ---------- */
+function musicGate() {
+  const dock = $('#bMusic'); if (!dock) return;
+  const off = !navigator.onLine && !musicReady();
+  dock.classList.toggle('bc-dock-dis', off); dock.title = off ? 'Download music for offline' : '';
+}
+const M = window.Music;
+if (M) {
+  const t = M.toggle.bind(M), p = M.play.bind(M), blocked = () => !navigator.onLine && !musicReady();
+  M.toggle = function () { if (blocked()) { showToast('Download music for offline', 'error'); return; } return t(); };
+  M.play = function (i) { if (blocked()) { showToast('Download music for offline', 'error'); return; } return p(i); };
+}
+
+/* ---------- start ---------- */
+net();
+addEventListener('load', () => {
+  initSW();
+  let seen = false; try { seen = !!localStorage.getItem(HINT); } catch (e) {}
+  if (!seen && secure) setTimeout(() => pop('bcHint', '<i class="ti ti-cloud-download"></i><span>Use Bookcraft without internet. Set up offline mode.</span><button data-a="setup">Set up</button><button class="x" data-a="close" aria-label="Dismiss"><i class="ti ti-x"></i></button>', 24 + (S.upd ? 56 : 0)), 3500);
+});
 })();
 </script>
 </body>
