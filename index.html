@@ -8573,6 +8573,8 @@ body.marking #book .pg-body mark.hl::selection { background:color-mix(in srgb,va
 .bcx-ben b{font:600 14px Inter,sans-serif;color:var(--text-main)}.bcx-ben span{font-size:12.5px;line-height:1.5;color:var(--text-secondary)}
 .bcx-btns{display:flex;gap:10px}
 @media (max-width:640px){.bcx-ben{grid-template-columns:1fr}.bcx-btns{flex-direction:column-reverse}.bcx-foot .bcx-btns .insp-action-btn{width:100%}}
+
+.bcx-cv{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 16px 30px -10px rgba(0,0,0,.9),0 0 40px -12px var(--a)!important}
 </style>
 <script id="bc-offline-js">
 (() => {
@@ -8869,7 +8871,7 @@ async function nudge() {
   });
 }
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
-const PAL = [['#262626', '#0e0e0e', '#d6b25e'], ['#5b1f26', '#2c0d11', '#f1dcc0'], ['#22403a', '#0f1f1c', '#e4d2a2'], ['#1d2a4d', '#0c1328', '#dcc690'], ['#43285a', '#1d1028', '#efd0dd'], ['#175a5d', '#0a2c2e', '#efe4c4'], ['#8a3f1a', '#3c1a0a', '#f5e0b8'], ['#3a4252', '#181c25', '#e8ecf2']];
+const PAL = [['#f4f1ea', '#e1ddd1', '#1a1a1a'], ['#e3b23c', '#c98f1f', '#2a1c06'], ['#b9d6ee', '#8fb5d6', '#142a42'], ['#d9674a', '#a8402a', '#fff0e4'], ['#cdbbdd', '#a58bbd', '#2d1b3d'], ['#b4c19a', '#8aa070', '#1e2b16'], ['#e8c3c1', '#cf9a98', '#4a1d1f'], ['#5b9bff', '#2563eb', '#ffffff']];
 let recFor = '', tick = 0; const shownRec = new Set();
 async function readSet() {
   const s = new Set(lsGet(FIN, []));
