@@ -9256,92 +9256,64 @@ if (!modal) return;
 const st = document.createElement('style');
 st.textContent = `
 .bcc-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
-@keyframes bcdUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes bcdFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes bcdDraw{to{stroke-dashoffset:0}}
-@keyframes bcdPop{0%{transform:scale(0)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
-@keyframes bcdRing{0%{transform:scale(.8);opacity:.7}100%{transform:scale(1.9);opacity:0}}
-.bcd-hero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 0 18px}
-.bcd-hero::before{content:'';position:absolute;inset:-22px -28px 0;background:radial-gradient(60% 100% at 50% 0,rgba(59,130,246,.22),transparent 70%),radial-gradient(35% 70% at 85% 0,rgba(16,185,129,.14),transparent 70%);pointer-events:none}
-.bcd-art{position:relative;width:200px;height:130px;animation:bcdFloat 4.5s ease-in-out infinite}
-.bcd-art .ring{transform-origin:100px 30px;animation:bcdRing 2.4s ease-out infinite}
-.bcd-art .ring.b{animation-delay:1.2s}
-.bcd-art .badge{transform-origin:100px 30px;animation:bcdPop .55s .2s cubic-bezier(.2,.8,.2,1) both}
-.bcd-art .tick{stroke-dasharray:26;stroke-dashoffset:26;animation:bcdDraw .4s .65s ease-out forwards}
-.bcd-hero h2{position:relative;font:800 28px/1.15 Inter,sans-serif;letter-spacing:-.02em;margin:4px 0 6px;color:var(--text-main);animation:bcdUp .5s .3s both}
-.bcd-hero p{position:relative;max-width:440px;margin:0;font-size:13px;line-height:1.55;color:var(--text-secondary);animation:bcdUp .5s .4s both}
-.bcd-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 12px;border:1px solid var(--border-color);border-radius:14px;background:var(--bg-panel);animation:bcdUp .5s .5s both}
-.bcd-stat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px}
-.bcd-stat+.bcd-stat{border-left:1px solid var(--border-color)}
-.bcd-stat b{font:700 20px/1.2 Inter,sans-serif;color:var(--text-main)}
-.bcd-stat span{font:600 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted)}
-.bcd-stat.g b{color:#34d399}.bcd-stat.b b{color:#7db1ff}
-.bcd-chips{display:flex;flex-wrap:wrap;gap:8px;animation:bcdUp .5s .6s both}
-.bcd-chip{flex:1 1 190px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-panel)}
-.bcd-chip.ok{border-color:rgba(16,185,129,.3)}
-.bcd-chip>div{flex:1;min-width:0;display:flex;flex-direction:column}
-.bcd-chip b{font-size:12.5px;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bcd-chip small{font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bcd-ic{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:15px;background:#27272a;color:#a1a1aa}
-.bcd-chip.ok .bcd-ic{background:rgba(16,185,129,.16);color:#34d399}
-.bcd-chip .insp-action-btn{width:auto;height:26px;padding:0 10px}
-.bcd-tip{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0 0;font-size:12px;color:var(--text-muted);animation:bcdUp .5s .7s both}
-.bcd-tip i{color:#7db1ff;font-size:15px}.bcd-tip b{color:var(--text-secondary)}
-@media (max-width:640px){.bcd-hero h2{font-size:22px}.bcd-stat b{font-size:16px}}
-@media (prefers-reduced-motion:reduce){.bcd-art,.bcd-art *,.bcd-hero h2,.bcd-hero p,.bcd-stats,.bcd-chips,.bcd-tip{animation:none!important}.bcd-art .tick{stroke-dashoffset:0}}
+@keyframes bcfUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes bcfPop{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes bcfDraw{to{stroke-dashoffset:0}}
+.bcf-top{margin:0 -28px;padding:30px 28px 26px;text-align:center;border-bottom:1px solid var(--border-color);background:radial-gradient(90% 130% at 50% -25%,rgba(16,185,129,.26),transparent 62%)}
+.bcf-art{position:relative;width:76px;height:76px;margin:0 auto 18px;border-radius:20px;display:grid;place-items:center;background:#18181b;box-shadow:0 10px 24px -8px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.07);animation:bcfUp .45s both}
+.bcf-art .bcf-chk{position:absolute;right:-10px;bottom:-10px;width:30px;height:30px;border-radius:50%;background:#10b981;box-shadow:0 0 0 3px var(--bg-panel);animation:bcfPop .5s .3s cubic-bezier(.2,.8,.2,1) both}
+.bcf-chk svg{display:block;width:100%;height:100%}
+.bcf-chk path{stroke-dasharray:20;stroke-dashoffset:20;animation:bcfDraw .3s .65s ease-out forwards}
+.bcf-eye{display:block;font:700 10.5px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#34d399;margin-bottom:8px;animation:bcfUp .45s .1s both}
+.bcf-top h3{font:700 28px/1.2 Inter,sans-serif;margin:0 0 8px;color:var(--text-main);letter-spacing:-.01em;animation:bcfUp .45s .16s both}
+.bcf-top p{margin:0;font-size:13.5px;color:var(--text-secondary);animation:bcfUp .45s .22s both}
+.bcf-ben{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:26px 0 6px}
+.bcf-t{position:relative;display:flex;flex-direction:column;gap:6px;padding:18px 16px;border-radius:16px;border:1px solid var(--border-color);background:rgba(255,255,255,.03);animation:bcfUp .45s both}
+.bcf-t:nth-child(1){animation-delay:.3s}.bcf-t:nth-child(2){animation-delay:.38s}.bcf-t:nth-child(3){animation-delay:.46s}
+.bcf-t>i{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:21px;background:rgba(16,185,129,.16);color:#34d399;margin-bottom:6px}
+.bcf-t.miss>i{background:rgba(255,255,255,.06);color:var(--text-muted)}
+.bcf-t b{font:600 14px Inter,sans-serif;color:var(--text-main)}
+.bcf-t span{font-size:12.5px;line-height:1.5;color:var(--text-secondary)}
+.bcf-t button{align-self:flex-start;margin-top:4px;border:0;background:none;padding:0;font:600 12.5px Inter,sans-serif;color:#7db1ff;cursor:pointer}
+.bcf-note{text-align:center;margin:16px 0 0;font-size:12px;color:var(--text-muted);animation:bcfUp .45s .55s both}
+@media (max-width:640px){.bcf-ben{grid-template-columns:1fr}.bcf-top h3{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.bcf-art,.bcf-chk,.bcf-eye,.bcf-top h3,.bcf-top p,.bcf-t,.bcf-note{animation:none!important}.bcf-chk path{stroke-dashoffset:0;animation:none}}
 `;
 document.head.appendChild(st);
 
-/* ---------- confetti ---------- */
+/* ---------- confetti: a soft fall from the top ---------- */
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const host = modal.querySelector('.mx-dlg'); if (!host) return;
   host.querySelector('.bcc-cv')?.remove();
   const cv = document.createElement('canvas'); cv.className = 'bcc-cv'; host.appendChild(cv);
-  const dpr = Math.min(2, devicePixelRatio || 1), W = host.clientWidth, H = host.clientHeight;
+  const r = host.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = r.width, H = r.height;
   cv.width = W * dpr; cv.height = H * dpr;
   const g = cv.getContext('2d'); g.scale(dpr, dpr);
-  const cols = ['#3b82f6', '#7db1ff', '#34d399', '#a78bfa', '#f4f4f5', '#fbbf24', '#f472b6'];
-  const P = [], rnd = (a, b) => a + Math.random() * (b - a);
-  const burst = (x, dir, n, delay) => setTimeout(() => {
-    for (let i = 0; i < n; i++) {
-      const a = rnd(-1.3, -0.6), sp = rnd(11, 22);
-      P.push({ x, y: H * 0.95, vx: Math.cos(a) * sp * dir, vy: Math.sin(a) * sp, w: rnd(7, 12), h: rnd(4, 8), c: cols[i % cols.length], r: rnd(0, 6.28), vr: rnd(-.3, .3), t: rnd(0, 6.28), circle: Math.random() < .25 });
-    }
-  }, delay);
-  burst(0, 1, 80, 0); burst(W, -1, 80, 0); burst(W * .3, 1, 50, 400); burst(W * .7, -1, 50, 400);
-  const t0 = performance.now(); let last = t0;
+  const cols = ['#34d399', '#3b82f6', '#7db1ff', '#f4f4f5', '#a78bfa'];
+  const rnd = (a, z) => a + Math.random() * (z - a);
+  const P = Array.from({ length: 110 }, (_, i) => ({
+    x: rnd(0, W), y: rnd(-H * .6, -10), vy: rnd(1.6, 3.4), sw: rnd(.01, .04), ph: rnd(0, 6.28), amp: rnd(.4, 1.3),
+    w: rnd(6, 10), h: rnd(3, 5), c: cols[i % cols.length], a: rnd(0, 6.28), va: rnd(-.08, .08), tl: rnd(0, 6.28)
+  }));
+  const T = 4200, t0 = performance.now(); let last = t0;
   (function frame(now) {
     const dt = Math.min(2, (now - last) / 16.7); last = now;
+    const age = now - t0, fade = Math.max(0, Math.min(1, (T - age) / 900));
     g.clearRect(0, 0, W, H);
     for (const p of P) {
-      p.vx *= Math.pow(.992, dt); p.vy = p.vy * Math.pow(.992, dt) + .32 * dt;
-      p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.t += .14 * dt;
-      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.cos(p.t));
-      g.fillStyle = p.c; g.globalAlpha = Math.max(0, Math.min(1, 1 - (now - t0 - 3200) / 1800));
-      if (p.circle) { g.beginPath(); g.arc(0, 0, p.w / 2.2, 0, 6.28); g.fill(); } else g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-      g.restore();
+      p.y += p.vy * dt; p.ph += p.sw * 16 * dt; p.x += Math.sin(p.ph) * p.amp * dt; p.a += p.va * dt; p.tl += .1 * dt;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(1, Math.cos(p.tl));
+      g.globalAlpha = fade * .95; g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
     }
-    if (now - t0 < 5200 && cv.isConnected) requestAnimationFrame(frame); else cv.remove();
+    if (age < T && cv.isConnected) requestAnimationFrame(frame); else cv.remove();
   })(t0);
 }
 
 /* ---------- finish screen ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const lines = (x) => [0, 1, 2, 3].map(i => `<path d="M${x} ${62 + i * 10}Q${x + 20} ${58 + i * 10} ${x + 40} ${62 + i * 10}" />`).join('');
-const ART = `<svg class="bcd-art" viewBox="0 0 200 130" aria-hidden="true"><defs><radialGradient id="bcdg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3b82f6" stop-opacity=".35"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient></defs>
-<circle cx="100" cy="66" r="64" fill="url(#bcdg)"/>
-<ellipse cx="100" cy="118" rx="58" ry="5" fill="#000" opacity=".5"/>
-<rect x="30" y="52" width="140" height="62" rx="5" fill="#1d3463"/>
-<path d="M100 58C84 50 58 50 38 55V108C58 103 84 103 100 111Z" fill="#f6f1e6"/>
-<path d="M100 58C116 50 142 50 162 55V108C142 103 116 103 100 111Z" fill="#e9e0ca"/>
-<path d="M100 58V111" stroke="#000" stroke-opacity=".15" stroke-width="2"/>
-<g fill="none" stroke="#c4b99c" stroke-width="2.4" stroke-linecap="round">${lines(48)}${lines(112)}</g>
-<path d="M126 54h9v38l-4.5-5-4.5 5z" fill="#3b82f6"/>
-<circle class="ring" cx="100" cy="30" r="16" fill="none" stroke="#34d399" stroke-width="2"/>
-<circle class="ring b" cx="100" cy="30" r="16" fill="none" stroke="#34d399" stroke-width="2"/>
-<g class="badge"><circle cx="100" cy="30" r="17" fill="#10b981" stroke="#141414" stroke-width="4"/><path class="tick" d="M92 30.5l6 6 11-12" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
-const ICONS = ['app-window', 'scan', 'music', 'microphone', 'books'];
+const LOGO = '<svg viewBox="0 0 64 64" width="40" height="40"><rect width="64" height="64" rx="14" fill="#f4f4f5"/><path d="M17 0H47V53L32 41.5 17 53Z" fill="#3b82f6"/></svg>';
+const CHK = '<span class="bcf-chk"><svg viewBox="0 0 30 30"><path d="M9 15.5l4.2 4.2L21 11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 
 function buildFinish(col) {
   const rows = [...col.querySelectorAll('.bco-card.inc .bco-inc')];
@@ -9351,17 +9323,18 @@ function buildFinish(col) {
     name: (r.querySelector('.bco-inc-tx span') || {}).textContent || '',
     add: (r.querySelector('[data-act]') || {}).dataset?.act || ''
   }));
-  const feat = d.filter(x => x.ok).length;
   const nb = d[4].ok ? (parseInt(d[4].name, 10) || 1) : 0;
   const used = (col.querySelector('.bco-foot b') || {}).textContent || '';
-  const scanSub = d[1].ok ? (d[1].name.split(':')[1] || 'Saved').replace(/\s+and\s+/, ' + ').trim() : 'Not saved';
-  const subs = ['Opens with no connection', scanSub, '19 tracks', 'Kokoro, English', nb ? 'Ready to read' : 'None saved yet'];
-  const titles = ['The app itself', 'Scanned pages', 'Calm music', 'Natural voice', nb ? nb + ' book' + (nb === 1 ? '' : 's') : 'Books'];
-  const chip = i => `<div class="bcd-chip ${d[i].ok ? 'ok' : ''}"><span class="bcd-ic"><i class="ti ti-${d[i].ok ? 'check' : ICONS[i]}"></i></span><div><b>${titles[i]}</b><small>${esc(subs[i])}</small></div>${d[i].ok || !d[i].add ? '' : `<button class="insp-action-btn" data-act="${esc(d[i].add)}">Add</button>`}</div>`;
-  const html = `<div class="bcd-hero">${ART}<h2>You're all set</h2><p>Bookcraft now works without internet on this device.</p></div>`
-    + `<div class="bcd-stats"><div class="bcd-stat g"><b>${feat}/5</b><span>Features ready</span></div><div class="bcd-stat b"><b>${nb}</b><span>Book${nb === 1 ? '' : 's'} saved</span></div><div class="bcd-stat"><b>${esc(used) || '—'}</b><span>On this device</span></div></div>`
-    + `<div class="bcd-chips">${[0, 1, 2, 3, 4].map(chip).join('')}</div>`
-    + `<div class="bcd-tip"><i class="ti ti-plane"></i><span><b>Try it:</b> switch on airplane mode and reload.</span></div>`;
+  const scan = d[1].ok ? (d[1].name.split(':')[1] || 'Saved').replace(/\s+and\s+/, ' and ').trim() : '';
+  const tile = (ic, title, ok, sub, add, addLabel) =>
+    `<div class="bcf-t ${ok ? '' : 'miss'}"><i class="ti ti-${ic}"></i><b>${title}</b><span>${esc(sub)}</span>${!ok && add ? `<button data-act="${esc(add)}">${addLabel}</button>` : ''}</div>`;
+  const listen = d[3].ok && d[2].ok ? 'Natural voice and calm music, ready offline.' : d[3].ok ? 'Natural voice ready offline.' : d[2].ok ? 'Calm music ready offline.' : 'Not saved yet.';
+  const html = `<div class="bcf-top"><div class="bcf-art">${LOGO}<span class="bcf-chk-wrap"></span>${CHK}</div><span class="bcf-eye">Offline mode</span><h3>You're all set</h3><p>Bookcraft now works without internet.</p></div>`
+    + `<div class="bcf-ben">`
+    + tile('books', 'Read anywhere', d[0].ok && nb > 0, d[0].ok ? (nb ? nb + ' book' + (nb === 1 ? '' : 's') + ' saved on this device.' : 'The app is saved. No books yet.') : 'The app is not saved yet.', d[0].ok ? d[4].add : d[0].add, nb || !d[0].ok ? 'Add books' : 'Add books')
+    + tile('headphones', 'Listen offline', d[3].ok, listen, d[3].add || d[2].add, 'Add voice')
+    + tile('scan', 'Scan pages', d[1].ok, d[1].ok ? scan + ' scanning ready.' : 'Scanning not saved yet.', d[1].add, 'Add scanning')
+    + `</div>` + (used ? `<p class="bcf-note">${esc(used)} saved on this device</p>` : '');
   col.querySelector('.bcw-done-h')?.remove();
   col.querySelector('.bco-card.inc')?.remove();
   col.querySelector('.bco-foot')?.remove();
@@ -9378,17 +9351,15 @@ function update() {
     if (modal.style.display !== 'flex') { fired = false; return; }
     const col = modal.querySelector('.mx-col'), fr = modal.querySelector('.mx-ft .bcw-fr');
     if (!col) return;
-    const done = col.querySelector('.bcw-done-h') || col.querySelector('.bcd-hero');
+    const done = col.querySelector('.bcw-done-h') || col.querySelector('.bcf-top');
     if (done) {
-      if (!col.querySelector('.bcd-hero')) buildFinish(col);
+      if (!col.querySelector('.bcf-top')) buildFinish(col);
       if (fr && !fr.querySelector('.bcd-lib')) fr.insertAdjacentHTML('afterbegin', '<button class="insp-action-btn bcd-lib"><i class="ti ti-books"></i> Open library</button>');
-      if (!fired) { fired = true; setTimeout(confetti, 300); }
+      if (!fired) { fired = true; setTimeout(confetti, 250); }
     } else fired = false;
   } finally { watch(); }
 }
-modal.addEventListener('click', e => {
-  if (e.target.closest('.bcd-lib')) { closeModals(); openLibrary(); }
-});
+modal.addEventListener('click', e => { if (e.target.closest('.bcd-lib')) { closeModals(); openLibrary(); } });
 watch();
 update();
 })();
