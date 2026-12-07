@@ -1364,7 +1364,7 @@ button.st-icon { border:0; cursor:pointer; }
 .cv-modern .cv-title, .cv-gradient .cv-title { font-family:'Inter','Cairo',sans-serif; font-weight:800; letter-spacing:-.03em; }
 .cv-gradient { background:radial-gradient(circle at 85% 10%,#00d4ff,transparent 55%), linear-gradient(160deg,var(--c1),var(--c2)); }
 .cv-mono .cv-title { font-family:'EB Garamond','Amiri',serif; font-weight:500; font-style:italic; }
-.cv-sun .cv-frame, .cv-ocean .cv-frame { border-radius:230px 230px 6px 6px; }
+.cv-sun .cv-frame, .cv-ocean .cv-frame { border-radius:4px; }
 
 /* ----- right sidebar previews ----- */
 #paneContents { padding:14px; }
@@ -7334,6 +7334,8 @@ document.documentElement.addEventListener('pointerleave',clear);
    the big visual pieces must contrast with what is on screen, and a full look is never repeated. */
 const {PATS,FINS,CAMS}=window.LOOKS;
 const KEY='bookcraft.shuffle';
+/* only refined cover dressing: no dots, stars, checks, tiles, bursts or waves */
+const CLEAN_PATS=['none','pin','cloth','band','vig','fade'],CLEAN_FONTS=['literata','garamond','fraunces','lora','merri'];
 let mem={decks:{},seen:[]};try{Object.assign(mem,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const rand=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -7356,14 +7358,16 @@ function nextLook(){
     font:deal('font',ids(FONTS),st.font),
     backdrop:deal('backdrop',ids(BACKDROPS),st.backdrop),
     turn:deal('turn',ids(TURNS).filter(t=>t!=='none'),st.turn),
-    camera:deal('camera',ids(CAMS).filter(c=>c!=='flat'),st.camera||'cinematic'),
-    look:{pat:deal('pat',ids(PATS),st.look?.pat),fin:deal('fin',ids(FINS),st.look?.fin),font:deal('cfont',ids(FONTS),st.look?.font)},
-    dropcap:Math.random()<.6,justify:Math.random()<.5,grain:Math.random()<.6
+    look:{pat:deal('pat',ids(PATS).filter(p=>CLEAN_PATS.includes(p)),st.look?.pat),fin:deal('fin',ids(FINS).filter(f=>f!=='leather'),st.look?.fin),font:deal('cfont',ids(FONTS).filter(f=>CLEAN_FONTS.includes(f)),st.look?.font)},
+    dropcap:Math.random()<.6,justify:true,grain:Math.random()<.5
   };
 }
+let lastRnd=0;
 window.surprise=surprise=function(){
+  if(performance.now()-lastRnd<350)return;lastRnd=performance.now();
+  const prev=[App.st.font,App.st.dropcap,App.st.justify].join();
   let next,sig,tries=0;
-  do{next=nextLook();sig=[next.theme,next.cover,next.font,next.backdrop,next.turn,next.camera,next.look.pat,next.look.fin,next.look.font].join('|')}while(mem.seen.includes(sig)&&++tries<50);
+  do{next=nextLook();sig=[next.theme,next.cover,next.font,next.backdrop,next.turn,next.look.pat,next.look.fin,next.look.font].join('|')}while(mem.seen.includes(sig)&&++tries<50);
   mem.seen=[...mem.seen,sig].slice(-600);
   try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}
   View.finish();
@@ -7371,7 +7375,7 @@ window.surprise=surprise=function(){
   App.template=-1;
   set('turn',next.turn,false); /* persists settings and the open book's design */
   applyChrome();renderLibrarySlot();renderRight();
-  if(View.data){View.paint();Camera.busy=false;Camera.set(Camera.state(View.v));repaginate()}
+  if(View.data){View.paint();Camera.busy=false;Camera.set(Camera.state(View.v));if(prev!==[App.st.font,App.st.dropcap,App.st.justify].join())repaginate()}
   const name=(list,id)=>list.find(x=>x.id===id)?.label||id;
   showToast(`${name(COVERS,next.cover)} · ${name(THEMES,next.theme)} · ${name(FONTS,next.font)} · ${name(BACKDROPS,next.backdrop)}`,'success');
 };
