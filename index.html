@@ -2749,24 +2749,36 @@ const KOKORO_VOICES = [
   { id: 'bf_emma', name: 'Emma', sub: 'UK · female · clear', c: ['#34d399', '#065f46'] },
   { id: 'bm_george', name: 'George', sub: 'UK · male · classic', c: ['#d6b588', '#5c3a1e'] }
 ];
+
 const KOKORO_WORKER = `
 const __f = self.fetch.bind(self);
 self.fetch = async (...a) => { try { return await __f(...a); } catch (e) { self.postMessage({ type: 'diag', text: String(e && e.message || e) + ' on ' + String(a[0] && a[0].url || a[0]).split('?')[0] }); throw e; } };
-let KokoroTTS, kmod;
-try { kmod = await import(${JSON.stringify(ASSET('vendor/kokoro/kokoro.web.js'))}); }
-catch (e) { kmod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js'); }
-KokoroTTS = kmod.KokoroTTS;
-try { if (kmod.env && kmod.env.backends && kmod.env.backends.onnx && kmod.env.backends.onnx.wasm && !self.__cdnWasm) kmod.env.backends.onnx.wasm.wasmPaths = ${JSON.stringify(ASSET('vendor/kokoro/ort/'))}; } catch (e) {}
-let tts = null, epoch = 0, chain = Promise.resolve();
+let KokoroTTS, kmod, tts = null, epoch = 0, chain = Promise.resolve();
+const say = text => self.postMessage({ type: 'status', text });
+/* start the engine import in the background, but listen for messages immediately */
+const boot = (async () => {
+  say('Loading voice engine…');
+  try { kmod = await import(${JSON.stringify(ASSET('vendor/kokoro/kokoro.web.js'))}); say('Voice engine loaded'); }
+  catch (e) {
+    self.postMessage({ type: 'diag', text: 'local engine import failed: ' + (e && e.message || e) });
+    say('Local engine not found, using the CDN (slow)…');
+    kmod = await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/dist/kokoro.web.js');
+    self.__cdnWasm = true;
+  }
+  KokoroTTS = kmod.KokoroTTS;
+  try { if (!self.__cdnWasm && kmod.env && kmod.env.backends && kmod.env.backends.onnx && kmod.env.backends.onnx.wasm) kmod.env.backends.onnx.wasm.wasmPaths = ${JSON.stringify(ASSET('vendor/kokoro/ort/'))}; } catch (e) {}
+})();
 const MODEL = 'onnx-community/Kokoro-82M-v1.0-ONNX';
 async function load(mode) {
+  await boot;
   let gpu = false;
   if (mode !== 'cpu' && self.navigator.gpu) gpu = !!(await self.navigator.gpu.requestAdapter().catch(() => null));
-  const progress_callback = p => { if (p.status === 'progress' && /onnx$/.test(p.file)) self.postMessage({ type: 'progress', value: p.progress / 100 }); else if (p.status === 'initiate' && p.file) self.postMessage({ type: 'status', text: 'Fetching ' + String(p.file).split('/').pop() }); };
+  const progress_callback = p => { if (p.status === 'progress' && /onnx$/.test(p.file)) self.postMessage({ type: 'progress', value: p.progress / 100 }); else if (p.status === 'initiate' && p.file) say('Reading ' + String(p.file).split('/').pop()); };
   if (gpu) {
     try { tts = await KokoroTTS.from_pretrained(MODEL, { dtype: 'fp32', device: 'webgpu', progress_callback }); return 'GPU'; }
     catch (e) { console.warn('WebGPU failed, using CPU', e); }
   }
+  say('Preparing the model (this is the slow part)…');
   tts = await KokoroTTS.from_pretrained(MODEL, { dtype: 'q8', device: 'wasm', progress_callback });
   return 'CPU';
 }
@@ -8771,7 +8783,7 @@ function paintNow() {
   const r = S.running; if (!r) return;
   const o = overall(), pct = Math.min(99, Math.round(o.f * 100)), set = (id, fn) => { const e = document.getElementById(id); if (e) fn(e); };
   const n = r.plan.length, i = Math.max(1, r.plan.findIndex(p => p.id === r.pack) + 1);
-  set('bco-ov-bar', e => { e.style.width = pct + '%'; e.classList.toggle('ind', o.got === 0 && !r.engine); });
+  set('bco-ov-bar', e => { e.style.width = pct + '%'; e.classList.toggle('ind', (o.got === 0 && !r.engine) || !!r.engine); });
   set('bco-ov-pct', e => { e.textContent = pct + '%'; });
   set('bco-ov-lbl', e => { e.textContent = r.phase || ('Downloading ' + (NAMES[r.pack] || '') + (n > 1 ? ' · ' + i + ' of ' + n : '') + '…'); });
   const now = Date.now(); r.samples = r.samples || [];
@@ -8781,7 +8793,7 @@ function paintNow() {
   let more = ''; if (sp > 50e3 && o.got > 0) { const left = (o.tot - o.got) / sp; more = ' · ' + mb(sp) + '/s · ' + (left < 60 ? 'under a minute left' : 'about ' + Math.ceil(left / 60) + ' min left'); }
   set('bco-ov-sub', e => {
     e.textContent = r.note
-      || (r.engine ? 'Setting up the voice. The first start can take up to a minute, nothing is wrong.'
+      || ( r.engine ? 'Starting the voice · ' + Math.round((Date.now() - (r.t0 || Date.now())) / 1000) + 's. This can take up to a minute, nothing is wrong.'
         : o.got === 0 ? 'Connecting…'
         : mb(o.got) + ' of ' + mb(o.tot) + more);
   });
@@ -8914,7 +8926,7 @@ async function preloadVoice() {
 }
 async function installVoice() {
   App.st.kokoroMode = 'cpu'; saveSettings(); Kokoro.reset(); Kokoro.lastDiag = ''; Kokoro.diags = [];
-  if (S.running) { S.running.engine = true; S.running.phase = 'Starting the voice…'; }
+  if (S.running) { S.running.engine = true; S.running.t0 = Date.now(); S.running.phase = 'Starting the voice…'; }
   setProg('voice', 0.3, 'engine');
   const prev = window.narratorStatus; let timer;
   window.narratorStatus = (msg, p) => {
@@ -8933,7 +8945,10 @@ async function installVoice() {
   } catch (e) {
     if (Kokoro.diags && Kokoro.diags.length && String(e.message).indexOf(Kokoro.diags[0]) < 0) e.message += ' [' + [...new Set(Kokoro.diags)].slice(0, 2).join(' | ') + ']';
     throw e;
-  } finally { clearTimeout(timer); window.narratorStatus = prev; if (S.running) S.running.engine = false; }
+  } finally { clearTimeout(timer); window.narratorStatus = (msg, p) => {
+  if (S.running && msg) { S.running.note = msg; S.running.last = Date.now(); paint(); }
+  return prev(msg, p);
+}; }
   setProg('voice', 1, 'engine');
   rec.voice = { ...rec.voice, CPU: Date.now() }; rec.packs.voice = Date.now(); persistRec();
 }
