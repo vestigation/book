@@ -9247,5 +9247,145 @@ setInterval(() => {
 }, 1200);
 })();
 </script>
+
+<script id="bc-finish">
+(() => {
+const modal = document.getElementById('bcOffModal');
+if (!modal) return;
+
+/* ---------- styles ---------- */
+const st = document.createElement('style');
+st.textContent = `
+.bcc-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+@keyframes bcdUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes bcdFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes bcdDraw{to{stroke-dashoffset:0}}
+@keyframes bcdPop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+@keyframes bcdRing{0%{transform:scale(.7);opacity:.6}100%{transform:scale(1.5);opacity:0}}
+.bcd-hero{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 0 22px;margin-bottom:18px;border-bottom:1px solid var(--border-color)}
+.bcd-hero::before{content:'';position:absolute;inset:-22px -28px 0;background:radial-gradient(70% 90% at 50% 0,rgba(59,130,246,.2),transparent 70%),radial-gradient(40% 60% at 80% 10%,rgba(16,185,129,.12),transparent 70%);pointer-events:none}
+.bcd-art{position:relative;width:210px;height:148px;animation:bcdFloat 4.5s ease-in-out infinite}
+.bcd-art .ring{transform-origin:150px 38px;animation:bcdRing 2.4s ease-out infinite}
+.bcd-art .ring.b{animation-delay:1.2s}
+.bcd-art .badge{transform-origin:150px 38px;animation:bcdPop .55s .25s cubic-bezier(.2,.8,.2,1) both}
+.bcd-art .tick{stroke-dasharray:30;stroke-dashoffset:30;animation:bcdDraw .45s .75s ease-out forwards}
+.bcd-hero h2{position:relative;font:800 30px/1.15 Inter,sans-serif;letter-spacing:-.02em;margin:6px 0 8px;color:var(--text-main);animation:bcdUp .5s .35s both}
+.bcd-hero p{position:relative;max-width:420px;margin:0;font-size:13.5px;line-height:1.55;color:var(--text-secondary);animation:bcdUp .5s .45s both}
+.bcd-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.bcd-stat{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:14px;border:1px solid var(--border-color);background:var(--bg-panel);animation:bcdUp .5s both}
+.bcd-stat:nth-child(1){animation-delay:.5s}.bcd-stat:nth-child(2){animation-delay:.58s}.bcd-stat:nth-child(3){animation-delay:.66s}
+.bcd-stat b{font:700 22px/1.2 Inter,sans-serif;color:var(--text-main);letter-spacing:-.01em}
+.bcd-stat span{font:500 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted)}
+.bcd-stat.g b{color:#34d399}.bcd-stat.b b{color:#7db1ff}
+.bcd-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bcd-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-panel);animation:bcdUp .5s both}
+.bcd-item:nth-child(1){animation-delay:.72s}.bcd-item:nth-child(2){animation-delay:.78s}.bcd-item:nth-child(3){animation-delay:.84s}.bcd-item:nth-child(4){animation-delay:.9s}.bcd-item:nth-child(5){animation-delay:.96s}
+.bcd-item>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.bcd-item b{font-size:13px;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bcd-item small{font-size:11.5px;color:var(--text-muted)}
+.bcd-ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:16px;background:#27272a;color:#a1a1aa}
+.bcd-item.ok .bcd-ic{background:rgba(16,185,129,.16);color:#34d399}
+.bcd-item.ok{border-color:rgba(16,185,129,.28)}
+.bcd-item .insp-action-btn{width:auto;height:26px;padding:0 10px}
+.bcd-tip{display:flex;align-items:center;gap:10px;margin:16px 0 0;padding:12px 14px;border-radius:12px;background:rgba(59,130,246,.1);border:1px solid rgba(91,155,255,.25);font-size:12.5px;line-height:1.5;color:var(--text-secondary)}
+.bcd-tip i{font-size:18px;color:#7db1ff;flex:none}.bcd-tip b{color:var(--text-main)}
+@media (max-width:640px){.bcd-stats{gap:6px}.bcd-stat{padding:10px}.bcd-stat b{font-size:17px}.bcd-grid{grid-template-columns:1fr}.bcd-hero h2{font-size:24px}}
+@media (prefers-reduced-motion:reduce){.bcd-art,.bcd-art .ring,.bcd-art .badge,.bcd-hero h2,.bcd-hero p,.bcd-stat,.bcd-item{animation:none!important}.bcd-art .tick{animation:none;stroke-dashoffset:0}}
+`;
+document.head.appendChild(st);
+
+/* ---------- confetti ---------- */
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const host = modal.querySelector('.mx-dlg'); if (!host) return;
+  host.querySelector('.bcc-cv')?.remove();
+  const cv = document.createElement('canvas'); cv.className = 'bcc-cv'; host.appendChild(cv);
+  const dpr = Math.min(2, devicePixelRatio || 1), W = host.clientWidth, H = host.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const cols = ['#3b82f6', '#7db1ff', '#34d399', '#a78bfa', '#f4f4f5', '#fbbf24', '#f472b6'];
+  const P = [], rnd = (a, b) => a + Math.random() * (b - a);
+  const burst = (x, dir, n, delay) => setTimeout(() => {
+    for (let i = 0; i < n; i++) {
+      const a = rnd(-1.25, -0.55), sp = rnd(9, 20);
+      P.push({ x, y: H * 0.92, vx: Math.cos(a) * sp * dir, vy: Math.sin(a) * sp, w: rnd(6, 11), h: rnd(4, 7), c: cols[i % cols.length], r: rnd(0, 6.28), vr: rnd(-.3, .3), t: rnd(0, 6.28), circle: Math.random() < .25 });
+    }
+  }, delay);
+  burst(0, 1, 70, 0); burst(W, -1, 70, 0); burst(W * .25, 1, 45, 350); burst(W * .75, -1, 45, 350);
+  const t0 = performance.now(); let last = t0;
+  (function frame(now) {
+    const dt = Math.min(2, (now - last) / 16.7); last = now;
+    g.clearRect(0, 0, W, H);
+    let alive = 0;
+    for (const p of P) {
+      p.vx *= Math.pow(.992, dt); p.vy = p.vy * Math.pow(.992, dt) + .32 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.t += .14 * dt;
+      if (p.y < H + 20) alive++;
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.cos(p.t));
+      g.fillStyle = p.c; g.globalAlpha = Math.max(0, Math.min(1, 1 - (now - t0 - 3200) / 1800));
+      if (p.circle) { g.beginPath(); g.arc(0, 0, p.w / 2.2, 0, 6.28); g.fill(); } else g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      g.restore();
+    }
+    if (now - t0 < 5200 && (alive || now - t0 < 600) && cv.isConnected) requestAnimationFrame(frame); else cv.remove();
+  })(t0);
+}
+
+/* ---------- finish screen ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const ART = `<svg class="bcd-art" viewBox="0 0 210 148" aria-hidden="true"><defs><radialGradient id="bcdg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#3b82f6" stop-opacity=".4"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/></radialGradient><linearGradient id="bcdp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f1e6"/><stop offset="1" stop-color="#ddd4bd"/></linearGradient></defs><circle cx="105" cy="72" r="70" fill="url(#bcdg)"/><ellipse cx="105" cy="128" rx="62" ry="6" fill="#000" opacity=".45"/><path d="M105 44C88 35 62 35 42 41V114C62 108 88 108 105 116Z" fill="url(#bcdp)"/><path d="M105 44C122 35 148 35 168 41V114C148 108 122 108 105 116Z" fill="#efe8d6"/><path d="M105 44V116" stroke="#000" stroke-opacity=".18" stroke-width="2"/><g stroke="#2a2620" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"><path d="M54 56C66 53 82 53 94 57M54 66C66 63 82 63 94 67M54 76C66 73 82 73 94 77M54 86C66 83 74 83 82 85"/><path d="M116 57C128 53 144 53 156 56M116 67C128 63 144 63 156 66M116 77C128 73 144 73 156 76"/></g><path d="M126 40h12v42l-6-6-6 6z" fill="#3b82f6"/><circle class="ring" cx="150" cy="38" r="20" fill="none" stroke="#34d399" stroke-width="2"/><circle class="ring b" cx="150" cy="38" r="20" fill="none" stroke="#34d399" stroke-width="2"/><g class="badge"><circle cx="150" cy="38" r="19" fill="#10b981" stroke="#141414" stroke-width="5"/><path class="tick" d="M141 38.5l6.5 6.5L160 32" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g></svg>`;
+const ICONS = ['app-window', 'scan', 'music', 'microphone', 'books'];
+
+function buildFinish(col) {
+  const rows = [...col.querySelectorAll('.bco-card.inc .bco-inc')];
+  if (rows.length < 5) return;
+  const d = rows.map(r => ({
+    ok: r.classList.contains('done'),
+    name: (r.querySelector('.bco-inc-tx span') || {}).textContent || '',
+    add: (r.querySelector('[data-act]') || {}).dataset?.act || ''
+  }));
+  const feat = d.filter(x => x.ok).length;
+  const nb = d[4].ok ? (parseInt(d[4].name, 10) || 1) : 0;
+  const used = (col.querySelector('.bco-foot b') || {}).textContent || '';
+  const scanSub = d[1].ok ? (d[1].name.split(':')[1] || 'Saved').replace(/\s+and\s+/, ' + ').trim() : 'Not saved';
+  const subs = ['Opens with no connection', scanSub, '19 tracks', 'Kokoro, English', nb ? 'Ready to read' : 'None saved yet'];
+  const titles = ['The app itself', 'Scanned pages', 'Calm music', 'Natural voice', nb ? nb + ' book' + (nb === 1 ? '' : 's') : 'Books'];
+  const item = i => `<div class="bcd-item ${d[i].ok ? 'ok' : ''}"><span class="bcd-ic"><i class="ti ti-${d[i].ok ? 'check' : ICONS[i]}"></i></span><div><b>${titles[i]}</b><small>${esc(subs[i])}</small></div>${d[i].ok || !d[i].add ? '' : `<button class="insp-action-btn" data-act="${esc(d[i].add)}">Add</button>`}</div>`;
+  const html = `<div class="bcd-hero">${ART}<h2>You're all set</h2><p>Bookcraft now works without internet on this device. Read, listen and mark up your books anywhere.</p></div>`
+    + `<div class="bcd-stats"><div class="bcd-stat g"><b>${feat}/5</b><span>Features ready</span></div><div class="bcd-stat b"><b>${nb}</b><span>Book${nb === 1 ? '' : 's'} saved</span></div><div class="bcd-stat"><b>${esc(used) || '—'}</b><span>On this device</span></div></div>`
+    + `<div class="bcd-grid">${[0, 1, 2, 3, 4].map(item).join('')}</div>`
+    + `<div class="bcd-tip"><i class="ti ti-plane"></i><span><b>Try it:</b> turn on airplane mode and reload. Everything you saved still works.</span></div>`;
+  col.querySelector('.bcw-done-h')?.remove();
+  col.querySelector('.bco-card.inc')?.remove();
+  col.querySelector('.bco-foot')?.remove();
+  col.querySelector('.bcw-steps').insertAdjacentHTML('afterend', html);
+}
+
+/* ---------- watch the modal ---------- */
+let seen = false, fired = false;
+const obs = new MutationObserver(update);
+const watch = () => obs.observe(modal, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+function update() {
+  obs.disconnect();
+  try {
+    if (modal.style.display !== 'flex') { seen = false; fired = false; return; }
+    const col = modal.querySelector('.mx-col'), fr = modal.querySelector('.mx-ft .bcw-fr');
+    if (!col) return;
+    if (col.querySelector('.bcw-run')) seen = true;
+    const done = col.querySelector('.bcw-done-h') || col.querySelector('.bcd-hero');
+    if (done) {
+      if (!col.querySelector('.bcd-hero')) buildFinish(col);
+      if (fr && !fr.querySelector('.bcd-lib')) fr.insertAdjacentHTML('afterbegin', '<button class="insp-action-btn bcd-lib"><i class="ti ti-books"></i> Open library</button>');
+      if (seen && !fired) { fired = true; setTimeout(confetti, 250); }
+    } else fired = false;
+  } finally { watch(); }
+}
+modal.addEventListener('click', e => {
+  if (e.target.closest('[data-act="next"]')) seen = true; /* user walked through the steps */
+  if (e.target.closest('.bcd-lib')) { closeModals(); openLibrary(); }
+});
+watch();
+})();
+</script>
+
 </body>
 </html>
