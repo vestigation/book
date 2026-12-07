@@ -8532,6 +8532,36 @@ body.marking #book .pg-body mark.hl::selection { background:color-mix(in srgb,va
 .bcx-ov button:focus-visible{outline:2px solid #9cc4ff;outline-offset:2px}
 @media (max-width:480px){.bcx-card{padding:24px 18px 18px}.bcx-actions .insp-action-btn{flex:1}}
 @media (prefers-reduced-motion:reduce){.bcx-ov.on,.bcx-card{animation:none}}
+
+/* finished popup v2 */
+.bcx-card.rec{width:min(700px,100%);padding:0;text-align:left;overflow:hidden}
+.bcx-top{padding:34px 36px 26px;text-align:center;background:radial-gradient(90% 120% at 50% -20%,rgba(16,185,129,.22),transparent 60%)}
+.bcx-top .bcx-badge{width:52px;height:52px;margin:0 auto 14px;font-size:26px}
+.bcx-top .bcx-eyebrow{color:#34d399;margin-bottom:8px}.bcx-top h3{font:700 28px/1.2 Inter,sans-serif;margin:0;color:var(--text-main);text-wrap:balance}
+.bcx-body{padding:26px 36px 8px;border-top:1px solid var(--border-color)}
+.bcx-lbl{display:flex;flex-direction:column;gap:4px;margin-bottom:20px}.bcx-lbl b{font:700 17px Inter,sans-serif;color:var(--text-main)}.bcx-lbl span{font-size:13px;color:var(--text-secondary)}
+.bcx-list{margin:0 0 22px}.bcx-list.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.bcx-tile{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:14px 14px 16px;border-radius:16px;border:1px solid var(--border-color);background:rgba(255,255,255,.03);text-align:left;min-height:0;transition:transform .15s,border-color .15s,background .15s}
+.bcx-tile:hover:not(:disabled){transform:translateY(-3px);border-color:#6b7280;background:rgba(255,255,255,.06)}
+.bcx-cv{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;width:100%;aspect-ratio:2/3;padding:16px 14px 14px 20px;border-radius:4px 10px 10px 4px;overflow:hidden;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 14px 26px -10px rgba(0,0,0,.85),0 2px 6px rgba(0,0,0,.5)}
+.bcx-sp{position:absolute;left:0;top:0;bottom:0;width:9px;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.1))}
+.bcx-cv b{font:800 14px/1.2 Inter,sans-serif;color:var(--i);text-transform:uppercase;letter-spacing:.04em;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.bcx-cv u{display:block;width:26px;height:2px;background:var(--i);opacity:.7}
+.bcx-ttl{margin-top:14px;font:600 14px/1.35 Inter,sans-serif;color:var(--text-main);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}
+.bcx-mt{margin-top:4px;font-size:12px;color:var(--text-muted)}
+.bcx-tile .bcx-go{margin-top:12px;font:600 12.5px Inter,sans-serif;color:#7db1ff}
+.bcx-feat{display:flex;gap:28px;align-items:center;padding:20px;border-radius:18px;border:1px solid var(--border-color);background:rgba(255,255,255,.03)}
+.bcx-feat .bcx-cv{width:150px;flex:none;padding:18px 14px 14px 22px}.bcx-feat .bcx-cv b{font-size:15px}
+.bcx-fd{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+.bcx-cat{font:700 10.5px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:rgba(59,130,246,.16);color:#7db1ff}
+.bcx-fd h4{font:700 22px/1.25 Inter,sans-serif;margin:2px 0 0;color:var(--text-main);text-wrap:balance}.bcx-fd .bcx-mt{margin:0 0 8px}
+.bcx-cta{width:auto!important;height:44px!important;padding:0 22px!important;font-size:13.5px!important}
+.bcx-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 36px 24px}
+.bcx-foot .bcx-link{margin:0;display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--text-secondary)}
+.bcx-foot .insp-action-btn{width:auto;height:40px;padding:0 20px}
+@media (max-width:640px){.bcx-top{padding:26px 20px 20px}.bcx-top h3{font-size:22px}.bcx-body{padding:20px 20px 4px}.bcx-list.grid{grid-template-columns:1fr}
+.bcx-tile{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:14px}.bcx-tile .bcx-cv{width:72px;padding:10px 8px 8px 12px}.bcx-tile .bcx-cv b{font-size:8px}.bcx-tile .bcx-ttl{flex:1;margin:0;min-height:0}.bcx-tile .bcx-mt,.bcx-tile .bcx-go{margin:6px 0 0;width:100%;padding-left:86px}
+.bcx-feat{flex-direction:column;text-align:left;align-items:flex-start}.bcx-feat .bcx-cv{width:130px}.bcx-foot{padding:12px 20px 20px;flex-direction:column-reverse;align-items:stretch}.bcx-foot .insp-action-btn{width:100%}}
 </style>
 <script id="bc-offline-js">
 (() => {
@@ -8847,9 +8877,14 @@ async function bookFinished() {
   else { heading = 'Try this next'; sub = 'A book we think is worth your time.'; }
   if (!cands.length) return;
   const off = hash(id) % cands.length; cands = cands.slice(off).concat(cands.slice(0, off)).slice(0, cur ? 3 : 1);
-  const tile = e => { const p = PAL[hash(e.file) % PAL.length], i = list.indexOf(e), dis = !navigator.onLine && BC.bookState(e.file) === false;
-    return `<button class="bcx-tile" data-a="open" data-i="${i}" ${dis ? 'disabled' : ''}><span class="bcx-cv" style="--a:${p[0]};--b:${p[1]};--i:${p[2]}"><b dir="auto">${esc(e.title)}</b></span><span class="bcx-meta"><b dir="auto">${esc(e.title)}</b><small>${esc(Books.catOf(e))}${e.size ? ' · ' + mb(e.size) : ''}</small></span><span class="bcx-go">${dis ? 'Not downloaded' : 'Read <i class="ti ti-arrow-right"></i>'}</span></button>`; };
-  showPop(`<div class="bcx-card rec" role="dialog" aria-modal="true" aria-labelledby="bcxT"><div class="bcx-badge"><i class="ti ti-circle-check"></i></div><small class="bcx-eyebrow">You finished</small><h3 id="bcxT" dir="auto">${esc(title)}</h3><p class="bcx-sub"><b>${heading}</b><br>${sub}</p><div class="bcx-list">${cands.map(tile).join('')}</div><div class="bcx-actions"><button class="insp-action-btn" data-a="browse"><i class="ti ti-books"></i> Browse all books</button><button class="insp-action-btn pri" data-a="later">Maybe later</button></div></div>`, 'rec', (a, btn) => {
+  const multi = !!cur;
+  const cover = e => { const p = PAL[hash(e.file) % PAL.length]; return `<span class="bcx-cv" style="--a:${p[0]};--b:${p[1]};--i:${p[2]}"><i class="bcx-sp"></i><b dir="auto">${esc(e.title)}</b><u></u></span>`; };
+  const tile = e => { const i = list.indexOf(e), dis = !navigator.onLine && BC.bookState(e.file) === false;
+    const meta = `${esc(Books.catOf(e))}${e.size ? ' · ' + mb(e.size) : ''}`;
+    return multi
+      ? `<button class="bcx-tile" data-a="open" data-i="${i}" ${dis ? 'disabled' : ''}>${cover(e)}<span class="bcx-ttl" dir="auto">${esc(e.title)}</span><span class="bcx-mt">${meta}</span><span class="bcx-go">${dis ? 'Not downloaded' : 'Read now <i class="ti ti-arrow-right"></i>'}</span></button>`
+      : `<div class="bcx-feat">${cover(e)}<div class="bcx-fd"><span class="bcx-cat">${esc(Books.catOf(e))}</span><h4 dir="auto">${esc(e.title)}</h4><span class="bcx-mt">${e.size ? mb(e.size) + ' · ' : ''}PDF</span><button class="insp-action-btn pri bcx-cta" data-a="open" data-i="${i}" ${dis ? 'disabled' : ''}>${dis ? 'Not downloaded' : 'Start reading <i class="ti ti-arrow-right"></i>'}</button></div></div>`; };
+  showPop(`<div class="bcx-card rec" role="dialog" aria-modal="true" aria-labelledby="bcxT"><div class="bcx-top"><div class="bcx-badge"><i class="ti ti-check"></i></div><small class="bcx-eyebrow">Book finished</small><h3 id="bcxT" dir="auto">${esc(title)}</h3></div><div class="bcx-body"><div class="bcx-lbl"><b>${heading}</b><span>${sub}</span></div><div class="bcx-list ${multi ? 'grid' : 'one'}">${cands.map(tile).join('')}</div></div><div class="bcx-foot"><button class="bcx-link" data-a="browse"><i class="ti ti-books"></i> Browse all books</button><button class="insp-action-btn" data-a="later">Maybe later</button></div></div>`, 'rec', (a, btn) => {
     hidePop();
     if (a === 'open') { closeModals(); Books.open(list[+btn.dataset.i]); }
     else if (a === 'browse') { const c = [...document.querySelectorAll('.comp-card')].find(x => x.dataset.name === 'Books'); if (c) c.click(); }
