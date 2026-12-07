@@ -2797,7 +2797,7 @@ const Kokoro = {
     this.worker = new Worker(url, { type: 'module' });
     this.worker.onmessage = e => {
       const m = e.data;
-      if (m.type === 'diag') { this.lastDiag = m.text; console.warn('Voice fetch failed:', m.text); return; }
+      if (m.type === 'diag') { this.lastDiag = m.text; (this.diags = this.diags || []).push(m.text); console.warn('Voice fetch failed:', m.text); return; }
       if (m.type === 'status') { narratorStatus(m.text, this.progress || 0); return; }
       if (m.type === 'progress') { this.progress = m.value; narratorStatus(`Downloading voice model ${Math.round(m.value * 100)}%`, m.value); return; }
       const j = this.jobs.get(m.id); if (!j) return; this.jobs.delete(m.id);
@@ -8735,7 +8735,7 @@ const musicBytes = () => (S.man && S.man.music.localSize) || 206e6;
 function friendly(e) {
   const m = String((e && e.message) || e);
   if (m.indexOf('voice-dl:') === 0) return m.slice(9);
-  if (m === 'hf-unreachable') return "Your browser can't reach huggingface.co, where the voice model is hosted. A VPN, firewall, ad blocker or antivirus is the usual cause. Turn it off or switch network, then press Retry.";
+  if (m === 'hf-unreachable') return "Your browser can't reach huggingface.co or its mirror, where the voice model is hosted. A VPN, firewall, ad blocker or antivirus is the usual cause. Turn it off or switch network, then press Retry.";
   if (/quota/i.test(m)) return 'Not enough storage space on this device. Free some up first.';
   if (/stalled/i.test(m)) return 'The connection stalled (no data for ' + Math.round(STALL_MS / 1000) + ' seconds).';
   if (/Failed to fetch|NetworkError|Load failed|offline/i.test(m) || !navigator.onLine) return 'The network dropped (' + m.slice(0, 160) + ').';
@@ -8748,7 +8748,7 @@ function friendly(e) {
 function setProg(pack, f, part) {
   f = Math.max(0, Math.min(1, f || 0));
   if (pack === 'voice') {
-    S.vf = S.vf || { files: 0, model: 0 }; S.vf[part || 'files'] = f;
+    S.vf = S.vf || { files: 0, model: 0 }; S.vf[part || 'files'] = part === 'model' ? Math.max(S.vf.model || 0, f) : f;
     const fw = packSize('voice'), mw = S.voiceMode !== 'cpu' ? 330e6 : 90e6;
     S.progress.voice = (S.vf.files * fw + S.vf.model * mw) / ((fw + mw) || 1);
   } else S.progress[pack] = f;
@@ -8814,57 +8814,89 @@ async function pickMusic() {
   if (m.local && m.local.length === m.remote.length) return 'local';
   throw new Error('incompetech.com does not allow offline caching (no CORS) and /music is empty. Run: node scripts/build-vendor.mjs --music');
 }
-const HF = window.__HF_BASE || 'https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/';
+/* Where the voice model can come from, in order. Whatever source works, the file is stored under the
+   huggingface.co address, which is where the voice engine looks for it. */
+const CANON = 'https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/';
+const SOURCES = () => window.__HF_BASES || [abs('vendor/kokoro/model/'), CANON, 'https://hf-mirror.com/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/'];
+const hostOf = u => { try { return new URL(u).host; } catch (e) { return u; } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function preload(file, est, onBytes) {
-  const url = HF + file, cache = await caches.open('transformers-cache');
-  if (await cache.match(url)) { if (onBytes) onBytes(est, est); return; }
-  let chunks = [], got = 0, total = 0, useRange = true, last = null;
-  for (let tries = 1; tries <= 4; tries++) {
+const cancelled = () => !!(S.running && S.running.cancel);
+async function fetchFile(base, file, est, onBytes) {
+  const url = base + file; let chunks = [], got = 0, total = 0, useRange = true, last = null;
+  for (let tries = 1; tries <= 3; tries++) {
     const ac = new AbortController(); let t; const kick = () => { clearTimeout(t); t = setTimeout(() => ac.abort(), 30000); };
     let ranged = false, gotResp = false;
     try {
-      kick();
-      ranged = got > 0 && useRange;
+      kick(); ranged = got > 0 && useRange;
       const r = await fetch(url, { signal: ac.signal, headers: ranged ? { Range: 'bytes=' + got + '-' } : undefined });
       gotResp = true;
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+      if (!r.ok) { const e = new Error('HTTP ' + r.status); e.miss = [401, 403, 404].includes(r.status); throw e; }
+      if (/html/i.test(r.headers.get('content-type') || '')) { const e = new Error('not a model file'); e.miss = true; throw e; }
       if (ranged && r.status !== 206) { got = 0; chunks = []; }
       const len = +r.headers.get('content-length') || 0;
       total = (ranged && r.status === 206 ? got : 0) + len || total || est;
+      if (est > 1e6 && len && total < est * 0.5) { const e = new Error('file too small'); e.miss = true; throw e; }
       const rd = r.body.getReader();
       for (;;) { const x = await rd.read(); if (x.done) break; chunks.push(x.value); got += x.value.length; kick(); if (onBytes) onBytes(got, total); }
       clearTimeout(t);
       if (len && got < total) throw new Error('connection closed early');
-      await cache.put(url, new Response(new Blob(chunks), { status: 200, headers: { 'content-type': /json$/.test(file) ? 'application/json' : 'application/octet-stream', 'content-length': String(got) } }));
-      return;
+      return { blob: new Blob(chunks), size: got };
     } catch (e) {
       clearTimeout(t); last = e;
-      if (S.running && S.running.cancel) throw new Error('cancelled');
-      console.warn('Voice download attempt ' + tries + ' failed at ' + got + ' bytes', e);
-      if (ranged && !gotResp) { useRange = false; got = 0; chunks = []; } /* the Range request itself was refused, restart from zero */
-      if (S.running) { S.running.note = 'Connection hiccup, resuming (' + (tries + 1) + '/4)'; S.running.last = Date.now(); paint(); }
+      if (cancelled()) throw new Error('cancelled');
+      e.detail = (e.name === 'AbortError' ? 'no data for 30 seconds' : e.message) + (got ? ' after ' + mb(got) + ' of ' + mb(total || est) : '');
+      if (e.miss || (tries === 1 && !gotResp)) { e.miss = true; throw e; }        /* this source does not have it, or cannot be reached: try the next one */
+      console.warn('Voice download attempt ' + tries + ' from ' + hostOf(base) + ' failed', e.detail);
+      if (ranged && !gotResp) { useRange = false; got = 0; chunks = []; }          /* the resume request itself was refused, restart from zero */
+      if (S.running) { S.running.note = 'Connection hiccup, resuming (' + (tries + 1) + '/3)'; S.running.last = Date.now(); paint(); }
       await sleep(1500 * tries);
     }
   }
-  const why = last && last.name === 'AbortError' ? 'no data for 30 seconds' : String((last && last.message) || last);
-  throw new Error('voice-dl:Download of ' + file.split('/').pop() + ' stopped at ' + mb(got) + ' of ' + mb(total || est) + ' (' + why + '). If it stops at about the same point each time, something on your network is cutting large downloads, such as a VPN, antivirus HTTPS scanning or a proxy.');
+  throw last;
+}
+async function preload(file, est, onBytes, alsoCaches) {
+  const key = CANON + file, main = await caches.open('transformers-cache');
+  if (await main.match(key)) { if (onBytes) onBytes(est, est); return; }
+  const errs = [];
+  for (let pass = 0; pass < 2; pass++) {
+    for (const base of SOURCES()) {
+      try {
+        const x = await fetchFile(base, file, est, onBytes);
+        const mk = () => new Response(x.blob, { status: 200, headers: { 'content-type': /json$/.test(file) ? 'application/json' : 'application/octet-stream', 'content-length': String(x.size) } });
+        await main.put(key, mk());
+        for (const n of alsoCaches || []) { try { await (await caches.open(n)).put(key, mk()); } catch (e) {} }
+        return hostOf(base);
+      } catch (e) {
+        if (String(e.message) === 'cancelled' || cancelled()) throw new Error('cancelled');
+        if (!(e.miss && base === abs('vendor/kokoro/model/'))) errs.push(hostOf(base) + ': ' + (e.detail || e.message));
+        if (onBytes) onBytes(0, est);
+      }
+    }
+    if (pass === 0) { if (S.running) { S.running.note = 'Trying again…'; S.running.last = Date.now(); paint(); } await sleep(2000); }
+  }
+  const uniq = [...new Set(errs)].slice(0, 4).join('; ');
+  throw new Error('voice-dl:Could not download ' + file.split('/').pop() + ' from any source (' + uniq + '). If it stops at about the same point each time, something on your network is cutting large downloads, such as a VPN, antivirus HTTPS scanning or a proxy.');
 }
 async function preloadVoice() {
   const gpu = S.voiceMode !== 'cpu' && navigator.gpu && !!(await navigator.gpu.requestAdapter().catch(() => null));
   for (const f of ['config.json', 'tokenizer.json', 'tokenizer_config.json']) { try { await preload(f, 5e3); } catch (e) { if (String(e.message) === 'cancelled') throw e; } }
   await preload(gpu ? 'onnx/model.onnx' : 'onnx/model_quantized.onnx', gpu ? 326e6 : 92e6, (g, t) => setProg('voice', g / t, 'model'));
   if (S.vf) S.vf.model = 0.99;
+  /* the eight reading voices, so switching voices also works offline (best effort) */
+  for (const v of KOKORO_VOICES) { try { await preload('voices/' + v.id + '.bin', 5.2e5, null, ['kokoro-voices']); } catch (e) { if (String(e.message) === 'cancelled') throw e; } }
 }
 async function voiceReach() {
   const f = S.voiceMode !== 'cpu' && navigator.gpu ? 'model.onnx' : 'model_quantized.onnx';
-  const ac = new AbortController(); let timedOut = false; const to = setTimeout(() => { timedOut = true; ac.abort(); }, 15000);
-  try { const r = await fetch(HF + 'onnx/' + f, { signal: ac.signal }); ac.abort(); if (!r.ok) throw new Error('HTTP ' + r.status); }
-  catch (e) { if (timedOut || e.name !== 'AbortError') { console.warn('Voice host unreachable', e); throw new Error('hf-unreachable'); } }
-  finally { clearTimeout(to); }
+  for (const base of SOURCES()) {
+    const ac = new AbortController(); let timedOut = false; const to = setTimeout(() => { timedOut = true; ac.abort(); }, 12000);
+    try { const r = await fetch(base + 'onnx/' + f, { signal: ac.signal }); ac.abort(); if (r.ok) return; }
+    catch (e) { if (!timedOut && e.name === 'AbortError') return; console.warn('Voice source unreachable:', hostOf(base), e); }
+    finally { clearTimeout(to); }
+  }
+  throw new Error('hf-unreachable');
 }
 async function installVoice(mode) {
-  Kokoro.lastDiag = ''; App.st.kokoroMode = mode; saveSettings(); Kokoro.reset();
+  Kokoro.lastDiag = ''; Kokoro.diags = []; App.st.kokoroMode = mode; saveSettings(); Kokoro.reset();
   const prev = window.narratorStatus; let t;
   window.narratorStatus = (msg, p) => { if (/^Fetching /.test(msg || '')) { if (S.running) { S.running.note = msg; S.running.last = Date.now(); } paint(); } else if (p != null) setProg('voice', p, 'model'); return prev(msg, p); };
   const guard = new Promise((_, no) => { t = setInterval(() => { if (S.running && S.vf && S.vf.model < 1 && Date.now() - S.running.last > STALL_MS) { Kokoro.reset(); no(new Error('stalled')); } }, 3000); });
@@ -8874,7 +8906,7 @@ async function installVoice(mode) {
       const a = await Kokoro.synth('Bookcraft voice check.', App.st.voice, 1);
       if (!a) throw new Error('The voice model loaded but produced no audio.');
     })(), guard]);
-  } catch (e) { if (Kokoro.lastDiag && String(e.message).indexOf(Kokoro.lastDiag) < 0) e.message += ' [' + Kokoro.lastDiag + ']'; throw e; }
+  } catch (e) { if (Kokoro.diags && Kokoro.diags.length && String(e.message).indexOf(Kokoro.diags[0]) < 0) e.message += ' [' + [...new Set(Kokoro.diags)].slice(0, 2).join(' | ') + ']'; throw e; }
   finally { clearInterval(t); window.narratorStatus = prev; }
   rec.voice = { ...rec.voice, [variantOf(mode)]: Date.now() }; rec.packs.voice = Date.now(); persistRec();
 }
@@ -8882,7 +8914,8 @@ async function installPack(id) {
   if (id === 'music') { const r = await pickMusic(); rec.music = r; if (r === 'local') fixMusic(); persistRec(); return sendPack('music', musicUrls()); }
   if (id === 'voice') {
     S.vf = { files: 0, model: 0 };
-    const r = await sendPack('voice', files('voice').map(f => f.url)); if (r === 'cancelled') return r;
+    let r; try { r = await sendPack('voice', files('voice').map(f => f.url)); } catch (e) { e.message = '[voice files] ' + e.message; throw e; }
+    if (r === 'cancelled') return r;
     setProg('voice', 1, 'files');
     await voiceReach();
     try { await preloadVoice(); } catch (e) { if (String(e.message) === 'cancelled' || (S.running && S.running.cancel)) return 'cancelled'; throw e; }
@@ -8896,7 +8929,7 @@ async function installPack(id) {
         S.running.last = Date.now(); S.vf.model = 0;
         if (net && !retried) { retried = true; S.running.note = 'Connection hiccup, resuming'; }
         else if (S.voiceMode !== 'cpu' && !fell) { fell = true; S.voiceMode = 'cpu'; S.running.note = 'High quality voice failed on this device, switching to Standard'; }
-        else throw e;
+        else { if (!/^\[|voice-dl:/.test(String(e.message))) e.message = '[engine start] ' + e.message; throw e; }
         paint();
       }
     }
