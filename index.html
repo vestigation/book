@@ -7651,7 +7651,7 @@ refreshBtn();Camera.set(Camera.state(View.v));
 <script id="bc-books-js">
 (()=>{
 /* ================= Books: a catalog of PDFs hosted next to index.html in /books ================= */
-const KEY='bookcraft.books',PDF=/\.pdf$/i;
+const KEY='bookcraft.books',PDF=/\.(pdf|epub|docx?|txt|md|fb2|odt|rtf)$/i;
 const Books={list:null,err:null,loading:null,filter:'',opening:false};
 window.Books=Books;
 const nice=n=>n.replace(PDF,'').replace(/_+/g,' ').replace(/\s+/g,' ').trim();
@@ -7665,7 +7665,7 @@ async function fromGitHub(){const h=location.hostname;if(!/\.github\.io$/i.test(
   const repo=seg&&!/\./.test(seg)?seg:owner+'.github.io';const r=await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/books`);if(!r.ok)throw 0;
   return norm((await r.json()).filter(f=>f.type==='file').map(f=>({file:f.name,size:f.size})))}
 async function fromListing(){const r=await fetch('books/');if(!r.ok)throw 0;const t=await r.text();
-  const out=[...t.matchAll(/href="([^"?#]+\.pdf)"/gi)].map(m=>({file:decodeURIComponent(m[1].split('/').pop())}));if(!out.length)throw 0;return norm(out)}
+  const out=[...t.matchAll(/href="([^"?#]+\.(?:pdf|epub|docx?|txt|md|fb2|odt|rtf))"/gi)].map(m=>({file:decodeURIComponent(m[1].split('/').pop())}));if(!out.length)throw 0;return norm(out)}
 Books.load=function(){
   if(this.loading)return this.loading;
   try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.length&&!this.list){this.list=c;refresh()}}catch{}
@@ -7689,7 +7689,7 @@ Books.open=async function(e){
     const total=+r.headers.get('content-length')||e.size||0,rd=r.body.getReader(),chunks=[];let got=0;
     for(;;){const{done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;
       busy(`Downloading ${e.title} · ${mb(got)}${total?' / '+mb(total):''}`,total?Math.min(.97,got/total):.5)}
-    await importFile(new File(chunks,e.file,{type:'application/pdf'}));
+    await importFile(new File(chunks,e.file,{type:(e.file.match(/\.pdf$/i)?'application/pdf':'')}));
     if(App.book&&!App.book.src){App.book.src=e.file;if(!App.book.title||/^untitled$/i.test(App.book.title))App.book.title=e.title;await DB.put(App.book);renderLibrarySlot()}
   }catch(err){showToast(err.message||'Could not open this book','error')}
   finally{busy('');this.opening=false;refresh()}
