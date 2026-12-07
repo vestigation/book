@@ -1,0 +1,1791 @@
+{
+ "version": "2026-12-07T11:14:47.467Z",
+ "packs": {
+  "essentials": {
+   "label": "App essentials",
+   "required": true,
+   "files": [
+    {
+     "url": "index.html",
+     "size": 573748
+    },
+    {
+     "url": "manifest.webmanifest",
+     "size": 522
+    },
+    {
+     "url": "icons/apple-touch-icon.png",
+     "size": 2711
+    },
+    {
+     "url": "icons/icon-192.png",
+     "size": 3514
+    },
+    {
+     "url": "icons/icon-512.png",
+     "size": 16319
+    },
+    {
+     "url": "icons/icon-maskable-512.png",
+     "size": 9651
+    },
+    {
+     "url": "vendor/fonts/files/alegreya-latin-400-normal.woff2",
+     "size": 22884
+    },
+    {
+     "url": "vendor/fonts/files/alegreya-latin-600-normal.woff2",
+     "size": 24448
+    },
+    {
+     "url": "vendor/fonts/files/alegreya-latin-700-normal.woff2",
+     "size": 24352
+    },
+    {
+     "url": "vendor/fonts/files/alegreya-latin-ext-400-normal.woff2",
+     "size": 19920
+    },
+    {
+     "url": "vendor/fonts/files/alegreya-latin-ext-600-normal.woff2",
+     "size": 21572
+    },
+    {
+     "url": "vendor/fonts/files/alegreya-latin-ext-700-normal.woff2",
+     "size": 21612
+    },
+    {
+     "url": "vendor/fonts/files/amiri-arabic-400-normal.woff2",
+     "size": 108560
+    },
+    {
+     "url": "vendor/fonts/files/amiri-arabic-700-normal.woff2",
+     "size": 99968
+    },
+    {
+     "url": "vendor/fonts/files/amiri-latin-400-normal.woff2",
+     "size": 19544
+    },
+    {
+     "url": "vendor/fonts/files/amiri-latin-700-normal.woff2",
+     "size": 20300
+    },
+    {
+     "url": "vendor/fonts/files/amiri-latin-ext-400-normal.woff2",
+     "size": 10444
+    },
+    {
+     "url": "vendor/fonts/files/amiri-latin-ext-700-normal.woff2",
+     "size": 10860
+    },
+    {
+     "url": "vendor/fonts/files/atkinson-hyperlegible-latin-400-italic.woff2",
+     "size": 18292
+    },
+    {
+     "url": "vendor/fonts/files/atkinson-hyperlegible-latin-400-normal.woff2",
+     "size": 17208
+    },
+    {
+     "url": "vendor/fonts/files/atkinson-hyperlegible-latin-700-normal.woff2",
+     "size": 17524
+    },
+    {
+     "url": "vendor/fonts/files/atkinson-hyperlegible-latin-ext-400-italic.woff2",
+     "size": 9796
+    },
+    {
+     "url": "vendor/fonts/files/atkinson-hyperlegible-latin-ext-400-normal.woff2",
+     "size": 9384
+    },
+    {
+     "url": "vendor/fonts/files/atkinson-hyperlegible-latin-ext-700-normal.woff2",
+     "size": 9372
+    },
+    {
+     "url": "vendor/fonts/files/baloo-2-latin-400-normal.woff2",
+     "size": 18920
+    },
+    {
+     "url": "vendor/fonts/files/baloo-2-latin-600-normal.woff2",
+     "size": 19496
+    },
+    {
+     "url": "vendor/fonts/files/baloo-2-latin-ext-400-normal.woff2",
+     "size": 15212
+    },
+    {
+     "url": "vendor/fonts/files/baloo-2-latin-ext-600-normal.woff2",
+     "size": 15984
+    },
+    {
+     "url": "vendor/fonts/files/bitter-latin-400-normal.woff2",
+     "size": 18568
+    },
+    {
+     "url": "vendor/fonts/files/bitter-latin-600-normal.woff2",
+     "size": 18804
+    },
+    {
+     "url": "vendor/fonts/files/bitter-latin-700-normal.woff2",
+     "size": 18572
+    },
+    {
+     "url": "vendor/fonts/files/bitter-latin-ext-400-normal.woff2",
+     "size": 17912
+    },
+    {
+     "url": "vendor/fonts/files/bitter-latin-ext-600-normal.woff2",
+     "size": 17992
+    },
+    {
+     "url": "vendor/fonts/files/bitter-latin-ext-700-normal.woff2",
+     "size": 18408
+    },
+    {
+     "url": "vendor/fonts/files/cairo-arabic-400-normal.woff2",
+     "size": 13292
+    },
+    {
+     "url": "vendor/fonts/files/cairo-arabic-600-normal.woff2",
+     "size": 13896
+    },
+    {
+     "url": "vendor/fonts/files/cairo-arabic-700-normal.woff2",
+     "size": 13952
+    },
+    {
+     "url": "vendor/fonts/files/cairo-latin-400-normal.woff2",
+     "size": 15016
+    },
+    {
+     "url": "vendor/fonts/files/cairo-latin-600-normal.woff2",
+     "size": 15280
+    },
+    {
+     "url": "vendor/fonts/files/cairo-latin-700-normal.woff2",
+     "size": 15284
+    },
+    {
+     "url": "vendor/fonts/files/cairo-latin-ext-400-normal.woff2",
+     "size": 7336
+    },
+    {
+     "url": "vendor/fonts/files/cairo-latin-ext-600-normal.woff2",
+     "size": 7484
+    },
+    {
+     "url": "vendor/fonts/files/cairo-latin-ext-700-normal.woff2",
+     "size": 7464
+    },
+    {
+     "url": "vendor/fonts/files/cardo-latin-400-normal.woff2",
+     "size": 15500
+    },
+    {
+     "url": "vendor/fonts/files/cardo-latin-700-normal.woff2",
+     "size": 19192
+    },
+    {
+     "url": "vendor/fonts/files/cardo-latin-ext-400-normal.woff2",
+     "size": 33408
+    },
+    {
+     "url": "vendor/fonts/files/cardo-latin-ext-700-normal.woff2",
+     "size": 30044
+    },
+    {
+     "url": "vendor/fonts/files/caveat-latin-400-normal.woff2",
+     "size": 48836
+    },
+    {
+     "url": "vendor/fonts/files/caveat-latin-600-normal.woff2",
+     "size": 51220
+    },
+    {
+     "url": "vendor/fonts/files/caveat-latin-700-normal.woff2",
+     "size": 51020
+    },
+    {
+     "url": "vendor/fonts/files/caveat-latin-ext-400-normal.woff2",
+     "size": 18600
+    },
+    {
+     "url": "vendor/fonts/files/caveat-latin-ext-600-normal.woff2",
+     "size": 19636
+    },
+    {
+     "url": "vendor/fonts/files/caveat-latin-ext-700-normal.woff2",
+     "size": 19572
+    },
+    {
+     "url": "vendor/fonts/files/cinzel-latin-400-normal.woff2",
+     "size": 14128
+    },
+    {
+     "url": "vendor/fonts/files/cinzel-latin-600-normal.woff2",
+     "size": 15204
+    },
+    {
+     "url": "vendor/fonts/files/cinzel-latin-700-normal.woff2",
+     "size": 15184
+    },
+    {
+     "url": "vendor/fonts/files/cinzel-latin-ext-400-normal.woff2",
+     "size": 7856
+    },
+    {
+     "url": "vendor/fonts/files/cinzel-latin-ext-600-normal.woff2",
+     "size": 8352
+    },
+    {
+     "url": "vendor/fonts/files/cinzel-latin-ext-700-normal.woff2",
+     "size": 8256
+    },
+    {
+     "url": "vendor/fonts/files/cormorant-garamond-latin-400-normal.woff2",
+     "size": 22876
+    },
+    {
+     "url": "vendor/fonts/files/cormorant-garamond-latin-600-normal.woff2",
+     "size": 23396
+    },
+    {
+     "url": "vendor/fonts/files/cormorant-garamond-latin-700-normal.woff2",
+     "size": 22340
+    },
+    {
+     "url": "vendor/fonts/files/cormorant-garamond-latin-ext-400-normal.woff2",
+     "size": 19888
+    },
+    {
+     "url": "vendor/fonts/files/cormorant-garamond-latin-ext-600-normal.woff2",
+     "size": 20304
+    },
+    {
+     "url": "vendor/fonts/files/cormorant-garamond-latin-ext-700-normal.woff2",
+     "size": 19328
+    },
+    {
+     "url": "vendor/fonts/files/courier-prime-latin-400-normal.woff2",
+     "size": 18640
+    },
+    {
+     "url": "vendor/fonts/files/courier-prime-latin-700-normal.woff2",
+     "size": 19348
+    },
+    {
+     "url": "vendor/fonts/files/courier-prime-latin-ext-400-normal.woff2",
+     "size": 12736
+    },
+    {
+     "url": "vendor/fonts/files/courier-prime-latin-ext-700-normal.woff2",
+     "size": 12928
+    },
+    {
+     "url": "vendor/fonts/files/crimson-pro-latin-400-normal.woff2",
+     "size": 18336
+    },
+    {
+     "url": "vendor/fonts/files/crimson-pro-latin-600-normal.woff2",
+     "size": 18776
+    },
+    {
+     "url": "vendor/fonts/files/crimson-pro-latin-ext-400-normal.woff2",
+     "size": 15216
+    },
+    {
+     "url": "vendor/fonts/files/crimson-pro-latin-ext-600-normal.woff2",
+     "size": 15276
+    },
+    {
+     "url": "vendor/fonts/files/dm-sans-latin-400-normal.woff2",
+     "size": 14200
+    },
+    {
+     "url": "vendor/fonts/files/dm-sans-latin-500-normal.woff2",
+     "size": 14304
+    },
+    {
+     "url": "vendor/fonts/files/dm-sans-latin-700-normal.woff2",
+     "size": 14348
+    },
+    {
+     "url": "vendor/fonts/files/dm-sans-latin-ext-400-normal.woff2",
+     "size": 7364
+    },
+    {
+     "url": "vendor/fonts/files/dm-sans-latin-ext-500-normal.woff2",
+     "size": 7432
+    },
+    {
+     "url": "vendor/fonts/files/dm-sans-latin-ext-700-normal.woff2",
+     "size": 7452
+    },
+    {
+     "url": "vendor/fonts/files/domine-latin-400-normal.woff2",
+     "size": 17720
+    },
+    {
+     "url": "vendor/fonts/files/domine-latin-600-normal.woff2",
+     "size": 18480
+    },
+    {
+     "url": "vendor/fonts/files/domine-latin-700-normal.woff2",
+     "size": 18280
+    },
+    {
+     "url": "vendor/fonts/files/domine-latin-ext-400-normal.woff2",
+     "size": 9844
+    },
+    {
+     "url": "vendor/fonts/files/domine-latin-ext-600-normal.woff2",
+     "size": 10092
+    },
+    {
+     "url": "vendor/fonts/files/domine-latin-ext-700-normal.woff2",
+     "size": 10044
+    },
+    {
+     "url": "vendor/fonts/files/eb-garamond-latin-400-italic.woff2",
+     "size": 25388
+    },
+    {
+     "url": "vendor/fonts/files/eb-garamond-latin-400-normal.woff2",
+     "size": 23820
+    },
+    {
+     "url": "vendor/fonts/files/eb-garamond-latin-500-normal.woff2",
+     "size": 25264
+    },
+    {
+     "url": "vendor/fonts/files/eb-garamond-latin-600-normal.woff2",
+     "size": 25348
+    },
+    {
+     "url": "vendor/fonts/files/eb-garamond-latin-700-normal.woff2",
+     "size": 25292
+    },
+    {
+     "url": "vendor/fonts/files/eb-garamond-latin-ext-400-italic.woff2",
+     "size": 45468
+    },
+    {
+     "url": "vendor/fonts/files/eb-garamond-latin-ext-400-normal.woff2",
+     "size": 56964
+    },
+    {
+     "url": "vendor/fonts/files/eb-garamond-latin-ext-500-normal.woff2",
+     "size": 64076
+    },
+    {
+     "url": "vendor/fonts/files/eb-garamond-latin-ext-600-normal.woff2",
+     "size": 64132
+    },
+    {
+     "url": "vendor/fonts/files/eb-garamond-latin-ext-700-normal.woff2",
+     "size": 63560
+    },
+    {
+     "url": "vendor/fonts/files/figtree-latin-400-normal.woff2",
+     "size": 11384
+    },
+    {
+     "url": "vendor/fonts/files/figtree-latin-600-normal.woff2",
+     "size": 11544
+    },
+    {
+     "url": "vendor/fonts/files/figtree-latin-700-normal.woff2",
+     "size": 11376
+    },
+    {
+     "url": "vendor/fonts/files/figtree-latin-ext-400-normal.woff2",
+     "size": 6188
+    },
+    {
+     "url": "vendor/fonts/files/figtree-latin-ext-600-normal.woff2",
+     "size": 6240
+    },
+    {
+     "url": "vendor/fonts/files/figtree-latin-ext-700-normal.woff2",
+     "size": 6172
+    },
+    {
+     "url": "vendor/fonts/files/fraunces-latin-ext-full-normal.woff2",
+     "size": 105244
+    },
+    {
+     "url": "vendor/fonts/files/fraunces-latin-full-normal.woff2",
+     "size": 121016
+    },
+    {
+     "url": "vendor/fonts/files/inter-latin-300-normal.woff2",
+     "size": 23916
+    },
+    {
+     "url": "vendor/fonts/files/inter-latin-400-normal.woff2",
+     "size": 23664
+    },
+    {
+     "url": "vendor/fonts/files/inter-latin-500-normal.woff2",
+     "size": 24272
+    },
+    {
+     "url": "vendor/fonts/files/inter-latin-600-normal.woff2",
+     "size": 24452
+    },
+    {
+     "url": "vendor/fonts/files/inter-latin-700-normal.woff2",
+     "size": 24356
+    },
+    {
+     "url": "vendor/fonts/files/inter-latin-800-normal.woff2",
+     "size": 24400
+    },
+    {
+     "url": "vendor/fonts/files/inter-latin-ext-300-normal.woff2",
+     "size": 35880
+    },
+    {
+     "url": "vendor/fonts/files/inter-latin-ext-400-normal.woff2",
+     "size": 35000
+    },
+    {
+     "url": "vendor/fonts/files/inter-latin-ext-500-normal.woff2",
+     "size": 36024
+    },
+    {
+     "url": "vendor/fonts/files/inter-latin-ext-600-normal.woff2",
+     "size": 36260
+    },
+    {
+     "url": "vendor/fonts/files/inter-latin-ext-700-normal.woff2",
+     "size": 36244
+    },
+    {
+     "url": "vendor/fonts/files/inter-latin-ext-800-normal.woff2",
+     "size": 36128
+    },
+    {
+     "url": "vendor/fonts/files/jetbrains-mono-latin-400-normal.woff2",
+     "size": 21168
+    },
+    {
+     "url": "vendor/fonts/files/jetbrains-mono-latin-500-normal.woff2",
+     "size": 21832
+    },
+    {
+     "url": "vendor/fonts/files/jetbrains-mono-latin-600-normal.woff2",
+     "size": 21860
+    },
+    {
+     "url": "vendor/fonts/files/jetbrains-mono-latin-ext-400-normal.woff2",
+     "size": 7336
+    },
+    {
+     "url": "vendor/fonts/files/jetbrains-mono-latin-ext-500-normal.woff2",
+     "size": 7528
+    },
+    {
+     "url": "vendor/fonts/files/jetbrains-mono-latin-ext-600-normal.woff2",
+     "size": 7512
+    },
+    {
+     "url": "vendor/fonts/files/karla-latin-400-normal.woff2",
+     "size": 13140
+    },
+    {
+     "url": "vendor/fonts/files/karla-latin-600-normal.woff2",
+     "size": 13432
+    },
+    {
+     "url": "vendor/fonts/files/karla-latin-700-normal.woff2",
+     "size": 13304
+    },
+    {
+     "url": "vendor/fonts/files/karla-latin-ext-400-normal.woff2",
+     "size": 6868
+    },
+    {
+     "url": "vendor/fonts/files/karla-latin-ext-600-normal.woff2",
+     "size": 6984
+    },
+    {
+     "url": "vendor/fonts/files/karla-latin-ext-700-normal.woff2",
+     "size": 6960
+    },
+    {
+     "url": "vendor/fonts/files/lexend-latin-400-normal.woff2",
+     "size": 14476
+    },
+    {
+     "url": "vendor/fonts/files/lexend-latin-600-normal.woff2",
+     "size": 14856
+    },
+    {
+     "url": "vendor/fonts/files/lexend-latin-700-normal.woff2",
+     "size": 14808
+    },
+    {
+     "url": "vendor/fonts/files/lexend-latin-ext-400-normal.woff2",
+     "size": 13144
+    },
+    {
+     "url": "vendor/fonts/files/lexend-latin-ext-600-normal.woff2",
+     "size": 13680
+    },
+    {
+     "url": "vendor/fonts/files/lexend-latin-ext-700-normal.woff2",
+     "size": 13708
+    },
+    {
+     "url": "vendor/fonts/files/libre-baskerville-latin-400-normal.woff2",
+     "size": 20108
+    },
+    {
+     "url": "vendor/fonts/files/libre-baskerville-latin-700-normal.woff2",
+     "size": 20436
+    },
+    {
+     "url": "vendor/fonts/files/libre-baskerville-latin-ext-400-normal.woff2",
+     "size": 21272
+    },
+    {
+     "url": "vendor/fonts/files/libre-baskerville-latin-ext-700-normal.woff2",
+     "size": 21708
+    },
+    {
+     "url": "vendor/fonts/files/libre-caslon-text-latin-400-normal.woff2",
+     "size": 24972
+    },
+    {
+     "url": "vendor/fonts/files/libre-caslon-text-latin-700-normal.woff2",
+     "size": 25260
+    },
+    {
+     "url": "vendor/fonts/files/libre-caslon-text-latin-ext-400-normal.woff2",
+     "size": 14308
+    },
+    {
+     "url": "vendor/fonts/files/libre-caslon-text-latin-ext-700-normal.woff2",
+     "size": 14288
+    },
+    {
+     "url": "vendor/fonts/files/lora-latin-400-italic.woff2",
+     "size": 22756
+    },
+    {
+     "url": "vendor/fonts/files/lora-latin-400-normal.woff2",
+     "size": 21148
+    },
+    {
+     "url": "vendor/fonts/files/lora-latin-600-normal.woff2",
+     "size": 21916
+    },
+    {
+     "url": "vendor/fonts/files/lora-latin-700-normal.woff2",
+     "size": 21044
+    },
+    {
+     "url": "vendor/fonts/files/lora-latin-ext-400-italic.woff2",
+     "size": 12460
+    },
+    {
+     "url": "vendor/fonts/files/lora-latin-ext-400-normal.woff2",
+     "size": 12016
+    },
+    {
+     "url": "vendor/fonts/files/lora-latin-ext-600-normal.woff2",
+     "size": 12272
+    },
+    {
+     "url": "vendor/fonts/files/lora-latin-ext-700-normal.woff2",
+     "size": 11968
+    },
+    {
+     "url": "vendor/fonts/files/manrope-latin-400-normal.woff2",
+     "size": 14404
+    },
+    {
+     "url": "vendor/fonts/files/manrope-latin-600-normal.woff2",
+     "size": 14352
+    },
+    {
+     "url": "vendor/fonts/files/manrope-latin-700-normal.woff2",
+     "size": 14456
+    },
+    {
+     "url": "vendor/fonts/files/manrope-latin-ext-400-normal.woff2",
+     "size": 8400
+    },
+    {
+     "url": "vendor/fonts/files/manrope-latin-ext-600-normal.woff2",
+     "size": 8364
+    },
+    {
+     "url": "vendor/fonts/files/manrope-latin-ext-700-normal.woff2",
+     "size": 8452
+    },
+    {
+     "url": "vendor/fonts/files/merriweather-latin-400-italic.woff2",
+     "size": 51836
+    },
+    {
+     "url": "vendor/fonts/files/merriweather-latin-400-normal.woff2",
+     "size": 49168
+    },
+    {
+     "url": "vendor/fonts/files/merriweather-latin-700-normal.woff2",
+     "size": 48660
+    },
+    {
+     "url": "vendor/fonts/files/merriweather-latin-ext-400-italic.woff2",
+     "size": 44924
+    },
+    {
+     "url": "vendor/fonts/files/merriweather-latin-ext-400-normal.woff2",
+     "size": 42952
+    },
+    {
+     "url": "vendor/fonts/files/merriweather-latin-ext-700-normal.woff2",
+     "size": 42880
+    },
+    {
+     "url": "vendor/fonts/files/newsreader-latin-400-normal.woff2",
+     "size": 22480
+    },
+    {
+     "url": "vendor/fonts/files/newsreader-latin-600-normal.woff2",
+     "size": 23876
+    },
+    {
+     "url": "vendor/fonts/files/newsreader-latin-ext-400-normal.woff2",
+     "size": 14212
+    },
+    {
+     "url": "vendor/fonts/files/newsreader-latin-ext-600-normal.woff2",
+     "size": 15168
+    },
+    {
+     "url": "vendor/fonts/files/noto-serif-latin-400-normal.woff2",
+     "size": 14400
+    },
+    {
+     "url": "vendor/fonts/files/noto-serif-latin-600-normal.woff2",
+     "size": 15312
+    },
+    {
+     "url": "vendor/fonts/files/noto-serif-latin-700-normal.woff2",
+     "size": 15232
+    },
+    {
+     "url": "vendor/fonts/files/noto-serif-latin-ext-400-normal.woff2",
+     "size": 60236
+    },
+    {
+     "url": "vendor/fonts/files/noto-serif-latin-ext-600-normal.woff2",
+     "size": 66860
+    },
+    {
+     "url": "vendor/fonts/files/noto-serif-latin-ext-700-normal.woff2",
+     "size": 65496
+    },
+    {
+     "url": "vendor/fonts/files/nunito-latin-400-normal.woff2",
+     "size": 16316
+    },
+    {
+     "url": "vendor/fonts/files/nunito-latin-700-normal.woff2",
+     "size": 16228
+    },
+    {
+     "url": "vendor/fonts/files/nunito-latin-ext-400-normal.woff2",
+     "size": 15888
+    },
+    {
+     "url": "vendor/fonts/files/nunito-latin-ext-700-normal.woff2",
+     "size": 15820
+    },
+    {
+     "url": "vendor/fonts/files/old-standard-tt-latin-400-normal.woff2",
+     "size": 23676
+    },
+    {
+     "url": "vendor/fonts/files/old-standard-tt-latin-700-normal.woff2",
+     "size": 24016
+    },
+    {
+     "url": "vendor/fonts/files/old-standard-tt-latin-ext-400-normal.woff2",
+     "size": 26708
+    },
+    {
+     "url": "vendor/fonts/files/old-standard-tt-latin-ext-700-normal.woff2",
+     "size": 27640
+    },
+    {
+     "url": "vendor/fonts/files/patrick-hand-latin-400-normal.woff2",
+     "size": 23944
+    },
+    {
+     "url": "vendor/fonts/files/patrick-hand-latin-ext-400-normal.woff2",
+     "size": 20112
+    },
+    {
+     "url": "vendor/fonts/files/playfair-display-latin-400-normal.woff2",
+     "size": 21856
+    },
+    {
+     "url": "vendor/fonts/files/playfair-display-latin-700-normal.woff2",
+     "size": 23224
+    },
+    {
+     "url": "vendor/fonts/files/playfair-display-latin-ext-400-normal.woff2",
+     "size": 12336
+    },
+    {
+     "url": "vendor/fonts/files/playfair-display-latin-ext-700-normal.woff2",
+     "size": 12904
+    },
+    {
+     "url": "vendor/fonts/files/pt-serif-latin-400-normal.woff2",
+     "size": 33116
+    },
+    {
+     "url": "vendor/fonts/files/pt-serif-latin-700-normal.woff2",
+     "size": 29588
+    },
+    {
+     "url": "vendor/fonts/files/pt-serif-latin-ext-400-normal.woff2",
+     "size": 21548
+    },
+    {
+     "url": "vendor/fonts/files/pt-serif-latin-ext-700-normal.woff2",
+     "size": 19492
+    },
+    {
+     "url": "vendor/fonts/files/quicksand-latin-400-normal.woff2",
+     "size": 15776
+    },
+    {
+     "url": "vendor/fonts/files/quicksand-latin-600-normal.woff2",
+     "size": 15864
+    },
+    {
+     "url": "vendor/fonts/files/quicksand-latin-ext-400-normal.woff2",
+     "size": 15288
+    },
+    {
+     "url": "vendor/fonts/files/quicksand-latin-ext-600-normal.woff2",
+     "size": 15320
+    },
+    {
+     "url": "vendor/fonts/files/source-serif-4-latin-400-normal.woff2",
+     "size": 20088
+    },
+    {
+     "url": "vendor/fonts/files/source-serif-4-latin-600-normal.woff2",
+     "size": 21532
+    },
+    {
+     "url": "vendor/fonts/files/source-serif-4-latin-ext-400-normal.woff2",
+     "size": 17844
+    },
+    {
+     "url": "vendor/fonts/files/source-serif-4-latin-ext-600-normal.woff2",
+     "size": 18332
+    },
+    {
+     "url": "vendor/fonts/files/spectral-latin-400-normal.woff2",
+     "size": 21696
+    },
+    {
+     "url": "vendor/fonts/files/spectral-latin-600-normal.woff2",
+     "size": 22936
+    },
+    {
+     "url": "vendor/fonts/files/spectral-latin-700-normal.woff2",
+     "size": 23036
+    },
+    {
+     "url": "vendor/fonts/files/spectral-latin-ext-400-normal.woff2",
+     "size": 20240
+    },
+    {
+     "url": "vendor/fonts/files/spectral-latin-ext-600-normal.woff2",
+     "size": 20824
+    },
+    {
+     "url": "vendor/fonts/files/spectral-latin-ext-700-normal.woff2",
+     "size": 20824
+    },
+    {
+     "url": "vendor/fonts/files/vollkorn-latin-400-normal.woff2",
+     "size": 25448
+    },
+    {
+     "url": "vendor/fonts/files/vollkorn-latin-600-normal.woff2",
+     "size": 27020
+    },
+    {
+     "url": "vendor/fonts/files/vollkorn-latin-700-normal.woff2",
+     "size": 27088
+    },
+    {
+     "url": "vendor/fonts/files/vollkorn-latin-ext-400-normal.woff2",
+     "size": 21460
+    },
+    {
+     "url": "vendor/fonts/files/vollkorn-latin-ext-600-normal.woff2",
+     "size": 22488
+    },
+    {
+     "url": "vendor/fonts/files/vollkorn-latin-ext-700-normal.woff2",
+     "size": 22904
+    },
+    {
+     "url": "vendor/fonts/files/work-sans-latin-400-normal.woff2",
+     "size": 19900
+    },
+    {
+     "url": "vendor/fonts/files/work-sans-latin-600-normal.woff2",
+     "size": 20984
+    },
+    {
+     "url": "vendor/fonts/files/work-sans-latin-700-normal.woff2",
+     "size": 20840
+    },
+    {
+     "url": "vendor/fonts/files/work-sans-latin-ext-400-normal.woff2",
+     "size": 15296
+    },
+    {
+     "url": "vendor/fonts/files/work-sans-latin-ext-600-normal.woff2",
+     "size": 16180
+    },
+    {
+     "url": "vendor/fonts/files/work-sans-latin-ext-700-normal.woff2",
+     "size": 16168
+    },
+    {
+     "url": "vendor/fonts/fonts.css",
+     "size": 74652
+    },
+    {
+     "url": "vendor/jszip/jszip.min.js",
+     "size": 97630
+    },
+    {
+     "url": "vendor/mammoth/mammoth.browser.min.js",
+     "size": 642194
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/78-EUC-H.bcmap",
+     "size": 2404
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/78-EUC-V.bcmap",
+     "size": 173
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/78-H.bcmap",
+     "size": 2379
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/78-RKSJ-H.bcmap",
+     "size": 2398
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/78-RKSJ-V.bcmap",
+     "size": 173
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/78-V.bcmap",
+     "size": 169
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/78ms-RKSJ-H.bcmap",
+     "size": 2651
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/78ms-RKSJ-V.bcmap",
+     "size": 290
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/83pv-RKSJ-H.bcmap",
+     "size": 905
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/90ms-RKSJ-H.bcmap",
+     "size": 721
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/90ms-RKSJ-V.bcmap",
+     "size": 290
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/90msp-RKSJ-H.bcmap",
+     "size": 715
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/90msp-RKSJ-V.bcmap",
+     "size": 291
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/90pv-RKSJ-H.bcmap",
+     "size": 982
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/90pv-RKSJ-V.bcmap",
+     "size": 260
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Add-H.bcmap",
+     "size": 2419
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Add-RKSJ-H.bcmap",
+     "size": 2413
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Add-RKSJ-V.bcmap",
+     "size": 287
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Add-V.bcmap",
+     "size": 282
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-CNS1-0.bcmap",
+     "size": 317
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-CNS1-1.bcmap",
+     "size": 371
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-CNS1-2.bcmap",
+     "size": 376
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-CNS1-3.bcmap",
+     "size": 401
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-CNS1-4.bcmap",
+     "size": 405
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-CNS1-5.bcmap",
+     "size": 406
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-CNS1-6.bcmap",
+     "size": 406
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-CNS1-UCS2.bcmap",
+     "size": 41193
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-GB1-0.bcmap",
+     "size": 217
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-GB1-1.bcmap",
+     "size": 250
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-GB1-2.bcmap",
+     "size": 465
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-GB1-3.bcmap",
+     "size": 470
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-GB1-4.bcmap",
+     "size": 601
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-GB1-5.bcmap",
+     "size": 625
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-GB1-UCS2.bcmap",
+     "size": 33974
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-Japan1-0.bcmap",
+     "size": 225
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-Japan1-1.bcmap",
+     "size": 226
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-Japan1-2.bcmap",
+     "size": 233
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-Japan1-3.bcmap",
+     "size": 242
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-Japan1-4.bcmap",
+     "size": 337
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-Japan1-5.bcmap",
+     "size": 430
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-Japan1-6.bcmap",
+     "size": 485
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-Japan1-UCS2.bcmap",
+     "size": 40951
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-Korea1-0.bcmap",
+     "size": 241
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-Korea1-1.bcmap",
+     "size": 386
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-Korea1-2.bcmap",
+     "size": 391
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Adobe-Korea1-UCS2.bcmap",
+     "size": 23293
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/B5-H.bcmap",
+     "size": 1086
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/B5-V.bcmap",
+     "size": 142
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/B5pc-H.bcmap",
+     "size": 1099
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/B5pc-V.bcmap",
+     "size": 144
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/CNS-EUC-H.bcmap",
+     "size": 1780
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/CNS-EUC-V.bcmap",
+     "size": 1920
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/CNS1-H.bcmap",
+     "size": 706
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/CNS1-V.bcmap",
+     "size": 143
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/CNS2-H.bcmap",
+     "size": 504
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/CNS2-V.bcmap",
+     "size": 93
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/ETHK-B5-H.bcmap",
+     "size": 4426
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/ETHK-B5-V.bcmap",
+     "size": 158
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/ETen-B5-H.bcmap",
+     "size": 1125
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/ETen-B5-V.bcmap",
+     "size": 158
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/ETenms-B5-H.bcmap",
+     "size": 101
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/ETenms-B5-V.bcmap",
+     "size": 172
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/EUC-H.bcmap",
+     "size": 578
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/EUC-V.bcmap",
+     "size": 170
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Ext-H.bcmap",
+     "size": 2536
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Ext-RKSJ-H.bcmap",
+     "size": 2542
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Ext-RKSJ-V.bcmap",
+     "size": 218
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Ext-V.bcmap",
+     "size": 215
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GB-EUC-H.bcmap",
+     "size": 549
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GB-EUC-V.bcmap",
+     "size": 179
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GB-H.bcmap",
+     "size": 528
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GB-V.bcmap",
+     "size": 175
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBK-EUC-H.bcmap",
+     "size": 14692
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBK-EUC-V.bcmap",
+     "size": 180
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBK2K-H.bcmap",
+     "size": 19662
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBK2K-V.bcmap",
+     "size": 219
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBKp-EUC-H.bcmap",
+     "size": 14686
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBKp-EUC-V.bcmap",
+     "size": 181
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBT-EUC-H.bcmap",
+     "size": 7290
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBT-EUC-V.bcmap",
+     "size": 180
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBT-H.bcmap",
+     "size": 7269
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBT-V.bcmap",
+     "size": 176
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBTpc-EUC-H.bcmap",
+     "size": 7298
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBTpc-EUC-V.bcmap",
+     "size": 182
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBpc-EUC-H.bcmap",
+     "size": 557
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/GBpc-EUC-V.bcmap",
+     "size": 181
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/H.bcmap",
+     "size": 553
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/HKdla-B5-H.bcmap",
+     "size": 2654
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/HKdla-B5-V.bcmap",
+     "size": 148
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/HKdlb-B5-H.bcmap",
+     "size": 2414
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/HKdlb-B5-V.bcmap",
+     "size": 148
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/HKgccs-B5-H.bcmap",
+     "size": 2292
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/HKgccs-B5-V.bcmap",
+     "size": 149
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/HKm314-B5-H.bcmap",
+     "size": 1772
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/HKm314-B5-V.bcmap",
+     "size": 149
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/HKm471-B5-H.bcmap",
+     "size": 2171
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/HKm471-B5-V.bcmap",
+     "size": 149
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/HKscs-B5-H.bcmap",
+     "size": 4437
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/HKscs-B5-V.bcmap",
+     "size": 159
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Hankaku.bcmap",
+     "size": 132
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Hiragana.bcmap",
+     "size": 124
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/KSC-EUC-H.bcmap",
+     "size": 1848
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/KSC-EUC-V.bcmap",
+     "size": 164
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/KSC-H.bcmap",
+     "size": 1831
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/KSC-Johab-H.bcmap",
+     "size": 16791
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/KSC-Johab-V.bcmap",
+     "size": 166
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/KSC-V.bcmap",
+     "size": 160
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/KSCms-UHC-H.bcmap",
+     "size": 2787
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/KSCms-UHC-HW-H.bcmap",
+     "size": 2789
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/KSCms-UHC-HW-V.bcmap",
+     "size": 169
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/KSCms-UHC-V.bcmap",
+     "size": 166
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/KSCpc-EUC-H.bcmap",
+     "size": 2024
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/KSCpc-EUC-V.bcmap",
+     "size": 166
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Katakana.bcmap",
+     "size": 100
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/LICENSE",
+     "size": 2080
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/NWP-H.bcmap",
+     "size": 2765
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/NWP-V.bcmap",
+     "size": 252
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/RKSJ-H.bcmap",
+     "size": 534
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/RKSJ-V.bcmap",
+     "size": 170
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/Roman.bcmap",
+     "size": 96
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniCNS-UCS2-H.bcmap",
+     "size": 48280
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniCNS-UCS2-V.bcmap",
+     "size": 156
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniCNS-UTF16-H.bcmap",
+     "size": 50419
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniCNS-UTF16-V.bcmap",
+     "size": 156
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniCNS-UTF32-H.bcmap",
+     "size": 52679
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniCNS-UTF32-V.bcmap",
+     "size": 160
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniCNS-UTF8-H.bcmap",
+     "size": 53629
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniCNS-UTF8-V.bcmap",
+     "size": 157
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniGB-UCS2-H.bcmap",
+     "size": 43366
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniGB-UCS2-V.bcmap",
+     "size": 193
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniGB-UTF16-H.bcmap",
+     "size": 44086
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniGB-UTF16-V.bcmap",
+     "size": 178
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniGB-UTF32-H.bcmap",
+     "size": 45738
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniGB-UTF32-V.bcmap",
+     "size": 182
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniGB-UTF8-H.bcmap",
+     "size": 46837
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniGB-UTF8-V.bcmap",
+     "size": 181
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS-UCS2-H.bcmap",
+     "size": 25439
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS-UCS2-HW-H.bcmap",
+     "size": 119
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS-UCS2-HW-V.bcmap",
+     "size": 680
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS-UCS2-V.bcmap",
+     "size": 664
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS-UTF16-H.bcmap",
+     "size": 39443
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS-UTF16-V.bcmap",
+     "size": 643
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS-UTF32-H.bcmap",
+     "size": 40539
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS-UTF32-V.bcmap",
+     "size": 677
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS-UTF8-H.bcmap",
+     "size": 41695
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS-UTF8-V.bcmap",
+     "size": 678
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS2004-UTF16-H.bcmap",
+     "size": 39534
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS2004-UTF16-V.bcmap",
+     "size": 647
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS2004-UTF32-H.bcmap",
+     "size": 40630
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS2004-UTF32-V.bcmap",
+     "size": 681
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS2004-UTF8-H.bcmap",
+     "size": 41779
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJIS2004-UTF8-V.bcmap",
+     "size": 682
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJISPro-UCS2-HW-V.bcmap",
+     "size": 705
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJISPro-UCS2-V.bcmap",
+     "size": 689
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJISPro-UTF8-V.bcmap",
+     "size": 726
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJISX0213-UTF32-H.bcmap",
+     "size": 40517
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJISX0213-UTF32-V.bcmap",
+     "size": 684
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJISX02132004-UTF32-H.bcmap",
+     "size": 40608
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniJISX02132004-UTF32-V.bcmap",
+     "size": 688
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniKS-UCS2-H.bcmap",
+     "size": 25783
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniKS-UCS2-V.bcmap",
+     "size": 178
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniKS-UTF16-H.bcmap",
+     "size": 26327
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniKS-UTF16-V.bcmap",
+     "size": 164
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniKS-UTF32-H.bcmap",
+     "size": 26451
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniKS-UTF32-V.bcmap",
+     "size": 168
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniKS-UTF8-H.bcmap",
+     "size": 27790
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/UniKS-UTF8-V.bcmap",
+     "size": 169
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/V.bcmap",
+     "size": 166
+    },
+    {
+     "url": "vendor/pdfjs/cmaps/WP-Symbol.bcmap",
+     "size": 179
+    },
+    {
+     "url": "vendor/pdfjs/pdf.min.mjs",
+     "size": 352645
+    },
+    {
+     "url": "vendor/pdfjs/pdf.worker.min.mjs",
+     "size": 1375838
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/FoxitDingbats.pfb",
+     "size": 29513
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/FoxitFixed.pfb",
+     "size": 17597
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/FoxitFixedBold.pfb",
+     "size": 18055
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/FoxitFixedBoldItalic.pfb",
+     "size": 19151
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/FoxitFixedItalic.pfb",
+     "size": 18746
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/FoxitSerif.pfb",
+     "size": 19469
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/FoxitSerifBold.pfb",
+     "size": 19395
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/FoxitSerifBoldItalic.pfb",
+     "size": 20733
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/FoxitSerifItalic.pfb",
+     "size": 21227
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/FoxitSymbol.pfb",
+     "size": 16729
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/LICENSE_FOXIT",
+     "size": 1553
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/LICENSE_LIBERATION",
+     "size": 4414
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/LiberationSans-Bold.ttf",
+     "size": 137052
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/LiberationSans-BoldItalic.ttf",
+     "size": 135124
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/LiberationSans-Italic.ttf",
+     "size": 162036
+    },
+    {
+     "url": "vendor/pdfjs/standard_fonts/LiberationSans-Regular.ttf",
+     "size": 139512
+    },
+    {
+     "url": "vendor/tabler/fonts/tabler-icons-filled.woff",
+     "size": 127700
+    },
+    {
+     "url": "vendor/tabler/fonts/tabler-icons-filled.woff2",
+     "size": 101764
+    },
+    {
+     "url": "vendor/tabler/fonts/tabler-icons-outline.woff",
+     "size": 1102480
+    },
+    {
+     "url": "vendor/tabler/fonts/tabler-icons-outline.woff2",
+     "size": 771788
+    },
+    {
+     "url": "vendor/tabler/fonts/tabler-icons.woff",
+     "size": 1231000
+    },
+    {
+     "url": "vendor/tabler/fonts/tabler-icons.woff2",
+     "size": 864648
+    },
+    {
+     "url": "vendor/tabler/tabler-icons.min.css",
+     "size": 237698
+    },
+    {
+     "url": "vendor/tesseract/core/tesseract-core-lstm.wasm",
+     "size": 2859424
+    },
+    {
+     "url": "vendor/tesseract/core/tesseract-core-lstm.wasm.js",
+     "size": 3938277
+    },
+    {
+     "url": "vendor/tesseract/core/tesseract-core-simd-lstm.wasm",
+     "size": 2859709
+    },
+    {
+     "url": "vendor/tesseract/core/tesseract-core-simd-lstm.wasm.js",
+     "size": 3938657
+    },
+    {
+     "url": "vendor/tesseract/core/tesseract-core-simd.wasm",
+     "size": 3457317
+    },
+    {
+     "url": "vendor/tesseract/core/tesseract-core-simd.wasm.js",
+     "size": 4735153
+    },
+    {
+     "url": "vendor/tesseract/core/tesseract-core.wasm",
+     "size": 3457035
+    },
+    {
+     "url": "vendor/tesseract/core/tesseract-core.wasm.js",
+     "size": 4734777
+    },
+    {
+     "url": "vendor/tesseract/tesseract.min.js",
+     "size": 66695
+    },
+    {
+     "url": "vendor/tesseract/worker.min.js",
+     "size": 123724
+    }
+   ]
+  },
+  "ocr-eng": {
+   "label": "OCR: English",
+   "files": [
+    {
+     "url": "vendor/tesseract/lang/eng.traineddata.gz",
+     "size": 10923060
+    }
+   ]
+  },
+  "ocr-ara": {
+   "label": "OCR: Arabic",
+   "files": [
+    {
+     "url": "vendor/tesseract/lang/ara.traineddata.gz",
+     "size": 1673749
+    }
+   ]
+  },
+  "voice": {
+   "label": "Narration voice",
+   "files": [
+    {
+     "url": "vendor/kokoro/kokoro.web.js",
+     "size": 2135146
+    },
+    {
+     "url": "vendor/kokoro/ort/ort-wasm-simd-threaded.jsep.mjs",
+     "size": 44484
+    },
+    {
+     "url": "vendor/kokoro/ort/ort-wasm-simd-threaded.jsep.wasm",
+     "size": 21596019
+    },
+    {
+     "url": "vendor/kokoro/ort/ort-wasm-simd-threaded.mjs",
+     "size": 20856
+    },
+    {
+     "url": "vendor/kokoro/ort/ort-wasm-simd-threaded.wasm",
+     "size": 11133407
+    }
+   ]
+  },
+  "music": {
+   "label": "Calm music",
+   "files": []
+  }
+ },
+ "music": {
+  "remote": [
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clean%20Soul.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Windswept.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Autumn%20Day.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Bathed%20in%20the%20Light.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Calmant.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Dream%20Culture.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Enchanted%20Journey.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Danse%20Morialta.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/On%20the%20Passing%20of%20Time.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Silver%20Blue%20Light.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Smoother%20Move.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Sovereign%20Quarter.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Winter%20Reflections.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Inner%20Light.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2001.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2002.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Meditation%20Impromptu%2003.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Impromptu%20in%20Quarter%20Comma%20Meantone.mp3",
+   "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Tranquility.mp3"
+  ],
+  "local": [
+   "music/Clean%20Soul.mp3",
+   "music/Windswept.mp3",
+   "music/Autumn%20Day.mp3",
+   "music/Bathed%20in%20the%20Light.mp3",
+   "music/Calmant.mp3",
+   "music/Dream%20Culture.mp3",
+   "music/Enchanted%20Journey.mp3",
+   "music/Danse%20Morialta.mp3",
+   "music/On%20the%20Passing%20of%20Time.mp3",
+   "music/Silver%20Blue%20Light.mp3",
+   "music/Smoother%20Move.mp3",
+   "music/Sovereign%20Quarter.mp3",
+   "music/Winter%20Reflections.mp3",
+   "music/Inner%20Light.mp3",
+   "music/Meditation%20Impromptu%2001.mp3",
+   "music/Meditation%20Impromptu%2002.mp3",
+   "music/Meditation%20Impromptu%2003.mp3",
+   "music/Impromptu%20in%20Quarter%20Comma%20Meantone.mp3",
+   "music/Tranquility.mp3"
+  ],
+  "localSize": 216292612
+ }
+}
