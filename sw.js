@@ -1,6 +1,6 @@
 'use strict';
 /* Bookcraft service worker. Bump V on every release; old bc-* caches are deleted on activate. */
-const V = 'bc-v2';
+const V = 'bc-v3';
 const C = { shell: `${V}-shell`, vendor: `${V}-vendor`, runtime: `${V}-runtime`, books: `${V}-books`, music: `${V}-music`, model: `${V}-model` };
 const SCOPE = new URL('./', self.registration.scope).href;
 const INDEX = SCOPE + 'index.html';
@@ -12,6 +12,8 @@ const isModel = u =>
 const cacheable = r => r && r.ok && (r.type === 'basic' || r.type === 'cors'); /* opaque responses are never cached */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const say = async m => { for (const c of await self.clients.matchAll({ includeUncontrolled: true })) c.postMessage(m); };
+/* extend the worker's life for a background write; harmless if the worker is already winding down */
+const later = (ev, p) => { try { ev.waitUntil(p); } catch (e) { /* ignore */ } };
 
 function cacheFor(url) {
   const u = new URL(url);
@@ -27,7 +29,7 @@ function cacheFor(url) {
   return u.hostname === 'incompetech.com' ? C.music : C.runtime;
 }
 
-/* The page owns the update prompt, but this release replaces poisoned caches, so take over right away. */
+/* This release replaces poisoned caches, so take over right away. */
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil((async () => {
   const keep = new Set(Object.values(C));
@@ -60,17 +62,24 @@ async function nav(req) {
     return (await c.match(INDEX)) || (await c.match(SCOPE)) || Response.error();
   }
 }
-async function cacheFirst(req, name, opts) {
+/* IMPORTANT: the network response is returned immediately and cached in the background.
+   Waiting for the cache write before answering made the page see nothing until a whole
+   92 MB file had finished downloading, which is what caused the "waiting for data" stalls. */
+async function cacheFirst(ev, req, name, opts) {
   const c = await caches.open(name);
   const hit = await c.match(req, opts);
   if (hit) return hit;
-  try { const res = await fetch(req); if (cacheable(res)) await put(c, req, res.clone()); return res; }
-  catch (e) { return offlineRes(); }
+  try {
+    const res = await fetch(req);
+    const huge = /\.onnx$/i.test(new URL(req.url).pathname) || (+res.headers.get('content-length') || 0) > 25e6;
+    if (cacheable(res) && res.status === 200 && !huge) later(ev, put(c, req, res.clone()));
+    return res;
+  } catch (e) { return offlineRes(); }
 }
-async function swr(req) {
+async function swr(ev, req) {
   const c = await caches.open(cacheFor(req.url));
   const hit = await c.match(req, { ignoreSearch: true });
-  const net = fetch(req).then(async res => { if (cacheable(res)) await put(c, req, res.clone()); return res; });
+  const net = fetch(req).then(res => { if (cacheable(res) && res.status === 200) later(ev, put(c, req, res.clone())); return res; });
   if (hit) { net.catch(() => {}); return hit; }
   try { return await net; } catch (e) { return offlineRes(); }
 }
@@ -94,17 +103,17 @@ self.addEventListener('fetch', e => {
   if (u.hostname === 'api.anthropic.com') return; /* never intercepted */
   const rp = u.origin === location.origin ? rel(u) : null;
   if (r.mode === 'navigate' && rp != null) return e.respondWith(nav(r));
-  if (isModel(u)) return e.respondWith(cacheFirst(r, C.model));
+  if (isModel(u)) return e.respondWith(cacheFirst(e, r, C.model));
   if (u.hostname === 'incompetech.com' || (rp && rp.startsWith('music/'))) return e.respondWith(music(r));
   if (rp == null) return; /* other cross-origin: network only */
-  if (rp.startsWith('vendor/')) return e.respondWith(cacheFirst(r, C.vendor, { ignoreSearch: true }));
+  if (rp.startsWith('vendor/')) return e.respondWith(cacheFirst(e, r, C.vendor, { ignoreSearch: true }));
   if (rp.startsWith('books/') && /\.pdf$/i.test(rp)) return e.respondWith(bookPdf(r));
   if (rp === '' || rp === 'index.html') return e.respondWith(nav(r));
-  if (rp === 'manifest.webmanifest' || rp === 'offline-manifest.json' || rp.startsWith('icons/') || /^books\/(books|categories)\.json$/.test(rp)) return e.respondWith(swr(r));
+  if (rp === 'manifest.webmanifest' || rp === 'offline-manifest.json' || rp.startsWith('icons/') || /^books\/(books|categories)\.json$/.test(rp)) return e.respondWith(swr(e, r));
 });
 
 /* ---------- pack downloads ---------- */
-const MAX_PARALLEL = 2;      /* big files (21 MB wasm, voice model) must not fight each other */
+const MAX_PARALLEL = 2;      /* big files (21 MB wasm) must not fight each other */
 const TRIES = 4;
 const STALL_MS = 30000;      /* abort a file that has sent no data for this long */
 const jobs = new Map();
@@ -202,7 +211,7 @@ async function precache({ pack, urls }) {
 }
 async function remove({ pack, urls }) {
   if (urls) for (const u of urls) { const c = await caches.open(cacheFor(u)); await c.delete(u); }
-  if (pack === 'voice') { await caches.delete(C.model); await caches.delete('transformers-cache'); }
+  if (pack === 'voice') { await caches.delete(C.model); await caches.delete('transformers-cache'); await caches.delete('kokoro-voices'); }
 }
 async function status() {
   const cached = {}, sizes = {};
