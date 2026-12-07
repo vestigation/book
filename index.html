@@ -8602,6 +8602,44 @@ body.marking #book .pg-body mark.hl::selection { background:color-mix(in srgb,va
 .bco-card.inc .bco-inc.act .exp-prog-wrap{display:block}
 .bco-card.run .exp-prog-wrap{display:none!important}
 .bco-card.inc .bco-inc.act em{color:#7db1ff}
+
+/* step-by-step wizard (v4) */
+#bcOffModal .mx-dlg{width:min(760px,96vw)!important;min-height:min(640px,92vh)}
+#bcOffModal .mx-ft{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:14px 28px}
+.bcw-fl,.bcw-fr{display:flex;align-items:center;gap:10px;min-width:0}.bcw-fr{flex:none}
+.bcw-steps{list-style:none;display:flex;align-items:center;margin:-22px -28px 22px;padding:16px 28px;position:sticky;top:-22px;z-index:3;background:var(--bg-panel);border-bottom:1px solid var(--border-color)}
+.bcw-steps li{display:flex;align-items:center;flex:1}.bcw-steps li:last-child{flex:none}
+.bcw-steps li:not(:last-child)::after{content:'';flex:1;height:2px;margin:0 12px;background:#27272a;border-radius:2px}
+.bcw-steps li.done:not(:last-child)::after{background:#10b981}.bcw-steps li.now:not(:last-child)::after{background:linear-gradient(90deg,#3b82f6,#27272a)}
+.bcw-steps button{display:flex;align-items:center;gap:10px;border:0;background:none;color:var(--text-muted);font:600 12.5px Inter,sans-serif;cursor:pointer;padding:2px;min-height:32px;white-space:nowrap}
+.bcw-steps button:disabled{cursor:default}
+.bcw-steps i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 12px Inter,sans-serif;font-style:normal;background:#27272a;color:#a1a1aa;flex:none}
+.bcw-steps li.now button{color:var(--text-main)}.bcw-steps li.now i{background:#3b82f6;color:#fff}
+.bcw-steps li.done i{background:#10b981;color:#fff}.bcw-steps li.done button,.bcw-steps li.past button{color:var(--text-secondary)}
+.bcw-head h2{font:700 22px/1.25 Inter,sans-serif;margin:0 0 6px;color:var(--text-main)}
+.bcw-head p{margin:0 0 18px;color:var(--text-secondary);font-size:13px;line-height:1.55}
+.bcw-run{text-align:center;padding:22px 0 14px}
+.bcw-pct{display:block;font:700 60px/1 Inter,sans-serif;letter-spacing:-.02em;color:var(--text-main)}
+.bcw-run .bco-h{margin:14px 0 16px;font-size:16px}
+.bcw-run .bco-ovbar{max-width:520px;margin:0 auto 12px;height:10px}
+.bcw-sub{display:block;font-size:12.5px;color:var(--text-muted);min-height:18px}
+.bcw-hint{text-align:center;font-size:12.5px;color:var(--text-muted);margin:14px 0 4px;line-height:1.5}
+.bcw-vg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bco-opt.bcw-v{min-height:200px}
+.bco-opt.bcw-v.sel{border-color:#3b82f6;box-shadow:0 0 0 1px #3b82f6 inset}
+.bco-opt.bcw-v:disabled{opacity:.5;cursor:not-allowed}
+.bcw-v .bco-chip{margin-top:6px}
+.bcw-rm{margin-top:14px;text-align:center}.bcw-rm .insp-action-btn{width:auto;height:30px;padding:0 14px}
+.bcw-err{align-items:flex-start}
+.bcw-err>div:first-of-type{flex:1;display:flex;flex-direction:column;gap:3px}
+.bcw-err b{color:#fecaca;font-size:13px}.bcw-err span{line-height:1.5}
+.bcw-errb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.bcw-done-h{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.bcw-done-h .bcw-head p{margin:0}
+.bcw-ok{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:rgba(16,185,129,.16);color:#34d399;box-shadow:0 0 0 8px rgba(16,185,129,.07);flex:none;margin:8px 8px 8px 0}
+.bco-inc .insp-action-btn{width:auto;height:28px;padding:0 12px}
+.bco-card.inc .bco-inc.miss i{color:var(--text-muted)}
+@media (max-width:640px){.bcw-steps button>span{display:none}.bcw-steps li.now button>span{display:inline}.bcw-vg{grid-template-columns:1fr}#bcOffModal .mx-ft{padding:12px 16px;flex-wrap:wrap}.bcw-pct{font-size:48px}}
 @media (prefers-reduced-motion:reduce){.exp-prog-bar.ind{animation:none;width:100%!important;opacity:.4}}
 </style>
 <script id="bc-offline-js">
@@ -8614,7 +8652,7 @@ const persistRec = () => { try { localStorage.setItem(LS, JSON.stringify(rec)); 
 const abs = p => new URL(p, document.baseURI).href;
 const secure = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 const mb = b => b >= 1073741824 ? (b / 1073741824).toFixed(2) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(b >= 1.05e7 ? 0 : 1) + ' MB' : b >= 1024 ? Math.round(b / 1024) + ' KB' : b + ' B';
-const S = { man: null, cached: new Set(), sizes: {}, sel: { essentials: true, 'ocr-eng': true }, bookSel: new Set(), running: null, err: null, upd: false, deferred: null, persisted: null, est: null, progress: {}, pending: {}, voiceMode: (App.st.kokoroMode === 'cpu' || !navigator.gpu) ? 'cpu' : 'auto', reg: null };
+const S = { man: null, cached: new Set(), sizes: {}, sel: { essentials: true, 'ocr-eng': true, 'ocr-ara': true, music: true }, step: 'basics', touched: false, bookSel: new Set(), running: null, err: null, upd: false, deferred: null, persisted: null, est: null, progress: {}, pending: {}, voiceMode: navigator.gpu ? 'auto' : 'cpu', reg: null };
 const variantOf = m => (m === 'cpu' || !navigator.gpu) ? 'CPU' : 'GPU';
 const once = {};
 const BC = window.BCOffline = {
@@ -8693,6 +8731,7 @@ const voiceBytes = () => packSize('voice') + (S.voiceMode !== 'cpu' ? 330e6 : 90
 const musicBytes = () => (S.man && S.man.music.localSize) || 206e6;
 function friendly(e) {
   const m = String((e && e.message) || e);
+  if (m === 'hf-unreachable') return "Your browser can't reach huggingface.co, where the voice model is hosted. A VPN, firewall, ad blocker or antivirus is the usual cause. Turn it off or switch network, then press Retry.";
   if (/quota/i.test(m)) return 'Not enough storage space on this device. Free some up first.';
   if (/stalled/i.test(m)) return 'The connection stalled (no data for ' + Math.round(STALL_MS / 1000) + ' seconds).';
   if (/Failed to fetch|NetworkError|Load failed|offline/i.test(m) || !navigator.onLine) return 'The network dropped.';
@@ -8726,8 +8765,13 @@ function paintNow() {
   const n = r.plan.length, i = Math.max(1, r.plan.findIndex(p => p.id === r.pack) + 1);
   set('bco-ov-bar', e => { e.style.width = pct + '%'; e.classList.toggle('ind', o.got === 0); });
   set('bco-ov-pct', e => { e.textContent = pct + '%'; });
-  set('bco-ov-lbl', e => { e.textContent = 'Downloading ' + (NAMES[r.pack] || '') + (n > 1 ? ' · ' + i + ' of ' + n : ''); });
-  set('bco-ov-sub', e => { e.textContent = r.note || (Date.now() - r.last > 8000 ? 'Waiting for data…' : mb(o.got) + ' of ' + mb(o.tot)); });
+  set('bco-ov-lbl', e => { e.textContent = 'Downloading ' + (NAMES[r.pack] || '') + (n > 1 ? ' · ' + i + ' of ' + n : '') + '…'; });
+  const now = Date.now(); r.samples = r.samples || [];
+  if (!r.samples.length || now - r.samples[r.samples.length - 1].t > 500) r.samples.push({ t: now, got: o.got });
+  while (r.samples.length > 2 && now - r.samples[0].t > 12000) r.samples.shift();
+  const a0 = r.samples[0], z0 = r.samples[r.samples.length - 1], sp = z0.t > a0.t ? (z0.got - a0.got) / ((z0.t - a0.t) / 1000) : 0;
+  let more = ''; if (sp > 50e3 && o.got > 0) { const left = (o.tot - o.got) / sp; more = ' · ' + mb(sp) + '/s · ' + (left < 60 ? 'under a minute left' : 'about ' + Math.ceil(left / 60) + ' min left'); }
+  set('bco-ov-sub', e => { e.textContent = r.note || (now - r.last > 8000 ? 'Waiting for data…' : mb(o.got) + ' of ' + mb(o.tot) + more); });
   set('bco-pct-' + r.pack, e => { e.textContent = Math.round((S.progress[r.pack] || 0) * 100) + '%'; });
 }
 function sendOnce(pack, urls) {
@@ -8766,6 +8810,13 @@ async function pickMusic() {
   if (m.local && m.local.length === m.remote.length) return 'local';
   throw new Error('incompetech.com does not allow offline caching (no CORS) and /music is empty. Run: node scripts/build-vendor.mjs --music');
 }
+async function voiceReach() {
+  const f = S.voiceMode !== 'cpu' && navigator.gpu ? 'model.onnx' : 'model_quantized.onnx';
+  const ac = new AbortController(); let timedOut = false; const to = setTimeout(() => { timedOut = true; ac.abort(); }, 15000);
+  try { const r = await fetch('https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/main/onnx/' + f, { signal: ac.signal }); ac.abort(); if (!r.ok) throw new Error('HTTP ' + r.status); }
+  catch (e) { if (timedOut || e.name !== 'AbortError') { console.warn('Voice host unreachable', e); throw new Error('hf-unreachable'); } }
+  finally { clearTimeout(to); }
+}
 async function installVoice(mode) {
   App.st.kokoroMode = mode; saveSettings(); Kokoro.reset();
   const prev = window.narratorStatus; let t;
@@ -8786,6 +8837,7 @@ async function installPack(id) {
     S.vf = { files: 0, model: 0 };
     const r = await sendPack('voice', files('voice').map(f => f.url)); if (r === 'cancelled') return r;
     setProg('voice', 1, 'files');
+    await voiceReach();
     let retried = false, fell = false;
     for (;;) {
       try { await installVoice(S.voiceMode); return; }
@@ -8803,18 +8855,21 @@ async function installPack(id) {
   }
   return sendPack(id, files(id).map(f => f.url));
 }
-async function run(force) {
+const nextOf = k => STEPS[Math.min(STEPS.length - 1, STEPS.findIndex(x => x[0] === k) + 1)][0];
+async function run(scope) {
   if (S.running) return;
-  if (!S.reg) { S.err = 'Offline mode needs the app to be served over HTTPS or localhost.'; return render(); }
+  if (!S.reg) { S.err = 'Offline mode needs the app to be served over HTTPS or localhost.'; S.errTitle = 'Offline mode unavailable'; return render(); }
+  const sc = (typeof scope === 'string' && scope) || S.step;
   S.err = null; S.failed = []; S.progress = {}; S.vf = null;
   await refresh();
-  const list = Books.list || [], bsel = [...S.bookSel].map(i => list[i]).filter(Boolean);
+  const list = Books.list || [], bsel = sc === 'books' ? [...S.bookSel].map(i => list[i]).filter(Boolean) : [];
   const bookUrls = bsel.map(e => abs(e.url)).filter(u => !S.cached.has(u));
   const wt = { voice: voiceBytes(), music: musicBytes(), books: bsel.reduce((a, e) => a + (e.size || 0), 0) };
-  const plan = ['essentials', 'ocr-eng', 'ocr-ara', 'music', 'voice'].filter(id => S.sel[id] && (!packOn(id) || force === id)).map(id => ({ id, w: Math.max(wt[id] || packSize(id), 1) }));
-  if (bookUrls.length) plan.push({ id: 'books', w: Math.max(wt.books, 1) });
-  if (!plan.length) return render();
-  S.running = { cancel: false, pack: '', plan, done: new Set(), last: Date.now(), note: '' };
+  const want = sc === 'basics' ? ['essentials', ...['ocr-eng', 'ocr-ara', 'music'].filter(id => S.sel[id])] : sc === 'voice' ? ['voice'] : [];
+  const plan = want.filter(id => !packOn(id)).map(id => ({ id, w: Math.max(wt[id] || packSize(id), 1) }));
+  if (bookUrls.length) plan.push({ id: 'books', w: Math.max(wt.books, 1), n: bookUrls.length });
+  if (!plan.length) { S.step = nextOf(sc); return render(); }
+  S.running = { cancel: false, pack: '', plan, done: new Set(), last: Date.now(), note: '', samples: [], scope: sc };
   try { S.wl = navigator.wakeLock ? await navigator.wakeLock.request('screen') : null; } catch (e) { S.wl = null; }
   for (const p of plan) {
     if (S.running.cancel) break;
@@ -8823,7 +8878,6 @@ async function run(force) {
       const r = p.id === 'books' ? await sendPack('books', bookUrls) : await installPack(p.id);
       if (r === 'cancelled' || S.running.cancel) break;
       await refresh();
-      /* never trust "done": check the files are really there */
       if (p.id === 'books' ? !bookUrls.every(u => S.cached.has(u)) : !packOn(p.id)) throw new Error('verify');
       if (p.id === 'books') S.bookSel.clear();
       S.running.done.add(p.id);
@@ -8831,10 +8885,11 @@ async function run(force) {
   }
   const was = S.running; S.running = null; S.progress = {}; S.vf = null;
   try { if (S.wl) S.wl.release(); } catch (e) {} S.wl = null;
-  if (S.failed.length && !was.cancel) { const f = S.failed; S.err = "Couldn't finish " + f.map(x => NAMES[x.id]).join(', ') + '. ' + f[0].msg + ' Press Retry, anything already saved is kept.'; }
-  if (essentialsOn()) S.view = 'custom';
+  if (S.failed.length && !was.cancel) { const f = S.failed; S.errTitle = "Couldn't finish " + f.map(x => NAMES[x.id]).join(', '); S.err = f[0].msg + ' Anything already saved is kept.'; }
+  else if (!was.cancel) { S.step = nextOf(sc); S.touched = true; }
   try { if (essentialsOn() && navigator.storage && navigator.storage.persist && !(await navigator.storage.persisted())) { S.persisted = await navigator.storage.persist(); } } catch (e) {}
   await refresh(); render();
+  const bd = $('#bcOffModal .mx-bd'); if (bd) bd.scrollTop = 0;
 }
 function cancel() { if (!S.running) return; S.running.cancel = true; if (S.running.pack) post({ type: 'CANCEL', pack: S.running.pack }); if (S.running.pack === 'voice') { Kokoro.reset(); } }
 async function removePack(id) {
@@ -8852,86 +8907,121 @@ async function removeBook(i) { const e = Books.list[i]; try { await call({ type:
 document.body.insertAdjacentHTML('beforeend', '<div class="modal-overlay" id="bcOffModal" onclick="if(event.target===this)closeModals()"><div class="tm-dialog mx-dlg" role="dialog" aria-modal="true" aria-labelledby="bcoT"><div class="mx-hd"><div class="mx-ttl"><b id="bcoT">Offline mode</b><span>Save Bookcraft to this device</span></div><button class="insp-head-btn" onclick="closeModals()" aria-label="Close"><i class="ti ti-x"></i></button></div><div class="mx-bd"><div class="mx-col"></div></div><div class="mx-ft"></div></div></div>');
 const modal = $('#bcOffModal'), isOpen = () => modal.style.display === 'flex';
 async function openOffline() {
-  closeModals(); modal.style.display = 'flex'; if (!S.running) S.view = essentialsOn() ? 'custom' : 'choose'; render();
+  closeModals(); modal.style.display = 'flex'; S.touched = false; if (!S.running) S.step = firstOpen(); render();
   if (!S.man) { try { const r = await fetch('offline-manifest.json'); S.man = await r.json(); } catch (e) { S.manErr = true; } }
   if (!Books.list) Books.load().then(() => isOpen() && render());
-  await refresh(); render();
+  await refresh(); if (!S.running && !S.touched) S.step = firstOpen(); render();
 }
 window.openOffline = openOffline;
 function bar(id) { const b = $('#bco-bar-' + id); if (b) b.style.width = Math.round((S.progress[id] || 0) * 100) + '%'; }
+const STEPS = [['basics', 'Essentials'], ['voice', 'Voice'], ['books', 'Books'], ['done', 'Done']];
+const ROW = { essentials: ['app-window', 'The app itself'], 'ocr-eng': ['scan', 'Scanned pages: English'], 'ocr-ara': ['language', 'Scanned pages: Arabic'], music: ['music', 'Calm music'], voice: ['microphone', 'Natural reading voice'], books: ['books', 'Your books'] };
+const anyBook = () => (Books.list || []).some(e => S.cached.has(abs(e.url)));
+const stepDone = k => k === 'basics' ? essentialsOn() : k === 'voice' ? voiceOn() : k === 'books' ? anyBook() : false;
+const firstOpen = () => !essentialsOn() ? 'basics' : !voiceOn() ? 'voice' : !anyBook() ? 'books' : 'done';
+function go(k) { S.touched = true; S.step = k; S.err = null; render(); const bd = $('#bcOffModal .mx-bd'); if (bd) bd.scrollTop = 0; }
 function render() {
   const col = $('#bcOffModal .mx-col'), ft = $('#bcOffModal .mx-ft'); if (!col) return;
-  const run_ = !!S.running, used = S.est && S.est.usage || 0;
-  const ess = packOn('essentials'), vOn = voiceOn(), mOn = musicOn(), list = Books.list || [];
-  const gpuMode = S.voiceMode !== 'cpu';
-  const voiceMB = packSize('voice') + (gpuMode ? 330e6 : 90e6), musicMB = (S.man && S.man.music.localSize) || 206e6;
-  const view = S.view || 'choose';
-  ft.style.display = '';
-  const picked = ['ocr-eng', 'ocr-ara', 'music', 'voice'].filter(id => S.sel[id] && !packOn(id));
-  const bytes = (ess ? 0 : packSize('essentials')) + picked.reduce((a, id) => a + (id === 'voice' ? voiceMB : id === 'music' ? musicMB : packSize(id)), 0) + [...S.bookSel].reduce((a, i) => a + ((list[i] && list[i].size) || 0), 0);
-  const pend = picked.length + (ess ? 0 : 1) + S.bookSel.size;
-  const item = (id, ic, tone, name, desc, size, state, extra = '') => `<div class="bco-card${run_ && S.running.pack === id ? ' run' : ''}${state === 'saved' ? ' saved' : ''}"><div class="bco-ic t-${tone}"><i class="ti ti-${ic}"></i></div><div class="bco-tx"><b>${name}</b><span>${desc}</span></div><div class="bco-side"><em id="bco-pct-${id}">${run_ && S.running.pack === id ? Math.round((S.progress[id] || 0) * 100) + '%' : size}</em>${state === 'req' ? '<span class="bco-chip">Required</span>' : state === 'saved' ? `<span class="bco-chip ok"><i class="ti ti-check"></i> Saved</span><button class="insp-action-btn" data-act="remove:${id}" ${run_ ? 'disabled' : ''}>Remove</button>` : `<button class="switch ${S.sel[id] ? 'on' : ''}" role="switch" aria-checked="${!!S.sel[id]}" aria-label="Save ${name}" data-act="toggle:${id}" ${run_ ? 'disabled' : ''}><i></i></button>`}</div><div class="exp-prog-wrap"><div class="exp-prog-bar" id="bco-bar-${id}" style="width:${Math.round((S.progress[id] || 0) * 100)}%"></div></div>${extra}</div>`;
-  const back = view !== 'choose' && !ess && !run_ ? '<button class="bco-back" data-act="view:choose"><i class="ti ti-arrow-left"></i> Back</button>' : '';
-  let h = '';
-  if (!secure) h += '<div class="bco-err"><i class="ti ti-plug-off"></i><span>Offline mode needs the app to be opened from a web address (https or localhost), not straight from a file.</span></div>';
-  if (S.manErr) h += '<div class="bco-err"><i class="ti ti-file-alert"></i><span>The offline file list is missing. Run the "Build offline files" action on GitHub first.</span></div>';
-  const books = () => {
-    if (!list.length) return '';
-    const groups = new Map(); list.forEach((e, i) => { const c = Books.catOf(e); if (!groups.has(c)) groups.set(c, []); groups.get(c).push([e, i]); });
-    const todo = list.map((e, i) => i).filter(i => !S.cached.has(abs(list[i].url)));
-    let x = `<div class="bco-sec">Which books do you want offline? <button class="insp-action-btn" data-act="selall" ${run_ || !todo.length ? 'disabled' : ''}>${todo.length && todo.every(i => S.bookSel.has(i)) ? 'Select none' : 'Select all'}</button></div>`;
-    [...groups.keys()].sort().forEach(c => {
-      x += `<div class="bco-cat"><i class="ti ti-books"></i>${esc(c)}</div>`;
-      groups.get(c).forEach(([e, i]) => { const on = S.cached.has(abs(e.url)); x += `<div class="bco-book"><span dir="auto">${esc(e.title)}</span><em>${e.size ? mb(e.size) : ''}</em>${on ? `<span class="bco-chip ok"><i class="ti ti-check"></i> Saved</span><button class="insp-action-btn" data-act="rmbook:${i}" ${run_ ? 'disabled' : ''}>Remove</button>` : `<button class="switch ${S.bookSel.has(i) ? 'on' : ''}" role="switch" aria-checked="${S.bookSel.has(i)}" aria-label="Save ${esc(e.title)}" data-act="book:${i}" ${run_ ? 'disabled' : ''}><i></i></button>`}</div>`; });
-    });
-    return x;
-  };
+  const run_ = !!S.running, used = (S.est && S.est.usage) || 0, list = Books.list || [];
+  const ess = packOn('essentials'), mOn = musicOn(), hq = S.voiceMode !== 'cpu', gpuOK = !!navigator.gpu;
+  const step = S.step || 'basics', si = Math.max(0, STEPS.findIndex(x => x[0] === step));
+  const musicMB = musicBytes(), vFiles = packSize('voice');
+  const stepper = `<ol class="bcw-steps" aria-label="Setup steps">${STEPS.map(([k, label], i) => {
+    const c = k === step ? 'now' : i < si ? (stepDone(k) ? 'done' : 'past') : '';
+    return `<li class="${c}"><button data-act="step:${k}" ${run_ ? 'disabled' : ''} ${k === step ? 'aria-current="step"' : ''}><i>${c === 'done' ? '<span class="ti ti-check"></span>' : i + 1}</i><span>${label}</span></button></li>`;
+  }).join('')}</ol>`;
+  let top = '';
+  if (!secure) top += '<div class="bco-err"><i class="ti ti-plug-off"></i><span>Offline mode needs the app to be opened from a web address (https or localhost), not straight from a file.</span></div>';
+  if (S.manErr) top += '<div class="bco-err"><i class="ti ti-file-alert"></i><span>The offline file list is missing. Run the "Build offline files" action on GitHub first.</span></div>';
+  if (S.err) top += `<div class="bco-err bcw-err" role="alert"><i class="ti ti-alert-circle"></i><div><b>${esc(S.errTitle || 'Download did not finish')}</b><span>${esc(S.err)}</span></div><div class="bcw-errb">${step === 'voice' && hq && !/reach huggingface/.test(S.err) ? '<button class="insp-action-btn" data-act="voicecpu">Use Standard instead</button>' : ''}${secure ? '<button class="insp-action-btn" data-act="run">Retry</button>' : ''}<button class="x" data-act="dismiss" aria-label="Dismiss"><i class="ti ti-x"></i></button></div></div>`;
+  const head = (t, p) => `<div class="bcw-head"><h2>${t}</h2><p>${p}</p></div>`;
+  const btn = (act, label, cls = '', dis = false) => `<button class="insp-action-btn ${cls}" data-act="${act}" ${dis ? 'disabled' : ''}>${label}</button>`;
+  const sum = (b, small) => `<div class="bco-sum"><b>${b}</b><small>${small}</small></div>`;
+  const back = si > 0 ? `<button class="bco-back" data-act="step:${STEPS[si - 1][0]}"><i class="ti ti-arrow-left"></i> Back</button>` : '';
+
+  /* ---- downloading: one calm progress view, nothing else to look at ---- */
+  if (run_) {
+    const pl = S.running.plan, fl = S.failed || [], pct = id => Math.round((S.progress[id] || 0) * 100) + '%';
+    const label = p => p.id === 'voice' ? 'Natural reading voice (' + (hq ? 'High quality' : 'Standard') + ')' : p.id === 'books' ? 'Your ' + (p.n || '') + ' selected book' + (p.n === 1 ? '' : 's') : ROW[p.id][1];
+    const rows = pl.length < 2 ? '' : `<div class="bco-card inc">${pl.map(p => { const c = S.running.done.has(p.id) ? 'done' : S.running.pack === p.id ? 'act' : fl.some(f => f.id === p.id) ? 'fail' : 'queue'; return `<div class="bco-inc ${c}"><i class="ti ti-${c === 'done' ? 'circle-check' : c === 'fail' ? 'alert-circle' : ROW[p.id][0]}"></i><div class="bco-inc-tx"><span>${label(p)}</span></div><em id="bco-pct-${p.id}">${c === 'act' ? pct(p.id) : c === 'done' ? 'Saved' : mb(p.w)}</em></div>`; }).join('')}</div>`;
+    const hint = S.running.pack === 'voice' ? 'The voice is one large file, so this can take a few minutes. Keep this tab open.' : 'Keep this tab open. You can cancel any time, anything saved is kept.';
+    col.innerHTML = stepper + `<div class="bcw-run"><b class="bcw-pct" id="bco-ov-pct">0%</b><h3 class="bco-h" id="bco-ov-lbl">Starting…</h3><div class="exp-prog-wrap bco-ovbar"><div class="exp-prog-bar" id="bco-ov-bar"></div></div><small class="bcw-sub" id="bco-ov-sub" role="status"></small></div>${rows}<p class="bcw-hint">${hint}</p>`;
+    ft.innerHTML = `<div class="bcw-fl"></div><div class="bcw-fr">${btn('cancel', 'Cancel')}</div>`;
+    paintNow(); return;
+  }
+
+  const item = (id, ic, tone, name, desc, size, state) => `<div class="bco-card${state === 'saved' ? ' saved' : ''}"><div class="bco-ic t-${tone}"><i class="ti ti-${ic}"></i></div><div class="bco-tx"><b>${name}</b><span>${desc}</span></div><div class="bco-side"><em>${size}</em>${state === 'req' ? '<span class="bco-chip">Required</span>' : state === 'saved' ? `<span class="bco-chip ok"><i class="ti ti-check"></i> Saved</span><button class="insp-action-btn" data-act="remove:${id}">Remove</button>` : `<button class="switch ${S.sel[id] ? 'on' : ''}" role="switch" aria-checked="${!!S.sel[id]}" aria-label="Save ${name}" data-act="toggle:${id}"><i></i></button>`}</div></div>`;
   const persist = ess && !S.persisted && navigator.storage && navigator.storage.persist ? `<div class="bco-card prot"><div class="bco-ic t-blue"><i class="ti ti-shield-lock"></i></div><div class="bco-tx"><b>Keep my downloads safe</b><span>${S.persistMsg || 'Browsers may clear saved files when the device runs low on space. Allow Bookcraft to keep them.'}</span></div><div class="bco-side"><button class="insp-action-btn pri" data-act="persist">Allow</button></div></div>` : '';
   const extras = (S.deferred ? `<div class="bco-card"><div class="bco-ic t-violet"><i class="ti ti-device-mobile-down"></i></div><div class="bco-tx"><b>Add Bookcraft to your device</b><span>Opens like a normal app from your home screen or desktop.</span></div><div class="bco-side"><button class="insp-action-btn" data-act="install">Install</button></div></div>` : (/iphone|ipad|ipod/i.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches ? '<div class="bco-card"><div class="bco-ic t-violet"><i class="ti ti-share"></i></div><div class="bco-tx"><b>Add to Home Screen</b><span>Tap Share, then Add to Home Screen. Safari clears unused websites after about 7 days, installing prevents that.</span></div></div>' : ''))
     + (S.upd ? `<div class="bco-card"><div class="bco-ic t-blue"><i class="ti ti-refresh"></i></div><div class="bco-tx"><b>Update ready</b><span>A new version of Bookcraft is waiting.</span></div><div class="bco-side"><button class="insp-action-btn pri" data-act="reload">Reload</button></div></div>` : '');
-  if (view === 'choose') {
-    h += `<div class="bco-hero"><div class="bco-logo"><svg viewBox="0 0 64 64" width="44" height="44"><rect width="64" height="64" rx="14" fill="#f4f4f5"/><path d="M17 0H47V53L32 41.5 17 53Z" fill="#3b82f6"/></svg></div><div><h2>Read anywhere, even without internet</h2><p>Save Bookcraft to this device once. After that it opens and works with no connection, and looks exactly the same.</p></div></div>
-    <div class="bco-two"><button class="bco-opt rec" data-act="view:all"><span class="bco-badge">Recommended</span><i class="ti ti-cloud-download"></i><b>Download everything</b><span>The app, scanning, music and the reading voice. Then pick which books you want.</span><em>about ${mb(packSize('essentials') + packSize('ocr-eng') + packSize('ocr-ara') + musicMB + voiceMB)}</em></button>
-    <button class="bco-opt" data-act="view:custom"><i class="ti ti-adjustments-horizontal"></i><b>Let me choose</b><span>Turn each piece on or off yourself, from just the app to everything.</span><em>from ${mb(packSize('essentials'))}</em></button></div>`;
-    col.innerHTML = h + (extras ? `<div class="bco-extra">${extras}</div>` : ''); ft.innerHTML = ''; ft.style.display = 'none'; return;
-  }
-  if (view === 'all' && (!ess || run_)) {
-    const fl = S.failed || [];
-    const st = id => !run_ ? '' : S.running.done.has(id) ? ' done' : S.running.pack === id ? ' act' : fl.some(f => f.id === id) ? ' fail' : ' queue';
-    const inc = (id, ic, t, sz) => { const c = st(id); return `<div class="bco-inc${c}"><i class="ti ti-${c === ' done' ? 'circle-check' : c === ' fail' ? 'alert-circle' : ic}"></i><div class="bco-inc-tx"><span>${t}</span></div><em id="bco-pct-${id}">${c === ' act' ? Math.round((S.progress[id] || 0) * 100) + '%' : c === ' done' ? 'Saved' : sz}</em></div>`; };
-    const bk = run_ && S.running.plan.find(p => p.id === 'books');
-    h += back + `<h3 class="bco-h">Download everything</h3><div class="bco-card inc">${inc('essentials', 'app-window', 'The app itself', mb(packSize('essentials')))}${inc('ocr-eng', 'scan', 'Scanned page reading: English', mb(packSize('ocr-eng')))}${inc('ocr-ara', 'language', 'Scanned page reading: Arabic', mb(packSize('ocr-ara')))}${inc('music', 'music', 'Calm music, 19 tracks', mb(musicMB))}${inc('voice', 'microphone', 'Natural reading voice (' + (gpuMode ? 'High quality' : 'Standard') + ')', mb(voiceMB))}${bk ? inc('books', 'books', 'Your selected books', mb(bk.w)) : ''}</div>` + books();
+  let body = '', left = back, right = '';
+
+  if (step === 'basics') {
+    const picked = ['ocr-eng', 'ocr-ara', 'music'].filter(id => S.sel[id] && !packOn(id));
+    const bytes = (ess ? 0 : packSize('essentials')) + picked.reduce((a, id) => a + (id === 'music' ? musicMB : packSize(id)), 0), pend = (ess ? 0 : 1) + picked.length;
+    body = head('Save the essentials', 'The app itself, page scanning and calm music. Saved once, so Bookcraft keeps working with no connection.') + '<div class="bco-grid">'
+      + item('essentials', 'app-window', 'blue', 'The app itself', 'Fonts, icons and the tools that open your files', mb(packSize('essentials')), ess ? 'saved' : 'req')
+      + item('ocr-eng', 'scan', 'green', 'Scanned pages: English', 'Turns photos and scanned PDFs into text', mb(packSize('ocr-eng')), packOn('ocr-eng') ? 'saved' : '')
+      + item('ocr-ara', 'language', 'green', 'Scanned pages: Arabic', 'Same, for Arabic documents', mb(packSize('ocr-ara')), packOn('ocr-ara') ? 'saved' : '')
+      + item('music', 'music', 'violet', 'Calm music', '19 relaxing tracks by Kevin MacLeod', mb(musicMB), mOn ? 'saved' : '') + '</div>';
+    left = pend ? sum(mb(bytes), 'to download') : sum('All set', 'Nothing left to download here');
+    right = (S.err ? btn('next', 'Continue anyway') : '') + (pend ? btn('run', '<i class="ti ti-download"></i> Download and continue', 'pri bco-go', !secure) : btn('next', 'Continue', 'pri bco-go'));
+  } else if (step === 'voice') {
+    const vInst = m => has('voice') && !!(rec.voice && rec.voice[m === 'cpu' ? 'CPU' : 'GPU']);
+    const vcard = (m, ic, name, desc, sz, badge, dis) => `<button class="bco-opt bcw-v${S.voiceMode === m ? ' sel' : ''}" data-act="vmode:${m}" ${dis ? 'disabled' : ''} role="radio" aria-checked="${S.voiceMode === m}">${badge ? `<span class="bco-badge">${badge}</span>` : ''}<i class="ti ti-${ic}"></i><b>${name}</b><span>${desc}</span><em>${sz}</em>${vInst(m) ? '<span class="bco-chip ok"><i class="ti ti-check"></i> Installed</span>' : ''}</button>`;
+    const vi = vInst(S.voiceMode), vsz = vFiles + (hq ? 330e6 : 90e6);
+    body = head('Natural reading voice', 'A lifelike voice that reads your books aloud, with no internet. Pick the quality, it downloads once.')
+      + `<div class="bcw-vg" role="radiogroup" aria-label="Voice quality">${vcard('auto', 'sparkles', 'High quality', 'The most natural voice. Needs a fast graphics card (WebGPU).', mb(vFiles + 330e6), gpuOK ? 'Recommended' : '', !gpuOK)}${vcard('cpu', 'microphone', 'Standard', 'Good quality and works on any device.', mb(vFiles + 90e6), gpuOK ? '' : 'Recommended', false)}</div>`
+      + (!gpuOK ? '<p class="bcw-hint">This browser has no WebGPU, so Standard is the best option here.</p>' : '')
+      + (vi ? '<div class="bcw-rm"><button class="insp-action-btn" data-act="remove:voice">Remove this voice</button></div>' : '');
+    right = (vi ? '' : btn('next', 'Skip for now')) + (vi ? btn('next', 'Continue', 'pri bco-go') : btn('run', `<i class="ti ti-download"></i> Download voice · ${mb(vsz)}`, 'pri bco-go', !secure));
+  } else if (step === 'books') {
+    const todo = list.map((e, i) => i).filter(i => !S.cached.has(abs(list[i].url)));
+    const n = S.bookSel.size, bsz = [...S.bookSel].reduce((a, i) => a + ((list[i] && list[i].size) || 0), 0);
+    let x = '';
+    if (!list.length) x = '<p class="bcw-hint">No books to show yet.</p>';
+    else {
+      const groups = new Map(); list.forEach((e, i) => { const c = Books.catOf(e); if (!groups.has(c)) groups.set(c, []); groups.get(c).push([e, i]); });
+      x = `<div class="bco-sec">${list.length} book${list.length === 1 ? '' : 's'} available<button class="insp-action-btn" data-act="selall" ${todo.length ? '' : 'disabled'}>${todo.length && todo.every(i => S.bookSel.has(i)) ? 'Select none' : 'Select all'}</button></div>`;
+      [...groups.keys()].sort().forEach(c => {
+        x += `<div class="bco-cat"><i class="ti ti-books"></i>${esc(c)}</div>`;
+        groups.get(c).forEach(([e, i]) => { const on = S.cached.has(abs(e.url)); x += `<div class="bco-book"><span dir="auto">${esc(e.title)}</span><em>${e.size ? mb(e.size) : ''}</em>${on ? `<span class="bco-chip ok"><i class="ti ti-check"></i> Saved</span><button class="insp-action-btn" data-act="rmbook:${i}">Remove</button>` : `<button class="switch ${S.bookSel.has(i) ? 'on' : ''}" role="switch" aria-checked="${S.bookSel.has(i)}" aria-label="Save ${esc(e.title)}" data-act="book:${i}"><i></i></button>`}</div>`; });
+      });
+    }
+    body = head('Choose your books', 'Pick the books you want to read offline. You can come back and add more any time.') + x;
+    left = back + (n ? sum(mb(bsz), n + ' book' + (n === 1 ? '' : 's') + ' selected') : '');
+    right = (S.err && n ? btn('next', 'Skip') : '') + (n ? btn('run', `<i class="ti ti-download"></i> Download ${n} book${n === 1 ? '' : 's'}`, 'pri bco-go', !secure) : btn('next', anyBook() ? 'Continue' : 'Skip for now', 'pri bco-go'));
   } else {
-    h += back + (ess ? '<h3 class="bco-h">Your offline downloads</h3>' : '<h3 class="bco-h">Choose what to save</h3>') + '<div class="bco-grid">';
-    h += item('essentials', 'app-window', 'blue', 'The app itself', 'Fonts, icons and the tools that open your files', mb(packSize('essentials')), ess ? 'saved' : 'req');
-    h += item('ocr-eng', 'scan', 'green', 'Scanned pages: English', 'Turns photos and scanned PDFs into text', mb(packSize('ocr-eng')), packOn('ocr-eng') ? 'saved' : '');
-    h += item('ocr-ara', 'language', 'green', 'Scanned pages: Arabic', 'Same, for Arabic documents', mb(packSize('ocr-ara')), packOn('ocr-ara') ? 'saved' : '');
-    h += item('music', 'music', 'violet', 'Calm music', '19 relaxing tracks by Kevin MacLeod', mb(musicMB), mOn ? 'saved' : '');
-    const seg = `<div class="trx-seg bco-seg"><button class="${!gpuMode ? 'on' : ''}" data-act="vmode:cpu"><b>Standard</b><small>about 90 MB, works everywhere</small></button><button class="${gpuMode ? 'on' : ''}" data-act="vmode:auto" ${navigator.gpu ? '' : 'disabled title="Not available on this device"'}><b>High quality</b><small>about 330 MB, needs a fast graphics card</small></button></div>`;
-    h += item('voice', 'microphone', 'amber', 'Natural reading voice', vOn ? `Installed (${variantOf(S.voiceMode) === 'CPU' ? 'Standard' : 'High quality'})` : (Object.keys(rec.voice || {}).length ? 'Download this variant for offline use' : 'Reads your book aloud with a lifelike voice'), mb(voiceMB), vOn ? 'saved' : '', run_ || vOn ? '' : seg);
-    h += '</div>' + books();
+    const row = (ic, name, ok, sz, to) => `<div class="bco-inc ${ok ? 'done' : 'miss'}"><i class="ti ti-${ok ? 'circle-check' : ic}"></i><div class="bco-inc-tx"><span>${name}</span></div>${ok ? `<em>${sz}</em>` : `<button class="insp-action-btn" data-act="step:${to}">Add</button>`}</div>`;
+    const nb = list.filter(e => S.cached.has(abs(e.url))).length, scan = ['ocr-eng', 'ocr-ara'].filter(packOn);
+    body = `<div class="bcw-done-h"><div class="bcw-ok"><i class="ti ti-check"></i></div><div class="bcw-head"><h2>You are all set</h2><p>Bookcraft now works without internet on this device.</p></div></div><div class="bco-card inc">`
+      + row('app-window', 'The app itself', ess, mb(packSize('essentials')), 'basics')
+      + row('scan', 'Scanned pages' + (scan.length ? ': ' + scan.map(i => i === 'ocr-eng' ? 'English' : 'Arabic').join(' and ') : ''), scan.length > 0, mb(scan.reduce((a, i) => a + packSize(i), 0)), 'basics')
+      + row('music', 'Calm music', mOn, mb(musicMB), 'basics')
+      + row('microphone', 'Natural reading voice (' + (hq ? 'High quality' : 'Standard') + ')', voiceOn(), mb(vFiles + (hq ? 330e6 : 90e6)), 'voice')
+      + row('books', nb ? nb + ' book' + (nb === 1 ? '' : 's') + ' saved' : 'Books', nb > 0, '', 'books') + '</div>'
+      + persist + extras + `<p class="bco-foot">Bookcraft is using <b>${mb(used)}</b> on this device.</p>`;
+    right = btn('close', 'Done', 'pri bco-go');
   }
-  h += persist + extras + `<p class="bco-foot">Bookcraft is using <b>${mb(used)}</b> on this device.</p>`;
-  col.innerHTML = h;
-  const errBox = S.err ? `<div class="bco-err bco-ft-err" role="alert"><i class="ti ti-alert-circle"></i><span>${esc(S.err)}</span>${secure ? '<button class="insp-action-btn" data-act="run">Retry</button>' : ''}<button class="x" data-act="dismiss" aria-label="Dismiss"><i class="ti ti-x"></i></button></div>` : '';
-  ft.innerHTML = errBox + `<div class="bco-row-b">${run_
-    ? '<div class="bco-sum bco-run" role="status"><div class="bco-ovr-top"><b id="bco-ov-lbl"></b><em id="bco-ov-pct"></em></div><div class="exp-prog-wrap bco-ovbar"><div class="exp-prog-bar" id="bco-ov-bar"></div></div><small id="bco-ov-sub"></small></div>'
-    : `<div class="bco-sum">${pend ? `<b>${mb(bytes)}</b> to download<small>${pend} item${pend > 1 ? 's' : ''} selected</small>` : '<b>All set</b><small>Everything selected is saved</small>'}</div>`}<div style="display:flex;gap:8px">${run_ ? '<button class="insp-action-btn" data-act="cancel">Cancel</button>' : `<button class="insp-action-btn pri bco-go" data-act="run" ${pend && secure ? '' : 'disabled'}><i class="ti ti-download"></i> ${S.err ? 'Retry download' : 'Download for offline use'}</button>`}</div></div>`;
-  if (run_) paintNow();
+  col.innerHTML = stepper + top + body;
+  ft.innerHTML = `<div class="bcw-fl">${left}</div><div class="bcw-fr">${right}</div>`;
 }
 modal.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
   const [a, v] = b.dataset.act.split(':'), list = Books.list || [];
-  if (a === 'view') { S.view = v; if (v === 'all') { S.sel = { essentials: true, 'ocr-eng': true, 'ocr-ara': true, music: true, voice: true }; S.voiceMode = navigator.gpu ? 'auto' : 'cpu'; } else if (v === 'custom') S.sel = { essentials: true, 'ocr-eng': true }; render(); }
+  if (a === 'step') go(v);
+  else if (a === 'next') go(nextOf(S.step));
   else if (a === 'toggle') { S.sel[v] = !S.sel[v]; render(); }
   else if (a === 'book') { const i = +v; S.bookSel.has(i) ? S.bookSel.delete(i) : S.bookSel.add(i); render(); }
   else if (a === 'selall') { const todo = list.map((x, i) => i).filter(i => !S.cached.has(abs(list[i].url))); const all = todo.every(i => S.bookSel.has(i)); todo.forEach(i => all ? S.bookSel.delete(i) : S.bookSel.add(i)); render(); }
-  else if (a === 'vmode') { S.voiceMode = v; if (!voiceOn()) S.sel.voice = S.sel.voice; render(); }
+  else if (a === 'vmode') { S.voiceMode = v; S.err = null; render(); }
+  else if (a === 'voicecpu') { S.voiceMode = 'cpu'; run('voice'); }
   else if (a === 'remove') { await removePack(v); render(); }
   else if (a === 'rmbook') { await removeBook(+v); render(); }
   else if (a === 'run') run();
   else if (a === 'cancel') cancel();
   else if (a === 'dismiss') { S.err = null; render(); }
+  else if (a === 'close') closeModals();
   else if (a === 'reload') reload();
   else if (a === 'persist') { try { S.persisted = await navigator.storage.persist(); } catch (x) { S.persisted = false; } S.persistMsg = S.persisted ? '' : 'Your browser did not allow it yet. It usually does after you install the app or use it a few times. Your downloads still work.'; render(); }
   else if (a === 'install' && S.deferred) { S.deferred.prompt(); try { await S.deferred.userChoice; } catch (x) {} S.deferred = null; render(); }
