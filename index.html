@@ -3026,10 +3026,10 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const DEFAULTS = {
   ...TEMPLATES[0].st, cover: 'charcoal', backdrop: 'sand', turn: 'flip', margin: 46, layout: 'auto', turnMs: 780, sound: true, chapterBreak: true,
-  engine: 'kokoro', voice: 'af_heart', sysVoice: '', rate: 1, kokoroMode: 'auto',
+  engine: 'kokoro', voice: 'af_sky', sysVoice: '', rate: 1, kokoroMode: 'auto',
   ocr: true, lang: 'eng', strip: true
 };
-const App = { st: { ...DEFAULTS }, book: null, comp: 'Page Turn', tab: 'presets', template: -1, carousel: 0, query: '', lastFile: null };
+const App = { st: { ...DEFAULTS }, book: null, comp: 'Backdrop', tab: 'presets', template: -1, carousel: 0, query: '', lastFile: null };
 try { Object.assign(App.st, JSON.parse(localStorage.getItem('bookmax.settings') || '{}')); } catch { /* storage unavailable */ }
 function saveSettings() { try { localStorage.setItem('bookmax.settings', JSON.stringify(App.st)); } catch { /* storage unavailable */ } }
 
@@ -3329,7 +3329,7 @@ function renderInspector(pane) {
   const c = App.comp, b = App.book;
   let h = '';
   if (c === 'Typography' || c === 'Themes') {
-    h += section('Type', slider('Size', 'size', 12, 26, 0.5, 'px') + slider('Leading', 'leading', 1.25, 2.1, 0.01) + slider('Margins', 'margin', 24, 72, 2, 'px'));
+    h += section('Type', slider('Size', 'size', 12, 36, 0.5, 'px') + slider('Leading', 'leading', 1.25, 2.1, 0.01) + slider('Margins', 'margin', 24, 72, 2, 'px'));
     h += section('Paragraphs', toggle('Justify text', 'justify') + toggle('Drop caps', 'dropcap') + toggle('New page per chapter', 'chapterBreak') + toggle('Paper grain', 'grain'));
   } else if (c === 'Page Turn' || c === 'Backdrop' || c === 'Bookmarks') {
     h += section('Motion', slider('Duration', 'turnMs', 250, 1600, 10, 'ms') + toggle('Paper sound', 'sound'));
@@ -3863,7 +3863,7 @@ const grp=(p,t)=>p.append(el(`<div class="fl-grp">${t}</div>`));
 const stepper=(label,key,step,min,max,dec)=>`<div class="fl-ctl"><span>${label}</span><span class="fl-step"><button class="fl-btn" onclick="set('${key}',Math.max(${min},+(App.st.${key}-${step}).toFixed(${dec})))"><i class="ti ti-minus"></i></button><b>${(+App.st[key]).toFixed(dec)}</b><button class="fl-btn" onclick="set('${key}',Math.min(${max},+(App.st.${key}+${step}).toFixed(${dec})))"><i class="ti ti-plus"></i></button></span></div>`;
 const FCAT=[['Serif',['literata','garamond','fraunces','lora','merri','playfair','crimson','baskerville','source','cormorant','spectral','newsreader','caslon','vollkorn','cardo','alegreya','ptserif','notoserif','oldstd']],['Slab serif',['bitter','domine']],['Sans-serif',['inter','dm','atkinson','manrope','worksans','figtree','lexend','karla']],['Rounded and playful',['nunito','quick','hand','baloo','caveat']],['Display and typewriter',['cinzel','courier']]];
 const P2={
- Typography(pane,pill){pill.textContent=FONTS.length;const st=App.st;pane.insertAdjacentHTML('beforeend',stepper('Size','size',.5,11,28,1)+stepper('Line height','leading',.05,1.2,2.2,2));
+ Typography(pane,pill){pill.textContent=FONTS.length;const st=App.st;pane.insertAdjacentHTML('beforeend',stepper('Size','size',.5,11,38,1)+stepper('Line height','leading',.05,1.2,2.2,2));
   const seen=new Set(),items=[],add=(g,fs)=>{if(!fs.length)return;items.push(groupLabel(g));fs.forEach(f=>{seen.add(f.id);items.push(card(`<div class="pv-aa" style="font-family:${f.css.replace(/"/g,"'")}">Aa</div>`,f.label,st.font===f.id,()=>set('font',f.id)))})};
   FCAT.forEach(([g,ids])=>add(g,ids.map(id=>FONTS.find(f=>f.id===id)).filter(Boolean)));add('More',FONTS.filter(f=>!seen.has(f.id)));
   grid(pane,items).style.marginTop='14px'},
@@ -8499,6 +8499,12 @@ body.marking #book .pg-body mark.hl::selection { background:color-mix(in srgb,va
 .bco-card.inc{display:block;padding:6px 14px}.bco-inc{display:flex;align-items:center;gap:12px;padding:10px 0;font-size:13px;border-bottom:1px solid var(--border-color)}.bco-inc:last-child{border:0}
 .bco-inc i{color:#34d399;font-size:18px}.bco-inc span{flex:1}.bco-inc em{font:500 11px 'JetBrains Mono',monospace;font-style:normal;color:var(--text-muted)}
 @media (max-width:767.98px){.bco-two{grid-template-columns:1fr}}
+
+#bcOffModal .mx-dlg{height:auto!important;max-height:min(860px,94vh)!important;display:flex;flex-direction:column}
+#bcOffModal .mx-bd{flex:1 1 auto;min-height:0;overflow:auto}
+.bco-extra{margin-top:16px}.bco-extra .bco-card+.bco-card{margin-top:10px}
+.bco-two{margin-bottom:0}.bco-opt{min-height:190px}
+#bcOffModal .mx-col{padding:22px 28px 28px}
 </style>
 <script id="bc-offline-js">
 (() => {
@@ -8671,6 +8677,7 @@ function render() {
   const gpuMode = S.voiceMode !== 'cpu';
   const voiceMB = packSize('voice') + (gpuMode ? 330e6 : 90e6), musicMB = (S.man && S.man.music.localSize) || 206e6;
   const view = S.view || 'choose';
+  ft.style.display = '';
   const picked = ['ocr-eng', 'ocr-ara', 'music', 'voice'].filter(id => S.sel[id] && !packOn(id));
   const bytes = (ess ? 0 : packSize('essentials')) + picked.reduce((a, id) => a + (id === 'voice' ? voiceMB : id === 'music' ? musicMB : packSize(id)), 0) + [...S.bookSel].reduce((a, i) => a + ((list[i] && list[i].size) || 0), 0);
   const pend = picked.length + (ess ? 0 : 1) + S.bookSel.size;
@@ -8698,7 +8705,7 @@ function render() {
     h += `<div class="bco-hero"><div class="bco-logo"><svg viewBox="0 0 64 64" width="44" height="44"><rect width="64" height="64" rx="14" fill="#f4f4f5"/><path d="M17 0H47V53L32 41.5 17 53Z" fill="#3b82f6"/></svg></div><div><h2>Read anywhere, even without internet</h2><p>Save Bookcraft to this device once. After that it opens and works with no connection, and looks exactly the same.</p></div></div>
     <div class="bco-two"><button class="bco-opt rec" data-act="view:all"><span class="bco-badge">Recommended</span><i class="ti ti-cloud-download"></i><b>Download everything</b><span>The app, scanning, music and the reading voice. Then pick which books you want.</span><em>about ${mb(packSize('essentials') + packSize('ocr-eng') + packSize('ocr-ara') + musicMB + voiceMB)}</em></button>
     <button class="bco-opt" data-act="view:custom"><i class="ti ti-adjustments-horizontal"></i><b>Let me choose</b><span>Turn each piece on or off yourself, from just the app to everything.</span><em>from ${mb(packSize('essentials'))}</em></button></div>`;
-    col.innerHTML = h + extras; ft.innerHTML = '<span></span><span></span>'; return;
+    col.innerHTML = h + (extras ? `<div class="bco-extra">${extras}</div>` : ''); ft.innerHTML = ''; ft.style.display = 'none'; return;
   }
   if (view === 'all' && !ess) {
     const inc = (ic, t, s) => `<div class="bco-inc"><i class="ti ti-${ic}"></i><span>${t}</span><em>${s}</em></div>`;
