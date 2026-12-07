@@ -8562,6 +8562,17 @@ body.marking #book .pg-body mark.hl::selection { background:color-mix(in srgb,va
 @media (max-width:640px){.bcx-top{padding:26px 20px 20px}.bcx-top h3{font-size:22px}.bcx-body{padding:20px 20px 4px}.bcx-list.grid{grid-template-columns:1fr}
 .bcx-tile{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:14px}.bcx-tile .bcx-cv{width:72px;padding:10px 8px 8px 12px}.bcx-tile .bcx-cv b{font-size:8px}.bcx-tile .bcx-ttl{flex:1;margin:0;min-height:0}.bcx-tile .bcx-mt,.bcx-tile .bcx-go{margin:6px 0 0;width:100%;padding-left:86px}
 .bcx-feat{flex-direction:column;text-align:left;align-items:flex-start}.bcx-feat .bcx-cv{width:130px}.bcx-foot{padding:12px 20px 20px;flex-direction:column-reverse;align-items:stretch}.bcx-foot .insp-action-btn{width:100%}}
+
+.bcx-cv{height:auto!important}
+.bcx-card.blue .bcx-top{background:radial-gradient(90% 120% at 50% -20%,rgba(59,130,246,.28),transparent 60%)}
+.bcx-card.blue .bcx-eyebrow{color:#7db1ff}
+.bcx-top .bcx-art{margin:0 auto 18px}
+.bcx-ben{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px}
+.bcx-ben>div{display:flex;flex-direction:column;gap:6px;padding:18px 16px;border-radius:16px;border:1px solid var(--border-color);background:rgba(255,255,255,.03)}
+.bcx-ben i{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:21px;background:rgba(59,130,246,.16);color:#7db1ff;margin-bottom:6px}
+.bcx-ben b{font:600 14px Inter,sans-serif;color:var(--text-main)}.bcx-ben span{font-size:12.5px;line-height:1.5;color:var(--text-secondary)}
+.bcx-btns{display:flex;gap:10px}
+@media (max-width:640px){.bcx-ben{grid-template-columns:1fr}.bcx-btns{flex-direction:column-reverse}.bcx-foot .bcx-btns .insp-action-btn{width:100%}}
 </style>
 <script id="bc-offline-js">
 (() => {
@@ -8851,7 +8862,7 @@ async function nudge() {
   try { if (!S.man) S.man = await (await fetch('offline-manifest.json')).json(); } catch (e) {}
   await refresh();
   if (essentialsOn() || busyNow()) return;
-  showPop(`<div class="bcx-card" role="dialog" aria-modal="true" aria-labelledby="bcxT"><div class="bcx-art"><div class="bcx-logo">${LOGO}</div><i class="ti ti-cloud-download"></i></div><h3 id="bcxT">Read without internet</h3><p>Save Bookcraft to this device once, and it keeps working on planes, trains and bad connections.</p><ul class="bcx-pts"><li><i class="ti ti-wifi-off"></i>Works with no connection</li><li><i class="ti ti-bolt"></i>Opens faster every time</li><li><i class="ti ti-books"></i>Keep the books you choose</li></ul><div class="bcx-actions"><button class="insp-action-btn pri" data-a="setup"><i class="ti ti-cloud-download"></i> Set up offline</button><button class="insp-action-btn" data-a="later">Remind me later</button></div><button class="bcx-link" data-a="never">Don't show this again</button></div>`, 'nudge', a => {
+  showPop(`<div class="bcx-card rec blue" role="dialog" aria-modal="true" aria-labelledby="bcxT"><div class="bcx-top"><div class="bcx-art"><div class="bcx-logo">${LOGO}</div><i class="ti ti-cloud-download"></i></div><small class="bcx-eyebrow">Offline mode</small><h3 id="bcxT">Read without internet</h3></div><div class="bcx-body"><div class="bcx-lbl"><b>Save Bookcraft to this device</b><span>Do it once, and it keeps working on planes, trains and weak connections.</span></div><div class="bcx-ben"><div><i class="ti ti-wifi-off"></i><b>Works anywhere</b><span>No connection needed, and it looks exactly the same.</span></div><div><i class="ti ti-bolt"></i><b>Opens faster</b><span>The app loads straight from your device.</span></div><div><i class="ti ti-books"></i><b>Your books, saved</b><span>Pick the books you want to keep offline.</span></div></div></div><div class="bcx-foot"><button class="bcx-link" data-a="never">Don't show this again</button><div class="bcx-btns"><button class="insp-action-btn" data-a="later">Remind me later</button><button class="insp-action-btn pri" data-a="setup"><i class="ti ti-cloud-download"></i> Set up offline</button></div></div></div>`, 'nudge', a => {
     if (a === 'never') lsSet(NUDGE, { never: true });
     else lsSet(NUDGE, { until: Date.now() + 3 * 864e5 });
     hidePop(); if (a === 'setup') openOffline();
