@@ -15,6 +15,16 @@ const say = async m => { for (const c of await self.clients.matchAll({ includeUn
 /* extend the worker's life for a background write; harmless if the worker is already winding down */
 const later = (ev, p) => { try { ev.waitUntil(p); } catch (e) { /* ignore */ } };
 
+/* Cross-origin isolation: adds the two headers that unlock multi-threaded WebAssembly (faster Kokoro voice).
+   "credentialless" keeps Google Fonts, incompetech music and Hugging Face working without extra CORS setup. */
+function isolate(r) {
+  if (!r || r.status === 0 || r.type === 'opaque' || r.type === 'error') return r;
+  const h = new Headers(r.headers);
+  h.set('Cross-Origin-Opener-Policy', 'same-origin');
+  h.set('Cross-Origin-Embedder-Policy', 'credentialless');
+  return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+}
+
 function cacheFor(url) {
   const u = new URL(url);
   if (isModel(u)) return C.model;
@@ -102,14 +112,15 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.hostname === 'api.anthropic.com') return; /* never intercepted */
   const rp = u.origin === location.origin ? rel(u) : null;
-  if (r.mode === 'navigate' && rp != null) return e.respondWith(nav(r));
-  if (isModel(u)) return e.respondWith(cacheFirst(e, r, C.model));
-  if (u.hostname === 'incompetech.com' || (rp && rp.startsWith('music/'))) return e.respondWith(music(r));
+  const go = p => e.respondWith(p.then(isolate));
+  if (r.mode === 'navigate' && rp != null) return go(nav(r));
+  if (isModel(u)) return go(cacheFirst(e, r, C.model));
+  if (u.hostname === 'incompetech.com' || (rp && rp.startsWith('music/'))) return go(music(r));
   if (rp == null) return; /* other cross-origin: network only */
-  if (rp.startsWith('vendor/')) return e.respondWith(cacheFirst(e, r, C.vendor, { ignoreSearch: true }));
-  if (rp.startsWith('books/') && /\.pdf$/i.test(rp)) return e.respondWith(bookPdf(r));
-  if (rp === '' || rp === 'index.html') return e.respondWith(nav(r));
-  if (rp === 'manifest.webmanifest' || rp === 'offline-manifest.json' || rp.startsWith('icons/') || /^books\/(books|categories)\.json$/.test(rp)) return e.respondWith(swr(e, r));
+  if (rp.startsWith('vendor/')) return go(cacheFirst(e, r, C.vendor, { ignoreSearch: true }));
+  if (rp.startsWith('books/') && /\.pdf$/i.test(rp)) return go(bookPdf(r));
+  if (rp === '' || rp === 'index.html') return go(nav(r));
+  if (rp === 'manifest.webmanifest' || rp === 'offline-manifest.json' || rp.startsWith('icons/') || /^books\/(books|categories)\.json$/.test(rp)) return go(swr(e, r));
 });
 
 /* ---------- pack downloads ---------- */
