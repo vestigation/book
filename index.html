@@ -9383,7 +9383,7 @@ const rd = () => { try { return JSON.parse(localStorage.getItem(RTF_KEY)) || {};
 const wr = o => { try { localStorage.setItem(RTF_KEY, JSON.stringify(o)); } catch {} };
 const dev = () => Kokoro.device || 'CPU';
 const ckey = (t, v, r) => `${v}|${r}|${t}`;               /* same key Kokoro.synth caches under */
-const needFor = x => x < .5 ? 2 : x < .8 ? 4 : x < 1 ? 12 : 30;
+const needFor = x => x < .6 ? 2 : 4;   /* never make the reader wait long: one short sentence is enough to start */
 const NON_EN = /[\u0600-\u06FF\u0590-\u05FF\u4E00-\u9FFF\u0400-\u04FF]/;
 
 /* ---------- group sentences into synth-sized chunks (never across a paragraph or page) ---------- */
@@ -9411,6 +9411,14 @@ function plan(d, i) {
       /* the full chunk is already generated: reuse it and skip the part that was already read */
       items[0] = { ...g, ids, w, skip: g.w.slice(0, k).reduce((a, b) => a + b, 0) / g.w.reduce((a, b) => a + b, 0) };
     } else items[0] = { ...g, ids, w, text: ids.map(x => d.sentences[x].text).join(' ') };
+  }
+  /* a fresh start (click / seek): generate the first sentence alone so audio begins as soon as possible */
+  const f = items[0];
+  if (f.ids.length > 1 && !Kokoro.cache.has(ckey(f.text, App.st.voice, App.st.rate))) {
+    const rest = f.ids.slice(1);
+    items.splice(0, 1,
+      { ...f, ids: [f.ids[0]], w: [f.w[0]], text: d.sentences[f.ids[0]].text },
+      { ...f, ids: rest, w: f.w.slice(1), text: rest.map(x => d.sentences[x].text).join(' ') });
   }
   return items;
 }
@@ -9444,7 +9452,7 @@ N.playFrom = function (i) {
   const items = plan(d, i);
   if (!items.length) { this.stop(); return showToast('Finished the book', 'success'); }
   const r = run = { d, ctx: this.ctx, items, voice: App.st.voice, rate: App.st.rate, alive: true, playing: false, done: false,
-    held: [], heldSec: 0, next: 0, tl: [], src: new Set(), underruns: 0, shown: false, lastMsg: '', lastArr: 0, hinted: false };
+    held: [], heldSec: 0, next: 0, tl: [], src: new Set(), underruns: 0, n: 0, shown: false, lastMsg: '', lastArr: 0, hinted: false };
   r.gain = r.ctx.createGain(); r.gain.connect(r.ctx.destination);
   r.rtf = rd()[dev()] ?? 0.7; r.need = needFor(r.rtf);
   /* immediate feedback: highlight where we are starting and show the page */
@@ -9486,6 +9494,7 @@ function arrive(r, h, a) {
     r.rtf = r.rtf * 0.4 + (spent / sec0) * 0.6;
     const o = rd(); o[dev()] = +r.rtf.toFixed(2); wr(o);
     if (!r.playing && !r.underruns) r.need = needFor(r.rtf);
+    if (++r.n >= 3 && r.rtf > 1.15 && !r.hinted) { r.hinted = true; showToast(`This device generates the voice slower than it plays (${r.rtf.toFixed(1)}x on ${dev()}). Pauses are expected. The System voice is instant.`, 'error'); }
   }
   let pcm = a.pcm;
   if (h.g.skip) pcm = pcm.subarray(Math.floor(pcm.length * h.g.skip));
@@ -9530,7 +9539,7 @@ function tick(r) {
   if (r.done && !r.playing && !r.held.length) { N.stop(); return showToast('Finished the book', 'success'); }
   if (r.playing && !r.held.length && now > r.next + 0.05) {
     if (r.done) { if (now > r.next + 0.3) { N.stop(); showToast('Finished the book', 'success'); } return; }
-    r.playing = false; r.underruns++; r.need = Math.min(40, Math.max(4, r.need * 1.6));   /* generation fell behind: rebuffer */
+    r.playing = false; r.underruns++; r.need = Math.min(10, Math.max(4, r.need * 1.5));   /* generation fell behind: rebuffer */
     if (r.underruns >= 2 && !r.hinted) {
       r.hinted = true;
       showToast(`The voice is generating slower than it plays (${r.rtf.toFixed(1)}x on ${dev()}, ${window.crossOriginIsolated ? 'multi' : 'single'}-threaded). The System voice is instant.`, 'error');
@@ -9551,7 +9560,7 @@ function follow(r, e) {
 function status(r) {
   let msg = '', p = 0;
   if (r.alive && !r.playing && Kokoro.device) {   /* before the model is loaded the worker reports its own progress */
-    msg = `${r.underruns ? 'Buffering' : 'Preparing narration'} · ${Math.min(r.heldSec, r.need).toFixed(0)} of ${r.need.toFixed(0)}s`;
+    msg = r.underruns ? 'Catching up…' : 'Generating voice…';
     p = Math.min(1, r.heldSec / r.need);
   }
   if (msg) { if (msg !== r.lastMsg) { narratorStatus(msg, p); r.lastMsg = msg; } r.shown = true; }
