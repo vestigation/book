@@ -9899,5 +9899,252 @@ window.NarrationStats = () => ({ device: dev(), rtf: rd(), isolated: !!window.cr
 })();
 </script>
 
+<script id="bc-narration-bridge">
+(() => {
+'use strict';
+const N = Narrator;
+const MAXC = 220;               /* must match bc-narration-v3 */
+const CPS = 15;                 /* characters spoken per second at 1x */
+const RTF_KEY = 'bookcraft.rtf';
+const STAY_RTF = 3;             /* natural voice slower than this: stay on the system voice */
+const WATCH_MS = 700;           /* wait this long for natural audio before bridging */
+const AFTER_HANDOVER_MS = 4000;
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rd = () => { try { return JSON.parse(localStorage.getItem(RTF_KEY)) || {}; } catch { return {}; } };
+const wr = o => { try { localStorage.setItem(RTF_KEY, JSON.stringify(o)); } catch {} };
+const dev = () => Kokoro.device || 'CPU';
+const needFor = x => x < .65 ? 2 : x <= 1 ? 4 : Math.min(12, Math.max(6, 60 * (1 - 1 / x)));
+
+let S = null, bonus = 0, stay = null, stayTold = false, lastTell = { m: '', t: 0 };
+const M = { mode: 'off', poll: 0, first: 0, limit: 0, since: 0, played: 0 };
+const prevHalt = N.halt, v3Play = N.playFrom;
+
+/* ---------- status pill: while bridging, only we write to it ---------- */
+const rawStatus = narratorStatus;
+let own = false;
+const say = (m, p) => { own = true; try { rawStatus(m, p); } finally { own = false; } };
+narratorStatus = function (m, p) { if (S && S.alive && !own) return; return rawStatus(m, p); };
+const tell = (m, kind) => { const now = Date.now(); if (lastTell.m === m && now - lastTell.t < 12000) return; lastTell = { m, t: now }; showToast(m, kind); };
+
+/* ---------- detect when natural audio is really playing / has run dry ---------- */
+const A = { until: 0, count: 0 };
+const proto = AudioBufferSourceNode.prototype, rawStart = proto.start;
+proto.start = function (when, ...rest) {
+  try { if (N.ctx && this.context === N.ctx && this.buffer) { A.until = Math.max(A.until, Math.max(+when || 0, this.context.currentTime) + this.buffer.duration); A.count++; } } catch {}
+  return rawStart.call(this, when, ...rest);
+};
+
+/* ---------- helpers ---------- */
+try { speechSynthesis.getVoices(); } catch {}
+function pickVoice() {
+  if (!window.speechSynthesis) return null;
+  const all = speechSynthesis.getVoices(), by = f => all.find(f);
+  return by(v => v.voiceURI === App.st.sysVoice && /Google UK English/i.test(v.name))
+    || by(v => /Google UK English Female/i.test(v.name)) || by(v => /Google UK English/i.test(v.name))
+    || by(v => /^en[-_]GB/i.test(v.lang)) || by(v => /^en/i.test(v.lang)) || null;
+}
+function groupsOf(d) {            /* identical to bc-narration-v3, so cache keys match */
+  if (d._grp) return d._grp;
+  const gs = [], of = new Int32Array(d.sentences.length).fill(-1);
+  let cur = null;
+  d.sentences.forEach((s, i) => {
+    if (!speakable(s.text)) return;
+    if (cur && cur.block === s.block && cur.page === s.page && cur.len + s.text.length < MAXC) { cur.ids.push(i); cur.len += s.text.length + 1; }
+    else { cur = { ids: [i], block: s.block, page: s.page, len: s.text.length }; gs.push(cur); }
+    of[i] = gs.length - 1;
+  });
+  gs.forEach(g => { g.text = g.ids.map(i => d.sentences[i].text).join(' '); g.w = g.ids.map(i => d.sentences[i].text.length + 1); });
+  return d._grp = { gs, of };
+}
+const gIdx = (G, n) => { const g = G.of[n]; return g == null || g < 0 ? G.gs.findIndex(x => x.ids[0] >= n) : g; };
+const nextSpeakable = (d, i) => { while (i < d.sentences.length && !speakable(d.sentences[i].text)) i++; return i < d.sentences.length ? i : -1; };
+const need = s => needFor(s.rtf) + 1.5 + bonus;
+
+function lead(s) {                /* how many groups ahead of the bridge to start generating */
+  const G = s.G; G.avg = G.avg || (G.gs.reduce((a, g) => a + g.len, 0) / Math.max(1, G.gs.length)) || 160;
+  const secs = need(s) * Math.max(.5, s.rtf) + 3 + (Kokoro.device ? 0 : 8);
+  return Math.max(0, Math.min(6, Math.floor(secs * CPS * (App.st.rate || 1) / Math.max(60, G.avg)) - 1));
+}
+function readyInfo(s) {
+  const g0 = gIdx(s.G, s.n);
+  if (g0 < 0 || !s.ready.has(g0)) return { sec: 0, end: false };
+  const g = s.G.gs[g0], k = Math.max(0, g.ids.indexOf(s.n)), tot = g.w.reduce((a, b) => a + b, 0);
+  let sec = s.ready.get(g0) * (1 - g.w.slice(0, k).reduce((a, b) => a + b, 0) / tot), j = g0 + 1;
+  while (s.ready.has(j)) sec += s.ready.get(j++);
+  return { sec, end: j >= s.G.gs.length };
+}
+function refresh(s) {
+  if (S !== s) return;
+  if (s.stay) say(s.fail ? `Reading with ${s.voice.name}` : `Reading with ${s.voice.name} · natural voice is too slow here`, 0);
+  else say(`Reading with ${s.voice.name} while the natural voice prepares…`, Math.min(.98, readyInfo(s).sec / need(s)));
+}
+
+/* ---------- stop everything this module owns ---------- */
+function cancelAll() {
+  clearInterval(M.poll); M.mode = 'off';
+  const s = S; S = null;
+  if (!s) return;
+  s.alive = false; clearTimeout(s.t); clearTimeout(s.turn); clearTimeout(s.guard);
+  if (s.u) { s.u.onend = null; s.u.onerror = null; }
+  try { speechSynthesis.cancel(); } catch {}
+  narratorStatus('');
+}
+
+/* ---------- bridge: system voice reads while the natural voice is generated ahead ---------- */
+function beginBridge(n, why, forceStay) {
+  const d = View.data, voice = pickVoice();
+  if (S) cancelAll();
+  clearInterval(M.poll);
+  if (!d || !voice) { M.mode = 'off'; return; }
+  M.mode = 'bridge';
+  prevHalt.call(N);                               /* stop the stalled natural run and its queue */
+  N.playing = true; setPlayIcon(true);
+  const sess = S = { alive: true, d, G: groupsOf(d), voice, n, rtf: rd()[dev()] ?? 1.5, meas: 0, jobs: 0, nulls: 0, errs: 0, ready: new Map(), p: -1, stay: !!forceStay, fail: false, t: 0, turn: 0, guard: 0, u: null };
+  if (forceStay) { if (!stayTold) { stayTold = true; tell(`Natural voice is too slow on this device. Reading with ${voice.name}. Try the GPU voice.`, 'error'); } }
+  else tell(why === 'start' ? `Natural voice is still preparing. Reading with ${voice.name} meanwhile.` : `Natural voice is catching up. Reading with ${voice.name} meanwhile.`);
+  refresh(sess);
+  sess.t = setTimeout(() => speakNext(sess), 120);
+  if (!forceStay) generate(sess);
+}
+
+function speakNext(sess) {
+  if (S !== sess || !sess.alive) return;
+  const d = sess.d;
+  if (View.data !== d) {                          /* book was re-typeset: restart cleanly from here */
+    const i = N.current >= 0 ? N.current : sess.n; cancelAll(); setTimeout(() => N.playFrom(i)); return;
+  }
+  const i = nextSpeakable(d, sess.n);
+  if (i < 0) { cancelAll(); N.stop(); showToast('Finished the book', 'success'); return; }
+  sess.n = i;
+  const info = readyInfo(sess);
+  if (!sess.stay && (info.sec >= need(sess) || (info.end && info.sec > 0))) return handover(sess);
+
+  const s = d.sentences[i];
+  N.current = i; N.highlight();
+  try { savePosition(); renderTimelineHead(); } catch {}
+  if (!View.visible().includes(s.page)) View.goPage(s.page, { fromNarrator: true });
+  refresh(sess);
+
+  const rate = App.st.rate || 1;
+  let done = false;
+  const next = () => {
+    if (done || S !== sess || !sess.alive) return;
+    done = true; clearTimeout(sess.guard);
+    sess.n = i + 1;
+    const nx = d.sentences[i + 1];
+    sess.t = setTimeout(() => speakNext(sess), nx && nx.block !== s.block ? 320 : 40);
+  };
+  const u = new SpeechSynthesisUtterance(s.text);
+  u.voice = sess.voice; u.lang = sess.voice.lang; u.rate = rate;
+  u.onend = next;
+  u.onerror = e => {
+    if (S !== sess || !sess.alive || /interrupted|canceled/.test(e.error)) return;
+    if (++sess.errs > 6) { cancelAll(); N.stop(true); tell(`Voice error: ${e.error}`, 'error'); return; }
+    next();
+  };
+  sess.u = u;
+  sess.guard = setTimeout(() => { if (S === sess && sess.alive) { try { speechSynthesis.cancel(); } catch {} next(); } }, s.text.length * 70 / rate + 5000);
+  if (s.end > s.page && !View.visible().includes(s.end)) {
+    const fr = Math.min(.95, s.head / Math.max(1, s.text.length));
+    sess.turn = setTimeout(() => S === sess && sess.alive && View.goPage(s.end, { fromNarrator: true }), s.text.length * 68 / rate * fr);
+  }
+  speechSynthesis.speak(u);
+}
+
+/* generate natural audio for the text just AHEAD of the bridge, so it is ready when the bridge gets there */
+async function generate(sess) {
+  const { G } = sess, voice = App.st.voice, rate = App.st.rate;
+  while (S === sess && sess.alive && !sess.stay) {
+    const b = gIdx(G, sess.n);
+    if (b < 0) return;
+    if (sess.p <= b) {
+      sess.p = Math.min(G.gs.length - 1, b + 1 + lead(sess));
+      if (sess.p <= b) return;
+    }
+    if (sess.p >= G.gs.length) return;
+    const idx = sess.p, g = G.gs[idx], loaded = !!Kokoro.device, t0 = performance.now();
+    let a = null;
+    try { a = await Kokoro.synth(g.text, voice, rate); }
+    catch (e) { if (S === sess) giveUp(sess); return; }
+    if (S !== sess || !sess.alive) return;
+    if (!a) { if (++sess.nulls > 4) { giveUp(sess); return; } await sleep(300); continue; }
+    const sec = a.pcm.length / a.rate, took = (performance.now() - t0) / 1000;
+    sess.ready.set(idx, sec);
+    if (sess.jobs++ > 0 && loaded && took > .25 && sec > 1) {      /* first job includes queueing and model load */
+      const x = took / sec;
+      sess.rtf = sess.meas++ ? sess.rtf * .5 + x * .5 : x;
+      const o = rd(); o[dev()] = +sess.rtf.toFixed(2); wr(o);
+    }
+    sess.p = idx + 1;
+    if (sess.meas >= 1 && sess.rtf >= STAY_RTF) {
+      sess.stay = true;
+      stay = { dev: dev(), iso: !!window.crossOriginIsolated, until: Date.now() + 10 * 60e3 };
+      stayTold = true;
+      tell(`Natural voice is too slow on this device (${sess.rtf.toFixed(1)}x). Staying on ${sess.voice.name}. Try the GPU voice.`, 'error');
+    }
+    refresh(sess);
+  }
+}
+function giveUp(sess) {
+  sess.stay = true; sess.fail = true;
+  tell(`Natural voice couldn't start here. Staying on ${sess.voice.name}.`, 'error');
+  refresh(sess);
+}
+
+/* ---------- switch back to the natural voice at a sentence boundary ---------- */
+function handover(sess) {
+  const n = sess.n;
+  cancelAll();
+  tell('Natural voice is ready. Switching back.', 'success');
+  A.until = 0; A.count = 0;
+  v3Play.call(N, n);
+  if (App.st.engine === 'kokoro' && N.playing) startMonitor(n, AFTER_HANDOVER_MS);
+}
+
+/* ---------- watch the natural run: bridge if it never starts, or runs dry ---------- */
+function startMonitor(first, limit) {
+  clearInterval(M.poll);
+  Object.assign(M, { mode: 'kokoro', first, limit, since: Date.now(), played: 0 });
+  M.poll = setInterval(watch, 150);
+}
+function watch() {
+  if (M.mode !== 'kokoro') return;
+  if (!N.playing || App.st.engine !== 'kokoro' || !View.data) { clearInterval(M.poll); M.mode = 'off'; return; }
+  if (A.count === 0) {
+    if (Date.now() - M.since > M.limit) {
+      if (M.limit > WATCH_MS) bonus = Math.min(12, bonus + 3);
+      beginBridge(M.first, 'start');
+    }
+    return;
+  }
+  if (!M.played) M.played = Date.now();
+  if (N.ctx && N.ctx.currentTime > A.until + .35) {
+    const n = nextSpeakable(View.data, N.current + 1);
+    if (n < 0) return;                            /* end of the book: let it finish */
+    if (Date.now() - M.played < 6000) bonus = Math.min(12, bonus + 3);
+    beginBridge(n, 'catchup');
+  }
+}
+
+/* ---------- hooks ---------- */
+N.halt = function () { cancelAll(); return prevHalt.apply(this, arguments); };
+N.playFrom = function (i) {
+  cancelAll();
+  A.until = 0; A.count = 0;
+  const canBridge = !!pickVoice();
+  if (App.st.engine === 'kokoro' && canBridge && stay && stay.until > Date.now() && stay.dev === dev() && stay.iso === !!window.crossOriginIsolated && View.data) {
+    N.playing = true; setPlayIcon(true);
+    return beginBridge(i, 'start', true);         /* we already know this device is too slow */
+  }
+  v3Play.call(this, i);
+  if (App.st.engine !== 'kokoro' || !this.playing || !canBridge) return;
+  startMonitor(i, WATCH_MS);
+};
+
+window.NarrationBridge = () => ({ mode: M.mode, bonus, stay, session: S && { n: S.n, rtf: S.rtf, ready: [...S.ready.keys()], stay: S.stay } });
+})();
+</script>
+
 </body>
 </html>
