@@ -9389,7 +9389,7 @@ const dev = () => Kokoro.device || 'CPU';
 const ckey = (t, v, r) => `${v}|${r}|${t}`;   /* same key Kokoro.synth caches under */
 const fmt = b => b >= 1e9 ? (b / 1e9).toFixed(2) + ' GB' : b >= 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(0, Math.round(b / 1e3)) + ' KB';
 /* how much audio to hold before starting: slow devices wait once, then play without gaps */
-const needFor = x => x < .65 ? 2 : x <= 1 ? 4 : Math.min(24, Math.max(6, 60 * (1 - 1 / x)));
+const needFor = x => x < .65 ? 2 : x <= 1 ? 4 : Math.min(12, Math.max(6, 60 * (1 - 1 / x)));
 const refreshPanel = () => { try { if (App.comp === 'Narration' && App.tab === 'presets') renderRight(); } catch {} };
 
 /* =====================================================================
@@ -9551,6 +9551,7 @@ Kokoro.synth = function (text, voice, speed) {
   const p = (async () => {
     const hit = await dbGet(key);
     if (hit) return toAudio(hit);
+    this.cache.delete(key);   /* otherwise origSynth finds this very promise in the cache and waits on itself forever */
     const r = await origSynth(text, voice, speed);
     if (r && r.pcm) dbPut(key, r);
     return r;
