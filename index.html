@@ -8658,6 +8658,7 @@ body.marking #book .pg-body mark.hl::selection { background:color-mix(in srgb,va
 @media (max-width:640px){.bcw-steps button>span{display:none}.bcw-steps li.now button>span{display:inline}.bcw-vg{grid-template-columns:1fr}#bcOffModal .mx-ft{padding:12px 16px;flex-wrap:wrap}.bcw-pct{font-size:48px}}
 @media (prefers-reduced-motion:reduce){.exp-prog-bar.ind{animation:none;width:100%!important;opacity:.4}}
 </style>
+
 <script id="bc-offline-js">
 (() => {
 const $ = (s, r = document) => r.querySelector(s);
@@ -9366,43 +9367,229 @@ update();
 })();
 </script>
 
-<script id="bc-narration-boost">
+<script id="bc-narration-v2">
 (() => {
-const LOOK = 14;            /* sentences prepared ahead while narrating */
-const WARM = 3;             /* sentences prepared in advance when idle */
-let warmKey = '';
+'use strict';
+const N = Narrator;
+const MAXC = 220;      /* characters per synth call (2-3 sentences) */
+const LOOK_SEC = 50;   /* keep this much audio buffered ahead */
+const MAXREQ = 3;      /* synth jobs queued in the worker at once */
+const WARM_SEC = 25;   /* idle: prepare this much audio so Play starts instantly */
+const CPS = 15;        /* rough characters spoken per second at 1x */
+const RTF_KEY = 'bookcraft.rtf';
 
-function upcoming(from, n) {
-  const d = View.data, out = [];
-  for (let i = from; i < d.sentences.length && out.length < n; i++) {
-    const t = d.sentences[i].text;
-    if (speakable(t)) out.push(t);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rd = () => { try { return JSON.parse(localStorage.getItem(RTF_KEY)) || {}; } catch { return {}; } };
+const wr = o => { try { localStorage.setItem(RTF_KEY, JSON.stringify(o)); } catch {} };
+const dev = () => Kokoro.device || 'CPU';
+const ckey = (t, v, r) => `${v}|${r}|${t}`;               /* same key Kokoro.synth caches under */
+const needFor = x => x < .5 ? 2 : x < .8 ? 4 : x < 1 ? 12 : 30;
+const NON_EN = /[\u0600-\u06FF\u0590-\u05FF\u4E00-\u9FFF\u0400-\u04FF]/;
+
+/* ---------- group sentences into synth-sized chunks (never across a paragraph or page) ---------- */
+function groupsOf(d) {
+  if (d._grp) return d._grp;
+  const gs = [], of = new Int32Array(d.sentences.length).fill(-1);
+  let cur = null;
+  d.sentences.forEach((s, i) => {
+    if (!speakable(s.text)) return;
+    if (cur && cur.block === s.block && cur.page === s.page && cur.len + s.text.length < MAXC) { cur.ids.push(i); cur.len += s.text.length + 1; }
+    else { cur = { ids: [i], block: s.block, page: s.page, len: s.text.length }; gs.push(cur); }
+    of[i] = gs.length - 1;
+  });
+  gs.forEach(g => { g.text = g.ids.map(i => d.sentences[i].text).join(' '); g.w = g.ids.map(i => d.sentences[i].text.length + 1); });
+  return d._grp = { gs, of };
+}
+function plan(d, i) {
+  const { gs, of } = groupsOf(d);
+  let gi = of[i]; if (gi < 0) gi = gs.findIndex(g => g.ids[0] >= i);
+  if (gi < 0) return [];
+  const items = gs.slice(gi), g = items[0], k = g.ids.indexOf(i);
+  if (k > 0) {
+    const ids = g.ids.slice(k), w = g.w.slice(k);
+    if (Kokoro.cache.has(ckey(g.text, App.st.voice, App.st.rate))) {
+      /* the full chunk is already generated: reuse it and skip the part that was already read */
+      items[0] = { ...g, ids, w, skip: g.w.slice(0, k).reduce((a, b) => a + b, 0) / g.w.reduce((a, b) => a + b, 0) };
+    } else items[0] = { ...g, ids, w, text: ids.map(x => d.sentences[x].text).join(' ') };
   }
-  return out;
+  return items;
 }
+const trim = (p, sr) => {
+  let s = 0, e = p.length; const th = 0.008, pad = Math.round(sr * 0.03);
+  while (s < e && Math.abs(p[s]) < th) s++;
+  while (e > s && Math.abs(p[e - 1]) < th) e--;
+  return e > s ? p.subarray(Math.max(0, s - pad), Math.min(p.length, e + pad)) : p;
+};
 
-function pump() {
+/* ---------- the run: one object per Play ---------- */
+let run = null, firstSample = true;
+const baseHalt = N.halt.bind(N), basePlay = N.playFrom.bind(N);
+
+function teardown(r) {
+  r.alive = false; clearInterval(r.tick); clearTimeout(r.turnT);
+  r.src.forEach(s => { s.onended = null; try { s.stop(); } catch {} });
+  try { r.gain.disconnect(); } catch {}
+  if (r.shown) narratorStatus('');
+}
+N.halt = function () { baseHalt(); wKey = ''; cand = ''; if (run) { teardown(run); run = null; } };
+
+N.playFrom = function (i) {
+  this.halt();
+  if (App.st.engine === 'kokoro' && !navigator.onLine && window.BCOffline && !BCOffline.voiceOk()) { App.st.engine = 'system'; BCOffline.fellBack = true; BCOffline.once('voice', 'Voice pack not downloaded. Using the system voice.'); }
+  if (App.st.engine === 'kokoro' && NON_EN.test(View.data?.sentences[i]?.text || '')) { showToast('Kokoro narrates English. Switched to a system voice.'); App.st.engine = 'system'; saveSettings(); }
+  if (App.st.engine !== 'kokoro') return basePlay(i);
+  const d = View.data; if (!d) return;
+  this.ctx = this.ctx || new AudioContext(); this.ctx.resume();
+  this.playing = true; setPlayIcon(true);
+  const items = plan(d, i);
+  if (!items.length) { this.stop(); return showToast('Finished the book', 'success'); }
+  const r = run = { d, ctx: this.ctx, items, voice: App.st.voice, rate: App.st.rate, alive: true, playing: false, done: false,
+    held: [], heldSec: 0, next: 0, tl: [], src: new Set(), underruns: 0, shown: false, lastMsg: '', lastArr: 0, hinted: false };
+  r.gain = r.ctx.createGain(); r.gain.connect(r.ctx.destination);
+  r.rtf = rd()[dev()] ?? 0.7; r.need = needFor(r.rtf);
+  /* immediate feedback: highlight where we are starting and show the page */
+  const first = d.sentences[items[0].ids[0]];
+  this.current = items[0].ids[0]; this.highlight();
+  if (!View.visible().includes(first.page)) View.goPage(first.page, { fromNarrator: true });
+  r.tick = setInterval(() => tick(r), 120);
+  produce(r); status(r);
+};
+
+/* ---------- producer: keeps the voice worker busy, in order ---------- */
+async function produce(r) {
+  const infl = [], est = g => g.text.length / (CPS * r.rate);
+  const ahead = () => r.heldSec + (r.playing ? Math.max(0, r.next - r.ctx.currentTime) : 0) + infl.reduce((a, h) => a + est(h.g), 0);
+  let p = 0;
   try {
-    if (!View.data || App.st.engine !== 'kokoro') return;
-    const { voice, rate } = App.st;
-
-    if (Narrator.playing) {
-      const base = Narrator.current >= 0 ? Narrator.current + 1 : Narrator.firstOnView();
-      upcoming(base, LOOK).forEach(t => Kokoro.synth(t, voice, rate).catch(() => {}));
-      return;
+    while (r.alive) {
+      while (r.alive && p < r.items.length && infl.length < MAXREQ && ahead() < LOOK_SEC) {
+        const g = r.items[p++];
+        infl.push({ g, t: performance.now(), tries: 0, pr: Kokoro.synth(g.text, r.voice, r.rate) });
+      }
+      if (!infl.length) { if (p >= r.items.length) break; await sleep(250); continue; }
+      const h = infl[0], a = await h.pr;
+      if (!r.alive) return;
+      if (!a) {   /* dropped by a flush: ask again */
+        if (++h.tries > 3) { infl.shift(); continue; }
+        await sleep(150); h.t = performance.now(); h.pr = Kokoro.synth(h.g.text, r.voice, r.rate); continue;
+      }
+      infl.shift(); arrive(r, h, a);
     }
-
-    /* idle: get the first sentences ready so Play starts instantly,
-       but only if the voice is already saved on this device */
-    if (!(window.BCOffline && BCOffline.voiceOk())) return;
-    const first = Narrator.firstOnView();
-    const key = [App.book && App.book.id, first, voice, rate].join('|');
-    if (key === warmKey) return;
-    warmKey = key;
-    upcoming(first, WARM).forEach(t => Kokoro.synth(t, voice, rate).catch(() => {}));
-  } catch (e) {}
+  } catch (e) { if (r.alive) fail(r, e); return; }
+  if (r.alive) { r.done = true; open(r); }
 }
-setInterval(pump, 500);
+function arrive(r, h, a) {
+  const now = performance.now(), sec0 = a.pcm.length / a.rate, spent = (now - Math.max(h.t, r.lastArr)) / 1000;
+  r.lastArr = now;
+  if (firstSample) firstSample = false;                 /* the first one includes model start-up */
+  else if (spent > 0.12 && sec0 > 0.3) {                /* ignore cache hits */
+    r.rtf = r.rtf * 0.4 + (spent / sec0) * 0.6;
+    const o = rd(); o[dev()] = +r.rtf.toFixed(2); wr(o);
+    if (!r.playing && !r.underruns) r.need = needFor(r.rtf);
+  }
+  let pcm = a.pcm;
+  if (h.g.skip) pcm = pcm.subarray(Math.floor(pcm.length * h.g.skip));
+  pcm = trim(pcm, a.rate);
+  if (pcm.length < 256) return;
+  r.held.push({ g: h.g, pcm, sr: a.rate }); r.heldSec += pcm.length / a.rate;
+  open(r);
+}
+/* the gate: hold audio back until there is enough of it to play without stalling */
+function open(r) {
+  if (!r.alive) return;
+  if (!r.playing && r.held.length && (r.heldSec >= r.need || r.done)) r.playing = true;
+  if (r.playing) { while (r.held.length) schedule(r, r.held.shift()); r.heldSec = 0; }
+  status(r);
+}
+function schedule(r, h) {
+  const c = r.ctx, buf = c.createBuffer(1, h.pcm.length, h.sr);
+  buf.copyToChannel(h.pcm, 0);
+  const s = c.createBufferSource(); s.buffer = buf; s.connect(r.gain);
+  const t = Math.max(r.next, c.currentTime + 0.04);
+  s.start(t); r.src.add(s); s.onended = () => r.src.delete(s);
+  const tot = h.g.w.reduce((a, b) => a + b, 0); let acc = t;
+  h.g.ids.forEach((sid, k) => { const dur = buf.duration * h.g.w[k] / tot; r.tl.push({ sid, t0: acc, t1: acc + dur }); acc += dur; });
+  const last = h.g.ids[h.g.ids.length - 1], nx = r.d.sentences[last + 1];
+  r.next = t + buf.duration + (nx && nx.block !== r.d.sentences[last].block ? 0.4 : 0.12);
+}
+
+/* ---------- follow the audio clock: highlight, page turns, stalls, finish ---------- */
+function tick(r) {
+  if (!r.alive) return;
+  if (View.data !== r.d) {   /* the book was re-typeset: carry on from the same sentence */
+    r.alive = false; const i = N.current >= 0 ? N.current : N.firstOnView(); setTimeout(() => N.playFrom(i)); return;
+  }
+  const now = r.ctx.currentTime; let cur = null, up = null;
+  for (const e of r.tl) { if (e.t0 <= now && now < e.t1 + 0.5) cur = e; else if (e.t0 > now) { up = e; break; } }
+  if (cur && cur.sid !== N.current) follow(r, cur);
+  else if (up && up.t0 - now < 0.5) {   /* start turning the page just before the next sentence */
+    const s = r.d.sentences[up.sid];
+    if (!View.visible().includes(s.page)) View.goPage(s.page, { fromNarrator: true });
+  }
+  while (r.tl.length > 4 && r.tl[0].t1 < now - 3) r.tl.shift();
+  if (r.done && !r.playing && !r.held.length) { N.stop(); return showToast('Finished the book', 'success'); }
+  if (r.playing && !r.held.length && now > r.next + 0.05) {
+    if (r.done) { if (now > r.next + 0.3) { N.stop(); showToast('Finished the book', 'success'); } return; }
+    r.playing = false; r.underruns++; r.need = Math.min(40, Math.max(4, r.need * 1.6));   /* generation fell behind: rebuffer */
+    if (r.underruns >= 2 && !r.hinted) {
+      r.hinted = true;
+      showToast(`The voice is generating slower than it plays (${r.rtf.toFixed(1)}x on ${dev()}, ${window.crossOriginIsolated ? 'multi' : 'single'}-threaded). The System voice is instant.`, 'error');
+    }
+  }
+  status(r);
+}
+function follow(r, e) {
+  N.current = e.sid; N.highlight(); savePosition(); renderTimelineHead();
+  const s = r.d.sentences[e.sid];
+  if (!View.visible().includes(s.page)) View.goPage(s.page, { fromNarrator: true });
+  clearTimeout(r.turnT);
+  if (s.end > s.page && !View.visible().includes(s.end)) {   /* a sentence that runs over the page: turn part-way through */
+    const fr = Math.min(.95, s.head / Math.max(1, s.text.length));
+    r.turnT = setTimeout(() => r.alive && View.goPage(s.end, { fromNarrator: true }), (e.t1 - e.t0) * 1000 * fr);
+  }
+}
+function status(r) {
+  let msg = '', p = 0;
+  if (r.alive && !r.playing && Kokoro.device) {   /* before the model is loaded the worker reports its own progress */
+    msg = `${r.underruns ? 'Buffering' : 'Preparing narration'} · ${Math.min(r.heldSec, r.need).toFixed(0)} of ${r.need.toFixed(0)}s`;
+    p = Math.min(1, r.heldSec / r.need);
+  }
+  if (msg) { if (msg !== r.lastMsg) { narratorStatus(msg, p); r.lastMsg = msg; } r.shown = true; }
+  else if (r.shown) { narratorStatus(''); r.shown = false; r.lastMsg = ''; }
+}
+function fail(r, e) {
+  console.error(e);
+  const i = N.current >= 0 ? N.current : r.items[0].ids[0];
+  N.halt();
+  if (window.speechSynthesis) { showToast('Kokoro unavailable, using the system voice', 'error'); App.st.engine = 'system'; Kokoro.reset(); renderRight(); N.playFrom(i); }
+  else { N.stop(true); showToast(e.message, 'error'); }
+}
+
+/* ---------- idle: have the first seconds ready, so Play starts instantly ---------- */
+let saved = false, wKey = '', cand = '';
+(async () => { try { if (await caches.has('transformers-cache')) saved = (await (await caches.open('transformers-cache')).keys()).some(q => /onnx\/model/.test(q.url)); } catch {} })();
+function warm() {
+  try {
+    if (!View.data || N.playing || App.st.engine !== 'kokoro') return;
+    if (!(Kokoro.device || saved || (window.BCOffline && BCOffline.voiceOk()))) return;
+    const d = View.data, i = N.firstOnView(), { gs, of } = groupsOf(d);
+    let gi = of[i]; if (gi < 0) gi = gs.findIndex(g => g.ids[0] >= i);
+    if (gi < 0) return;
+    const k = [App.book && App.book.id, gi, App.st.voice, App.st.rate].join('|');
+    if (k === wKey) return;
+    if (k !== cand) { cand = k; return; }   /* wait until the reader has settled on this page */
+    wKey = k; Kokoro.flush();               /* drop warm-up work for pages we already left */
+    let est = 0;
+    for (let j = gi; j < gs.length && est < WARM_SEC; j++) {
+      Kokoro.synth(gs[j].text, App.st.voice, App.st.rate).catch(() => {});
+      est += gs[j].text.length / (CPS * App.st.rate);
+    }
+  } catch {}
+}
+setInterval(warm, 800);
+
+/* handy in the console: NarrationStats() */
+window.NarrationStats = () => ({ device: dev(), rtf: rd(), isolated: !!window.crossOriginIsolated, cores: navigator.hardwareConcurrency });
 })();
 </script>
 
