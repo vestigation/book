@@ -10150,11 +10150,14 @@ window.NarrationBridge = () => ({ mode: M.mode, bonus, stay, session: S && { n: 
 (() => {
 'use strict';
 const N = Narrator;
-const WAIT_MS = 25000;           /* how long Play waits for the natural voice before bridging */
-let gate = 0;
+const WAIT_MS = 40000;
+let gate = 0, resetDone = false;
 
-/* 1. Clear stale speed data that made the bridge demand ~13s of buffer */
+/* 1. Default back to the GPU voice whenever WebGPU exists (the original behaviour) */
 try { localStorage.removeItem('bookcraft.rtf'); } catch {}
+if (App.st.gpu !== false) App.st.gpu = true;
+App.st.kokoroMode = 'auto';
+saveSettings();
 
 /* 2. Purge poisoned cache entries (HTML saved under a .wasm/.mjs/.js/.onnx/.bin URL) */
 (async () => {
@@ -10164,35 +10167,35 @@ try { localStorage.removeItem('bookcraft.rtf'); } catch {}
       for (const req of await c.keys()) {
         if (!/\.(wasm|mjs|js|onnx|bin)$/i.test(new URL(req.url).pathname)) continue;
         const r = await c.match(req);
-        if (r && /text\/html/i.test(r.headers.get('content-type') || '')) { await c.delete(req); console.warn('Removed poisoned cache entry', req.url); }
+        if (r && /text\/html/i.test(r.headers.get('content-type') || '')) await c.delete(req);
       }
     }
   } catch {}
 })();
 
-/* 3. Play waits for the natural voice to load first; the system-voice bridge only covers a real stall */
+/* 3. Play waits for the natural voice; the system-voice bridge only covers a real stall */
 const prevPlay = N.playFrom, prevHalt = N.halt;
 N.halt = function () { gate++; return prevHalt.apply(this, arguments); };
 
 N.playFrom = function (i) {
+  /* if the engine already loaded on CPU this session but a GPU is available, reload it on GPU once */
+  if (!resetDone && Kokoro.device === 'CPU' && navigator.gpu && navigator.onLine && App.st.gpu !== false) {
+    resetDone = true; Kokoro.reset();
+  }
   if (App.st.engine !== 'kokoro' || Kokoro.device || !View.data) return prevPlay.call(this, i);
   this.halt();
   const tok = ++gate;
   this.playing = true; setPlayIcon(true);
-  narratorStatus('Loading natural voice…', 0.1);
-
-  let timedOut = false, err = null;
+  narratorStatus('Loading natural voice (first time downloads it once)…', 0.1);
+  let err = null;
   Promise.race([
     Kokoro.load().then(() => true),
-    new Promise(r => setTimeout(() => { timedOut = true; r(false); }, WAIT_MS))
-  ]).catch(e => { err = e; return false; }).then(ok => {
-    if (tok !== gate || !N.playing) return;           /* user paused or moved on */
+    new Promise(r => setTimeout(() => r(false), WAIT_MS))
+  ]).catch(e => { err = e; return false; }).then(() => {
+    if (tok !== gate || !N.playing) return;
     narratorStatus('');
-    if (!ok && err) {
-      console.error('Kokoro load failed', err, Kokoro.diags);
-      showToast('Natural voice failed to load: ' + (err.message || err) + (Kokoro.diags?.length ? ' [' + Kokoro.diags[0] + ']' : ''), 'error');
-    }
-    prevPlay.call(N, i);                              /* loaded: normal natural playback. Not loaded: bridge takes over */
+    if (err) showToast('Natural voice failed: ' + (err.message || err) + (Kokoro.diags?.length ? ' [' + Kokoro.diags[0] + ']' : ''), 'error');
+    prevPlay.call(N, i);
   });
 };
 })();
