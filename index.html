@@ -10201,5 +10201,524 @@ N.playFrom = function (i) {
 })();
 </script>
 
+<style id="bc-ocr2-css">
+.bco2{margin:0 0 14px;padding:12px 12px 10px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-card)}
+.bco2 .section-label{margin:0 0 4px}
+.bco2 .irow.wide{padding:9px 0;margin:0;border-bottom:1px solid var(--border-color);align-items:center}
+.bco2 .il{white-space:normal}
+.bco2 .il small{display:block;margin-top:2px;font-size:10.5px;line-height:1.4;color:var(--text-muted)}
+.bco2 .insp-action-btn{margin-top:8px}
+.bco2 .bco2-seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:#0f0f0f;border:1px solid var(--border-color);border-radius:8px;margin-top:8px}
+.bco2 .bco2-seg button{height:28px;border:0;border-radius:6px;background:transparent;color:var(--text-secondary);font:500 11.5px Inter,sans-serif;cursor:pointer}
+.bco2 .bco2-seg button.on{background:#2c2c34;color:#fff}
+.bco2 .bco2-note{margin:10px 0 0;font-size:11px;line-height:1.5;color:var(--text-secondary)}
+#bcOcrWarn{max-width:min(560px,calc(100vw - 32px));flex-wrap:wrap;align-items:center;z-index:99999}
+#bcOcrWarn span{flex:1 1 260px;line-height:1.45}
+</style>
+
+<script id="bc-ocr2">
+(() => {
+'use strict';
+/* =====================================================================
+   CORE: turns positioned text (from the PDF text layer or from OCR words)
+   into headings, paragraphs, bullet lists, bold runs and readable tables.
+   ===================================================================== */
+const FB = FL_B, FI = FL_I;
+const SYM = '\\u2022\\u25E6\\u25AA\\u2023\\u25CF\\u25A0\\u25A1\\u25AB\\u27A2\\u27A4\\u25BA\\u25B8\\u25C6\\u25C7\\u2713\\u2714\\u00B7\\u2219\\u2043\\uE000-\\uF8FF\\uFFFD';
+const SYM1 = new RegExp('^[' + SYM + '\\-\\u2013\\u2014*]$');
+const SYM_LEAD = new RegExp('^\\s*[' + SYM + ']\\s*(?=\\S)');
+const PUA = /[\uE000-\uF8FF\uFFFD]/g;
+const BUL_TXT = /^[\u2022\u25E6\u25AA\u2023\u25CF\u25A0*\-\u2013]\s+/;
+
+const sh = (f, k) => (f && f.length ? f.map(([a, b, x]) => [a + k, b + k, x]) : []);
+const clip = (f, len) => (f || []).map(([a, b, x]) => [a, Math.min(b, len), x]).filter(r => r[1] > r[0]);
+const mergeF = f => {
+  const s = f.filter(x => x[1] > x[0]).sort((p, q) => p[0] - q[0] || p[1] - q[1]), o = [];
+  for (const r of s) { const l = o[o.length - 1]; if (l && l[2] === r[2] && r[0] <= l[1]) l[1] = Math.max(l[1], r[1]); else o.push([...r]); }
+  return o;
+};
+const upper = s => /\p{L}{2}/u.test(s) && s === s.toUpperCase();
+const boldAll = c => !!c && c.f.length === 1 && c.f[0][0] === 0 && c.f[0][1] >= c.text.length && !!(c.f[0][2] & FB);
+const sent = s => { s = s.trim(); return (upper(s) ? s.toLowerCase() : s).replace(/^\p{L}/u, c => c.toUpperCase()).replace(/(\s\/\s)(\p{L})/gu, (m, a, b) => a + b.toUpperCase()); };
+
+/* one table cell / text segment, keeping per-character bold and italic */
+function cellOf(group, rtl) {
+  let raw = '', fl = [], prev = null;
+  for (const it of group) {
+    if (prev) {
+      const gap = rtl ? prev.x - (it.x + it.w) : it.x - (prev.x + prev.w);
+      if (gap > it.size * 0.16 && !/\s$/.test(raw) && !/^\s/.test(it.str)) { raw += ' '; fl.push(0); }
+    }
+    const f = (it.b ? FB : 0) | (it.i ? FI : 0);
+    raw += it.str; for (let k = 0; k < it.str.length; k++) fl.push(f);
+    prev = it;
+  }
+  const r = cleanF(raw, fl);
+  return { text: r.text, f: r.f, x0: Math.min(...group.map(i => i.x)), x1: Math.max(...group.map(i => i.x + i.w)) };
+}
+
+/* one visual row of items -> a line made of one or more cells */
+function buildLine(r) {
+  const its = r.items.filter(i => i.str.trim());
+  if (!its.length) return null;
+  const rtl = its.filter(i => i.rtl).length > its.length / 2;
+  its.sort((a, b) => (rtl ? b.x - a.x : a.x - b.x));
+  const size = median(its.flatMap(i => Array(Math.min(40, i.str.length)).fill(Math.round(i.size * 2) / 2))) || r.size;
+  let marker = null;
+  if (!rtl && its.length > 1) {                       /* bullet / number printed as its own text run */
+    const a = its[0], s = a.str.trim(), g = its[1].x - (a.x + a.w);
+    const sym = s.length === 1 && SYM1.test(s), num = /^\(?(\d{1,3}|[a-z])[.)]$/.test(s);
+    if ((sym || num) && g < a.size * 2.8 && g > -2) { marker = { t: sym ? '\u2022' : s, x: a.x, tx: its[1].x }; its.shift(); }
+  }
+  if (!marker && !rtl) {                              /* bullet glyph glued to the first word */
+    const a = its[0], m = a.str.match(SYM_LEAD);
+    if (m) { marker = { t: '\u2022', x: a.x, tx: null }; a.str = a.str.slice(m[0].length); }
+  }
+  its.forEach(i => { i.str = i.str.replace(PUA, ''); });
+  const live = its.filter(i => i.str.trim());
+  if (!live.length) return null;
+  const cells = []; let grp = [live[0]];
+  for (let k = 1; k < live.length; k++) {
+    const p = live[k - 1], c = live[k], gap = rtl ? p.x - (c.x + c.w) : c.x - (p.x + p.w);
+    if (gap > Math.max(c.size * 1.1, 6)) { cells.push(grp); grp = [c]; } else grp.push(c);
+  }
+  cells.push(grp);
+  const cs = cells.map(g => cellOf(g, rtl)).filter(c => c.text);
+  if (!cs.length) return null;
+  let text, f = null;
+  if (marker) { const pre = marker.t + ' '; cs[0].text = pre + cs[0].text; cs[0].f = sh(cs[0].f, pre.length); }
+  if (cs.length === 1) { text = cs[0].text; f = cs[0].f; } else text = cs.map(c => c.text).join(' ');
+  const x0 = Math.min(...cs.map(c => c.x0)), x1 = Math.max(...cs.map(c => c.x1));
+  return {
+    cells: cs, text, f, y: r.y, size, rtl, x0: marker ? Math.min(x0, marker.x) : x0, x1, marker,
+    caps: cs.length === 1 && !marker && text.length >= 4 && text.length <= 70 && upper(text) && !/[.!?;,:]$/.test(text)
+  };
+}
+
+function rowsOf(items) {
+  items = items.slice().sort((a, b) => a.y - b.y || a.x - b.x);
+  const rows = [];
+  for (const it of items) {
+    const r = rows[rows.length - 1];
+    if (r && Math.abs(it.y - r.y) < Math.max(it.size, r.size) * 0.45) { r.items.push(it); if (it.str.length > 3) r.size = Math.max(r.size, it.size); }
+    else rows.push({ y: it.y, size: it.size, items: [it] });
+  }
+  const lines = rows.map(buildLine).filter(Boolean);
+  const a = lines.map(l => l.x0).sort((p, q) => p - q), b = lines.map(l => l.x1).sort((p, q) => p - q);
+  const left = a[Math.floor(a.length * 0.1)] || 0, right = b[Math.floor(b.length * 0.92)] || 0;
+  lines.forEach(l => { l.left = left; l.right = right; });
+  return lines;
+}
+
+/* two real text columns only: a wide gutter AND both sides made of full-width lines (tables are not columns) */
+function regions(items, W) {
+  if (items.length < 60) return [items];
+  let best = null;
+  for (let x = W * 0.38; x <= W * 0.62; x += W * 0.008) {
+    let cross = 0, left = 0, right = 0;
+    for (const i of items) { if (i.x < x - 1 && i.x + i.w > x + 1) cross++; else if (i.x + i.w <= x + 1) left++; else right++; }
+    if (left > items.length * 0.3 && right > items.length * 0.3 && cross < items.length * 0.03 && (!best || cross < best.cross)) best = { x, cross };
+  }
+  if (!best) return [items];
+  const isFull = i => i.x < best.x - 1 && i.x + i.w > best.x + 1;
+  const full = items.filter(isFull).sort((a, b) => a.y - b.y), rest = items.filter(i => !isFull(i));
+  const filled = a => { const w = a.map(i => i.w).sort((p, q) => p - q), p95 = w[Math.floor(w.length * 0.95)] || 0; return p95 >= W * 0.28 && a.filter(i => i.w >= p95 * 0.8).length / a.length >= 0.5; };
+  if (!filled(rest.filter(i => i.x < best.x)) || !filled(rest.filter(i => i.x >= best.x))) return [items];
+  const regs = []; let top = -1e9;
+  for (const cut of [...full.map(f => f.y), 1e9]) {
+    const band = rest.filter(i => i.y > top && i.y <= cut), L = band.filter(i => i.x < best.x), R = band.filter(i => i.x >= best.x);
+    const rtl = band.filter(i => i.rtl).length > band.length / 2;
+    (rtl ? [R, L] : [L, R]).forEach(r => r.length && regs.push(r));
+    const f = full.filter(i => Math.abs(i.y - cut) < 1); if (f.length) regs.push(f);
+    top = cut;
+  }
+  return regs;
+}
+const pageLines = (items, W, opts) => ((opts && opts.cols === false) ? [items] : regions(items, W)).flatMap(rowsOf);
+
+/* ---------- tables ---------- */
+const colOf = (c, cols) => {
+  let bi = -1, bo = 0;
+  cols.forEach((k, i) => { const o = Math.min(c.x1, k.x1) - Math.max(c.x0, k.x0); if (o > bo) { bo = o; bi = i; } });
+  if (bi < 0) cols.forEach((k, i) => { if (Math.abs(c.x0 - k.x0) < 6) bi = i; });
+  return bi;
+};
+function groupTables(lines) {
+  const out = []; let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (l.cells.length < 2) { out.push({ line: l }); i++; continue; }
+    const cols = l.cells.map(c => ({ x0: c.x0, x1: c.x1 }));
+    const hdr = l.cells.every(c => upper(c.text) || boldAll(c));
+    const rows = []; let row = null, prev = null;
+    const put = (k, c) => {
+      if (!row.cells[k]) row.cells[k] = { text: c.text, f: (c.f || []).slice() };
+      else { const o = row.cells[k], off = o.text.length + 1; o.text += ' ' + c.text; o.f = o.f.concat(sh(c.f, off)); }
+      cols[k].x0 = Math.min(cols[k].x0, c.x0); cols[k].x1 = Math.max(cols[k].x1, c.x1);
+    };
+    const fits = (ln, k) => k >= 0 && (k >= cols.length - 1 || ln.x1 <= cols[k + 1].x0 + 2);
+    const feed = ln => {
+      const gap = prev ? ln.y - prev.y : 1e9;
+      if (prev && (gap > ln.size * 3.4 || gap < -1)) return false;
+      const ks = ln.cells.map(c => colOf(c, cols));
+      if (ks.some(k => k < 0)) return false;
+      if (ln.cells.length === 1 && !fits(ln, ks[0])) return false;
+      const isNew = !prev || gap >= ln.size * 1.5;
+      if (isNew && prev && ln.cells.length === 1 && (!hdr || ks[0] !== 0 || ln.text.length > 70 || ln.size > prev.size * 1.1 || boldAll(ln.cells[0]))) return false;
+      if (isNew) { row = { cells: Array(cols.length).fill(null) }; rows.push(row); }
+      ln.cells.forEach((c, j) => put(ks[j], c));
+      prev = ln; return true;
+    };
+    /* cells that are vertically centred start on a line above the first full row */
+    const pre = []; let b = out.length - 1, ay = l.y;
+    while (b >= 0 && pre.length < 3) {
+      const e = out[b]; if (!e.line || e.line.cells.length !== 1 || e.line.marker) break;
+      const p = e.line, k = colOf(p.cells[0], cols);
+      if (ay - p.y >= l.size * 1.45 || Math.abs(p.size - l.size) > l.size * 0.1 || !fits(p, k)) break;
+      pre.unshift(p); ay = p.y; b--;
+    }
+    let ok = pre.every(feed), j = i;
+    if (ok) while (j < lines.length && feed(lines[j])) j++;
+    if (ok && (rows.length >= 2 || l.cells.length >= 3)) { out.length = b + 1; out.push({ table: { rows, hdr } }); i = j; }
+    else { out.push({ line: l }); i++; }
+  }
+  return out;
+}
+
+const blk = (t, text, f, pg, extra) => { const b = { t, text, page: pg, ...extra }, m = f && mergeF(f); if (m && m.length) { b.f = m; b.fl = text.length; } return b; };
+const labelled = (label, c, pg) => (label ? blk('li', label + ': ' + c.text, [[0, label.length + 1, FB], ...sh(c.f, label.length + 2)], pg) : blk('li', c.text, c.f, pg));
+const shortCell = c => !!c && c.text.length <= 52 && c.text.split(/\s+/).length <= 9;
+function tableBlocks(t, out, pg) {
+  const rows = t.rows, hdr = t.hdr ? rows[0] : null, body = hdr ? rows.slice(1) : rows, nc = rows[0].cells.length;
+  const lbl = k => { const c = hdr && hdr.cells[k]; return c ? sent(c.text) : ''; };
+  if (hdr && !body.length) { out.push(blk('p', hdr.cells.filter(Boolean).map(c => sent(c.text)).join(' \u00B7 '), null, pg)); return; }
+  for (const r of body) {
+    const cs = r.cells, idx = []; cs.forEach((c, k) => { if (c && c.text) idx.push(k); });
+    if (!idx.length) continue;
+    if (idx.length === 1 && idx[0] === 0) { out.push(blk('li', cs[0].text, cs[0].f, pg)); continue; }
+    const f0 = cs[0] && cs[0].text ? cs[0] : null;
+    if (f0 && shortCell(f0)) {
+      if (nc === 2) { out.push(labelled(f0.text, cs[1], pg)); continue; }
+      let title = f0.text, from = 1;
+      if (/^\d{1,3}$/.test(f0.text.trim())) {
+        title = (lbl(0) ? lbl(0) + ' ' : '') + f0.text.trim();
+        if (cs[1] && shortCell(cs[1])) { title += ' \u2014 ' + cs[1].text; from = 2; }
+      }
+      out.push(blk('h', title, null, pg, { lv: 3 }));
+      for (let k = from; k < nc; k++) if (cs[k] && cs[k].text) out.push(labelled(lbl(k), cs[k], pg));
+    } else idx.forEach(k => out.push(labelled(lbl(k), cs[k], pg)));
+  }
+}
+
+/* ---------- headings, paragraphs, lists ---------- */
+function buildBlocks(pages) {
+  const all = []; pages.forEach(p => p.elems.forEach(e => e.line && all.push(e.line)));
+  const weight = {}; all.forEach(l => { weight[l.size] = (weight[l.size] || 0) + l.text.length; });
+  const top = Object.entries(weight).sort((a, b) => b[1] - a[1])[0], body = top ? +top[0] : 11;
+  const gaps = [];
+  pages.forEach(p => { let q = null; p.elems.forEach(e => { if (!e.line) { q = null; return; } const l = e.line; if (q && l.y > q.y && Math.abs(l.size - body) < 1 && Math.abs(q.size - body) < 1 && l.y - q.y < body * 3) gaps.push(l.y - q.y); q = l; }); });
+  const leading = median(gaps) || body * 1.3;
+  const out = []; let cur = null, prev = null, pv = -1;
+  const push = () => {
+    if (cur && cur.text.trim()) {
+      const b = { t: cur.t, text: cur.text, page: cur.page };
+      if (cur.t === 'h') b.lv = cur.lv;
+      if (cur.f && cur.f.length) { const f = mergeF(cur.f); if (f.length) { b.f = f; b.fl = cur.text.length; } }
+      out.push(b);
+    }
+    cur = null;
+  };
+  pages.forEach((page, pi) => {
+    if (page.img) { push(); out.push({ t: 'img', src: page.img, text: '', page: pi }); prev = null; return; }
+    page.elems.forEach(e => {
+      if (e.table) { push(); tableBlocks(e.table, out, pi); prev = null; return; }
+      const l = e.line, sameFlow = !!prev && pv === pi && l.y > prev.y;
+      const chap = CHAPTER_RE.test(l.text) && l.text.length < 70 && !/[.,;]$/.test(l.text) && !l.marker;
+      const isHead = l.text.length < 140 && /\p{L}/u.test(l.text) && (l.size >= body * 1.16 || chap || l.caps);
+      if (isHead) {
+        const lv = l.size < body * 1.16 && l.caps ? 3 : (l.size >= body * 1.45 || chap ? 1 : 2);
+        if (cur && cur.t === 'h' && prev && cur.lv === lv && Math.abs(prev.size - l.size) < 0.8 && sameFlow && l.y - prev.y < l.size * 1.9) cur.text += ' ' + l.text;
+        else { push(); cur = { t: 'h', lv, text: l.text, page: pi }; }
+        prev = l; pv = pi; return;
+      }
+      const bullet = !!l.marker || /^([\u2022\u25E6\u25AA\u2023\u25CF\u25A0*\-\u2013]\s+|\(?\d{1,3}[.)]\s+|\(?[a-z]\)\s+)/.test(l.text);
+      let fresh = !cur || cur.t === 'h' || bullet || Math.abs(l.size - prev.size) > body * 0.14;
+      if (!fresh) {
+        const width = Math.max(1, prev.right - prev.left);
+        const prevShort = l.rtl ? prev.x0 - prev.left > width * 0.22 : prev.right - prev.x1 > width * 0.22;
+        const ended = /[.!?:\u061F\u3002]["'\u201D\u2019)\]]*$/.test(prev.text);
+        const indented = l.rtl ? l.right - l.x1 > body * 0.9 : l.x0 - l.left > body * 0.9;
+        const prevIndented = l.rtl ? prev.right - prev.x1 > body * 0.9 : prev.x0 - prev.left > body * 0.9;
+        const gap = l.y - prev.y;
+        if (sameFlow && gap > leading * 1.42) fresh = true;
+        else if (sameFlow && gap > leading * 1.12 && prev.text.length < 70 && l.text.length < 70 && !/[.!?:,;]$/.test(prev.text)) fresh = true; /* label lists */
+        else if (cur.t === 'li' && cur.tx != null && !l.rtl && cur.tx - cur.mx > l.size * 0.4 && l.x0 < cur.tx - l.size * 0.7) fresh = true; /* back at the margin: the list ended */
+        else if (indented && !prevIndented && cur.t !== 'li') fresh = true;
+        else if (ended && prevShort) fresh = true;
+        else if (!sameFlow && ended && indented) fresh = true;
+      }
+      if (fresh) {
+        push();
+        let text = l.text, f = l.f ? l.f.slice() : [];
+        if (bullet) { const m = text.match(BUL_TXT); if (m) { text = text.slice(m[0].length); f = shiftF(f, m[0].length) || []; } }
+        cur = { t: bullet ? 'li' : 'p', text, f, page: pi, mx: l.marker ? l.marker.x : null, tx: l.marker ? l.marker.tx : null };
+      } else {
+        const hy = /\p{L}[-\u2010]$/u.test(cur.text) && /^\p{Ll}/u.test(l.text);
+        let off;
+        if (hy) { cur.text = cur.text.slice(0, -1); cur.f = clip(cur.f, cur.text.length); off = cur.text.length; }
+        else { off = cur.text.length + 1; cur.text += ' '; }
+        cur.text += l.text; cur.f = (cur.f || []).concat(sh(l.f, off));
+      }
+      prev = l; pv = pi;
+    });
+  });
+  push();
+  return out;
+}
+
+/* ---------- font weight / style from the PDF's own fonts ---------- */
+async function fontFlags(page, name) {
+  let v = { b: 0, i: 0 };
+  try {
+    const get = () => { try { return page.commonObjs.has(name) ? page.commonObjs.get(name) : null; } catch (e) { return null; } };
+    let f = get();
+    if (!f) { await page.getOperatorList(); f = get(); }
+    if (f) { const nm = String(f.name || f.fallbackName || ''); v = { b: (f.bold || /bold|black|heavy|semibold|demi/i.test(nm)) ? 1 : 0, i: (f.italic || /italic|oblique/i.test(nm)) ? 1 : 0 }; }
+  } catch (e) { /* no style info: plain text */ }
+  return v;
+}
+/* a text layer that exists but is garbage (bad hidden OCR, broken font maps) */
+function layerBad(items) {
+  const t = items.map(i => i.str).join(''), n = t.replace(/\s/g, '').length;
+  if (n < 40) return false;
+  const good = (t.match(/[\p{L}\p{N}]/gu) || []).length, odd = (t.match(/[\uE000-\uF8FF\uFFFD\u0000-\u001F]/g) || []).length;
+  const words = items.flatMap(i => i.str.split(/\s+/)).filter(Boolean), avg = n / Math.max(1, words.length);
+  return good / n < 0.6 || odd / n > 0.12 || (words.length > 40 && avg < 2.2);
+}
+
+/* ---------- OCR ---------- */
+function enhance(cv) {                       /* grayscale + contrast stretch: clearer ink for the OCR engine */
+  const g = cv.getContext('2d', { willReadFrequently: true }), w = cv.width, h = cv.height, im = g.getImageData(0, 0, w, h), d = im.data, hist = new Uint32Array(256);
+  for (let i = 0; i < d.length; i += 4) { const v = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000 | 0; d[i] = v; hist[v]++; }
+  const n = w * h; let lo = 0, hi = 255, acc = 0;
+  while (lo < 254 && (acc += hist[lo]) < n * 0.01) lo++;
+  acc = 0; while (hi > 1 && (acc += hist[hi]) < n * 0.01) hi--;
+  const span = Math.max(40, hi - lo);
+  for (let i = 0; i < d.length; i += 4) { const v = Math.max(0, Math.min(255, (d[i] - lo) * 255 / span)); d[i] = d[i + 1] = d[i + 2] = v; }
+  g.putImageData(im, 0, 0);
+}
+let w2 = null, w2lang = '', w2log = null;
+async function recognize(image, lang, onp) {
+  await loadScript(LIBS.tesseract);
+  if (!w2 || w2lang !== lang) {
+    if (w2) { try { await w2.terminate(); } catch (e) { /* ignore */ } w2 = null; }
+    const mk = o => Tesseract.createWorker(lang, 1, { ...o, logger: m => w2log && w2log(m) });
+    try { w2 = await mk({ workerPath: ASSET('vendor/tesseract/worker.min.js'), corePath: ASSET('vendor/tesseract/core/'), langPath: ASSET('vendor/tesseract/lang/'), workerBlobURL: false, gzip: true }); }
+    catch (e) { if (!navigator.onLine) throw e; w2 = await mk({}); }
+    w2lang = lang;
+    try { await w2.setParameters({ preserve_interword_spaces: '1', user_defined_dpi: '300' }); } catch (e) { /* older build */ }
+  }
+  w2log = m => { if (onp && m.status === 'recognizing text') onp(m.progress); };
+  const { data } = await w2.recognize(image, {}, { text: true, blocks: true });
+  return data;
+}
+/* OCR lines -> positioned words in PDF points, so the very same layout code reads them */
+function wordsToItems(data, s) {
+  const lines = (data.lines && data.lines.length ? data.lines : (data.blocks || []).flatMap(b => (b.paragraphs || []).flatMap(p => p.lines || []))).filter(l => l.words && l.words.length && l.bbox);
+  const hs = lines.map(l => l.bbox.y1 - l.bbox.y0).filter(h => h > 0), med = median(hs) || 1;
+  const bodyPt = Math.max(6, Math.min(20, med / s / 1.15));
+  const items = []; let dropped = 0, cs = 0, cn = 0;
+  for (const l of lines) {
+    const ws = l.words.filter(w => w.text && w.text.trim() && w.bbox);
+    if (!ws.length) continue;
+    const conf = ws.reduce((a, w) => a + (w.confidence || 0), 0) / ws.length, txt = ws.map(w => w.text).join('');
+    const good = (txt.match(/[\p{L}\p{N}]/gu) || []).length;
+    if (conf < 35 || good < txt.length * 0.45 || (good < 3 && conf < 70)) { dropped++; continue; }
+    cs += conf * ws.length; cn += ws.length;
+    const ratio = (l.bbox.y1 - l.bbox.y0) / med, size = ratio > 1.3 ? bodyPt * ratio : bodyPt;
+    const yb = median(ws.map(w => w.bbox.y1)) / s;
+    ws.forEach(w => items.push({ str: w.text, x: w.bbox.x0 / s, y: yb, w: (w.bbox.x1 - w.bbox.x0) / s, size, rtl: RTL_RE.test(w.text), b: 0, i: 0 }));
+  }
+  return { items, dropped, conf: cn ? cs / cn : 0 };
+}
+function thumb(cv, W) {
+  const k = Math.min(1, Math.min(2200, W * 2.2) / cv.width), t = document.createElement('canvas');
+  t.width = Math.round(cv.width * k); t.height = Math.round(cv.height * k);
+  t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
+  return t.toDataURL('image/jpeg', 0.78);
+}
+async function ocrPage(page, vp, opts, onp) {
+  if (window.BCOffline && !BCOffline.ocrOk(opts.lang)) { const e = new Error('OCR language not downloaded'); e.skip = true; throw e; }
+  let s = (+opts.ocrDpi || 300) / 72; s = Math.min(s, Math.sqrt(14e6 / (vp.width * vp.height)), 6);
+  const cv = document.createElement('canvas'); cv.width = Math.round(vp.width * s); cv.height = Math.round(vp.height * s);
+  const g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  await page.render({ canvasContext: g, viewport: page.getViewport({ scale: s }) }).promise;
+  enhance(cv);
+  const r = wordsToItems(await recognize(cv, opts.lang, onp), s);
+  if (!r.items.length) r.thumb = thumb(cv, vp.width);
+  cv.width = cv.height = 0;
+  return r;
+}
+async function renderThumb(page, vp) {
+  const s = Math.min(2.2, 2200 / vp.width), cv = document.createElement('canvas');
+  cv.width = Math.round(vp.width * s); cv.height = Math.round(vp.height * s);
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
+  await page.render({ canvasContext: g, viewport: page.getViewport({ scale: s }) }).promise;
+  return cv.toDataURL('image/jpeg', 0.78);
+}
+
+/* ---------- the PDF -> book conversion ---------- */
+async function convertDoc(doc, pdfjs, opts, progress) {
+  const st = { ocr: 0, img: 0, low: 0, bad: 0, fail: 0, off: 0, dropped: 0, tables: 0 };
+  const wantOcr = !!(opts.forceOcr || opts.ocr), fc = new Map(), pages = [];
+  for (let n = 1; n <= doc.numPages; n++) {
+    progress(n / doc.numPages * 0.9, `Reading page ${n} of ${doc.numPages}`);
+    const page = await doc.getPage(n), vp = page.getViewport({ scale: 1 }), tc = await page.getTextContent();
+    const raw = tc.items.filter(i => i.str && i.str.trim());
+    for (const nm of new Set(raw.map(i => i.fontName))) if (!fc.has(nm)) fc.set(nm, await fontFlags(page, nm));
+    let items = raw.map(i => {
+      const m = pdfjs.Util.transform(vp.transform, i.transform), f = fc.get(i.fontName) || {};
+      return { str: i.str, x: m[4], y: m[5], w: i.width, size: Math.hypot(m[2], m[3]) || i.height || 10, rtl: i.dir === 'rtl', skew: Math.abs(m[1]) > Math.abs(m[0]), b: f.b, i: f.i };
+    }).filter(i => !i.skew);
+    const chars = items.reduce((a, i) => a + i.str.length, 0), noText = chars < 25, bad = !noText && layerBad(items);
+    const useOcr = wantOcr && (noText || bad || !!opts.forceOcr);
+    const info = { H: vp.height, W: vp.width, items, img: null };
+    if (useOcr || noText) {
+      let ink = true;
+      if (noText && !opts.forceOcr) { const ops = await page.getOperatorList(); ink = ops.fnArray.length > 4; }
+      if (ink && useOcr) {
+        try {
+          const r = await ocrPage(page, vp, opts, p => progress(n / doc.numPages * 0.9, `Scanned page ${n} of ${doc.numPages}: OCR ${Math.round(p * 100)}%`));
+          st.dropped += r.dropped;
+          if (r.items.length) { info.items = r.items; st.ocr++; if (bad) st.bad++; if (r.conf < 55) st.low++; }
+          else if (noText) { info.img = r.thumb; st.img++; } else st.fail++;
+        } catch (e) {
+          console.warn('OCR failed on page ' + n, e); st.fail++;
+          if (noText) { try { info.img = await renderThumb(page, vp); st.img++; } catch (x) { /* blank */ } }
+        }
+      } else if (ink && noText) { try { info.img = await renderThumb(page, vp); st.img++; st.off++; } catch (x) { /* blank */ } }
+    }
+    info.lines = info.img ? [] : pageLines(info.items, vp.width, opts);
+    pages.push(info);
+    page.cleanup();
+  }
+  progress(0.95, 'Rebuilding headings, lists and tables');
+  const removed = opts.strip ? stripRunningText(pages) : 0;
+  pages.forEach(p => { p.elems = groupTables(p.lines); p.elems.forEach(e => e.table && st.tables++); });
+  const blocks = buildBlocks(pages);
+  const outline = await doc.getOutline().catch(() => null);
+  if (outline) {
+    const norm = s => clean(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    for (const o of outline) {
+      try {
+        const dest = typeof o.dest === 'string' ? await doc.getDestination(o.dest) : o.dest;
+        const pi = await doc.getPageIndex(dest[0]), want = norm(o.title);
+        if (!want) continue;
+        const onPage = blocks.filter(b => b.page === pi);
+        const hit = onPage.find(b => b.text && b.text.length < 160 && (norm(b.text).startsWith(want) || (want.startsWith(norm(b.text)) && norm(b.text).length > 5)));
+        if (hit) { hit.t = 'h'; hit.lv = 1; delete hit.f; delete hit.fl; }
+        else if (onPage[0]) blocks.splice(blocks.indexOf(onPage[0]), 0, { t: 'h', lv: 1, text: clean(o.title), page: pi });
+      } catch (e) { /* broken outline entry */ }
+    }
+  }
+  const meta = await doc.getMetadata().catch(() => null), title = clean(meta && meta.info && meta.info.Title);
+  const notes = [`${doc.numPages} PDF pages`];
+  if (st.tables) notes.push(`${st.tables} table${st.tables > 1 ? 's' : ''} rebuilt`);
+  if (removed) notes.push(`${removed} headers/page numbers removed`);
+  if (st.ocr) notes.push(`${st.ocr} pages OCR'd${st.bad ? ' (' + st.bad + ' had a bad text layer)' : ''}`);
+  if (st.dropped) notes.push(`${st.dropped} noisy OCR lines dropped`);
+  if (st.img) notes.push(`${st.img} pages kept as images`);
+  if (window) window.__convWarn = st;
+  const junk = v => (/^\(?(untitled|anonymous|unknown|unspecified)\)?$|^microsoft word|\.(docx?|pdf|indd)$/i.test(v) ? '' : v);
+  await doc.destroy();
+  return { blocks, title: junk(title), author: junk(clean(meta && meta.info && meta.info.Author)), notes: notes.join(' \u00B7 '), stats: st };
+}
+window.BCCore = { convertDoc, pageLines, groupTables, buildBlocks };
+
+if (typeof App === 'undefined' || typeof document === 'undefined' || !document.body) return;
+
+/* =====================================================================
+   WIRING (browser only)
+   ===================================================================== */
+if (App.st.cols === undefined) App.st.cols = true;
+if (App.st.forceOcr === undefined) App.st.forceOcr = false;
+if (App.st.ocrDpi === undefined) App.st.ocrDpi = 300;
+
+pdfToBook = async function (buf, opts, progress) {
+  progress(0.02, 'Loading PDF engine');
+  let PL = LIBS, pdfjs;
+  try { pdfjs = await import(LIBS.pdf); } catch (e) { PL = LIBS_CDN; pdfjs = await import(LIBS_CDN.pdf); }
+  pdfjs.GlobalWorkerOptions.workerSrc = PL.pdfWorker;
+  const doc = await pdfjs.getDocument({ data: buf, cMapUrl: PL.cmaps, cMapPacked: true, standardFontDataUrl: PL.fonts, isEvalSupported: false }).promise;
+  return convertDoc(doc, pdfjs, opts, progress);
+};
+
+/* photos / screenshots imported as images use the same structured path */
+let lastImg = null;
+const _otb = ocrTextToBlocks;
+ocr = async function (image, lang) { const d = await recognize(image, lang); lastImg = d; return d.text; };
+ocrTextToBlocks = function (text) {
+  const d = lastImg; lastImg = null;
+  if (d) {
+    try {
+      const s = 300 / 72, r = wordsToItems(d, s), W = Math.max(1, ...r.items.map(i => i.x + i.w)) + 20;
+      const page = { H: 1e5, W, items: r.items, lines: pageLines(r.items, W, App.st) };
+      page.elems = groupTables(page.lines);
+      const b = buildBlocks([page]); if (b.length) return b;
+    } catch (e) { console.warn('structured OCR failed', e); }
+  }
+  return _otb(text);
+};
+
+/* ---------- warning banner after a conversion ---------- */
+function warn() {
+  const w = window.__convWarn; window.__convWarn = null;
+  document.getElementById('bcOcrWarn')?.remove();
+  if (!w || !App.book) return;
+  const m = [], pl = n => n + (n === 1 ? ' page' : ' pages');
+  if (w.img) m.push(`${pl(w.img)} could not be read and ${w.img === 1 ? 'was' : 'were'} kept as picture${w.img === 1 ? '' : 's'}` + (w.off ? '. OCR is off, so scanned pages stay as images' : ''));
+  if (w.fail && !w.img) m.push(`OCR failed on ${pl(w.fail)}, so their original text layer was kept`);
+  if (w.low) m.push(`${pl(w.low)} had low OCR confidence, so some words may be wrong`);
+  if (!m.length) return;
+  const el = document.createElement('div'); el.id = 'bcOcrWarn'; el.className = 'toast-box show bc-pop'; el.style.bottom = '24px';
+  el.innerHTML = `<i class="ti ti-alert-triangle" style="color:#f59e0b;font-size:18px"></i><span>${m.join('. ')}.</span>${App.lastFile && !App.st.forceOcr ? '<button data-a="force">Force OCR and retry</button>' : ''}<button class="x" data-a="x" aria-label="Dismiss"><i class="ti ti-x"></i></button>`;
+  el.onclick = e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    el.remove();
+    if (b.dataset.a === 'force') { App.st.forceOcr = true; App.st.ocr = true; saveSettings(); importFile(App.lastFile); }
+  };
+  document.body.appendChild(el);
+}
+const _imp = importFile;
+importFile = async function () { window.__convWarn = null; const r = await _imp.apply(this, arguments); try { warn(); } catch (e) { /* cosmetic */ } return r; };
+
+/* ---------- OCR + layout options back in the Import panel ---------- */
+const sw = (label, sub, key) => `<div class="irow wide"><span class="il">${label}<small>${sub}</small></span><button class="switch ${App.st[key] ? 'on' : ''}" role="switch" aria-checked="${!!App.st[key]}" aria-label="${label}" onclick="set('${key}',!App.st.${key})"><i></i></button></div>`;
+const cardHTML = () => {
+  const b = App.book, langs = [['eng', 'English'], ['ara', 'Arabic'], ['eng+ara', 'English + Arabic'], ['fra', 'French'], ['deu', 'German'], ['spa', 'Spanish'], ['ita', 'Italian'], ['por', 'Portuguese']];
+  return `<div class="bco2"><p class="section-label">CONVERSION</p>
+    ${sw('OCR scanned pages', 'Reads pages that have no text, or a broken one', 'ocr')}
+    ${sw('Force OCR on every page', 'Use when a PDF reads badly. Slower, ignores the text layer', 'forceOcr')}
+    ${sw('Remove headers &amp; page numbers', 'Repeated lines at the top and bottom of pages', 'strip')}
+    ${sw('Detect two-column pages', 'Turn off if a table reads out of order', 'cols')}
+    <div class="irow wide"><span class="il">OCR language</span><div class="insp-input-box"><select class="insp-select" onchange="set('lang',this.value)">${langs.map(([v, t]) => `<option value="${v}" ${App.st.lang === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+    <div class="bco2-seg"><button class="${+App.st.ocrDpi === 200 ? 'on' : ''}" onclick="set('ocrDpi',200)">Fast · 200 DPI</button><button class="${+App.st.ocrDpi !== 200 ? 'on' : ''}" onclick="set('ocrDpi',300)">Best · 300 DPI</button></div>
+    ${b && b.notes ? `<p class="bco2-note">${esc(b.format)} · ${b.blocks.length} blocks · ${esc(b.notes)}</p>` : ''}
+    ${App.lastFile ? '<button class="insp-action-btn" onclick="importFile(App.lastFile)"><i class="ti ti-refresh"></i> Convert last file again</button>' : '<p class="bco2-note">Settings apply to the next file you add. To redo a book already in your library, remove it and add the PDF again.</p>'}
+  </div>`;
+};
+const _rv = renderVariants;
+renderVariants = function (pane, pill) {
+  const r = _rv(pane, pill);
+  if (App.comp === 'Import') {
+    const anchor = pane.querySelector(':scope > .insp-action-btn') || pane.querySelector('.import-drop-zone');
+    if (anchor) anchor.insertAdjacentHTML('afterend', cardHTML());
+  }
+  return r;
+};
+if (App.comp === 'Import') renderRight();
+})();
+</script>
+
 </body>
 </html>
