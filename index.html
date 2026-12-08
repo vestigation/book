@@ -9366,5 +9366,45 @@ update();
 })();
 </script>
 
+<script id="bc-narration-boost">
+(() => {
+const LOOK = 14;            /* sentences prepared ahead while narrating */
+const WARM = 3;             /* sentences prepared in advance when idle */
+let warmKey = '';
+
+function upcoming(from, n) {
+  const d = View.data, out = [];
+  for (let i = from; i < d.sentences.length && out.length < n; i++) {
+    const t = d.sentences[i].text;
+    if (speakable(t)) out.push(t);
+  }
+  return out;
+}
+
+function pump() {
+  try {
+    if (!View.data || App.st.engine !== 'kokoro') return;
+    const { voice, rate } = App.st;
+
+    if (Narrator.playing) {
+      const base = Narrator.current >= 0 ? Narrator.current + 1 : Narrator.firstOnView();
+      upcoming(base, LOOK).forEach(t => Kokoro.synth(t, voice, rate).catch(() => {}));
+      return;
+    }
+
+    /* idle: get the first sentences ready so Play starts instantly,
+       but only if the voice is already saved on this device */
+    if (!(window.BCOffline && BCOffline.voiceOk())) return;
+    const first = Narrator.firstOnView();
+    const key = [App.book && App.book.id, first, voice, rate].join('|');
+    if (key === warmKey) return;
+    warmKey = key;
+    upcoming(first, WARM).forEach(t => Kokoro.synth(t, voice, rate).catch(() => {}));
+  } catch (e) {}
+}
+setInterval(pump, 500);
+})();
+</script>
+
 </body>
 </html>
