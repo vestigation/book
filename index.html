@@ -10146,5 +10146,57 @@ window.NarrationBridge = () => ({ mode: M.mode, bonus, stay, session: S && { n: 
 })();
 </script>
 
+<script id="bc-narration-fix">
+(() => {
+'use strict';
+const N = Narrator;
+const WAIT_MS = 25000;           /* how long Play waits for the natural voice before bridging */
+let gate = 0;
+
+/* 1. Clear stale speed data that made the bridge demand ~13s of buffer */
+try { localStorage.removeItem('bookcraft.rtf'); } catch {}
+
+/* 2. Purge poisoned cache entries (HTML saved under a .wasm/.mjs/.js/.onnx/.bin URL) */
+(async () => {
+  try {
+    for (const name of await caches.keys()) {
+      const c = await caches.open(name);
+      for (const req of await c.keys()) {
+        if (!/\.(wasm|mjs|js|onnx|bin)$/i.test(new URL(req.url).pathname)) continue;
+        const r = await c.match(req);
+        if (r && /text\/html/i.test(r.headers.get('content-type') || '')) { await c.delete(req); console.warn('Removed poisoned cache entry', req.url); }
+      }
+    }
+  } catch {}
+})();
+
+/* 3. Play waits for the natural voice to load first; the system-voice bridge only covers a real stall */
+const prevPlay = N.playFrom, prevHalt = N.halt;
+N.halt = function () { gate++; return prevHalt.apply(this, arguments); };
+
+N.playFrom = function (i) {
+  if (App.st.engine !== 'kokoro' || Kokoro.device || !View.data) return prevPlay.call(this, i);
+  this.halt();
+  const tok = ++gate;
+  this.playing = true; setPlayIcon(true);
+  narratorStatus('Loading natural voice…', 0.1);
+
+  let timedOut = false, err = null;
+  Promise.race([
+    Kokoro.load().then(() => true),
+    new Promise(r => setTimeout(() => { timedOut = true; r(false); }, WAIT_MS))
+  ]).catch(e => { err = e; return false; }).then(ok => {
+    if (tok !== gate || !N.playing) return;           /* user paused or moved on */
+    narratorStatus('');
+    if (!ok && err) {
+      console.error('Kokoro load failed', err, Kokoro.diags);
+      showToast('Natural voice failed to load: ' + (err.message || err) + (Kokoro.diags?.length ? ' [' + Kokoro.diags[0] + ']' : ''), 'error');
+    }
+    prevPlay.call(N, i);                              /* loaded: normal natural playback. Not loaded: bridge takes over */
+  });
+};
+})();
+</script>
+
 </body>
 </html>
