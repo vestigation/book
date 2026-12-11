@@ -42,7 +42,7 @@ const STATIC = {
   'work-sans': W([400, 600, 700]), figtree: W([400, 600, 700]), lexend: W([400, 600, 700]), karla: W([400, 600, 700]),
   'courier-prime': W([400, 700]), caveat: W([400, 600, 700]), cinzel: W([400, 600, 700])
 };
-const VARIABLE = { literata: ['full.css', 'full-italic.css'], fraunces: ['full.css'] }; /* keeps the opsz axis */
+const VARIABLE = { literata: ['opsz.css', 'opsz-italic.css'], fraunces: ['full.css'] }; /* keeps the opsz axis (literata ships opsz*.css, not full*.css) */
 const TRACKS = ['Clean Soul', 'Windswept', 'Autumn Day', 'Bathed in the Light', 'Calmant', 'Dream Culture', 'Enchanted Journey', 'Danse Morialta', 'On the Passing of Time', 'Silver Blue Light', 'Smoother Move', 'Sovereign Quarter', 'Winter Reflections', 'Inner Light', 'Meditation Impromptu 01', 'Meditation Impromptu 02', 'Meditation Impromptu 03', 'Impromptu in Quarter Comma Meantone', 'Tranquility'];
 const MUSIC_BASE = 'https://incompetech.com/music/royalty-free/mp3-royaltyfree/';
 
@@ -86,7 +86,7 @@ clean(out('vendor'));
 const faces = new Set();
 const addCss = (pkgDir, file) => {
   const f = path.join(NM, pkgDir, file);
-  if (!fs.existsSync(f)) { console.warn('missing font css', pkgDir, file); return; }
+  if (!fs.existsSync(f)) throw new Error(`missing font css ${pkgDir}/${file}`); /* fail loudly: a skipped font silently falls back */
   for (let b of fs.readFileSync(f, 'utf8').match(/@font-face\s*\{[^}]*\}/g) || []) {
     const m = /url\(\.?\/?(files\/[^)]+\.woff2)\)/.exec(b);
     if (!m || !/-(latin|latin-ext|arabic)-[^/]*\.woff2$/.test(m[1])) continue;
@@ -164,7 +164,7 @@ if (!OPT.has('--no-model')) {
 
 /* ---- icons from the inline logo ---- */
 const sharp = createRequire(path.join(tmp, 'x.js'))('sharp');
-const inner = '<defs><linearGradient id="bcm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9bff"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="#f4f4f5"/><path d="M17 0H47V53L32 41.5 17 53Z" fill="url(#bcm)"/>';
+const inner = '<defs><linearGradient id="bcm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9bff"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><rect width="64" height="64" fill="#f4f4f5"/><path d="M17 0H47V53L32 41.5 17 53Z" fill="url(#bcm)"/>';
 const logo = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${inner}</svg>`;
 const mask = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#0D0D0D"/><g transform="translate(20 20) scale(.9375)">${inner}</g></svg>`;
 mk(out('icons'));
