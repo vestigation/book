@@ -1,6 +1,6 @@
 'use strict';
 /* Bookcraft service worker. Bump V on every release; old bc-* caches are deleted on activate. */
-const V = 'bc-v3';
+const V = 'bc-v4';
 const C = { shell: `${V}-shell`, vendor: `${V}-vendor`, runtime: `${V}-runtime`, books: `${V}-books`, music: `${V}-music`, model: `${V}-model` };
 const SCOPE = new URL('./', self.registration.scope).href;
 const INDEX = SCOPE + 'index.html';
