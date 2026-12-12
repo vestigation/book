@@ -2,121 +2,169 @@
  {
   "file": "Atomic habits.pdf",
   "title": "Atomic habits",
-  "size": 5111325
+  "size": 5111325,
+  "parsed": "books/parsed/Atomic habits.pdf.json",
+  "parsedSize": 538958
  },
  {
   "file": "Frank Herbert - Dune 1 - Dune.pdf",
   "title": "Frank Herbert - Dune 1 - Dune",
-  "size": 3429890
+  "size": 3429890,
+  "parsed": "books/parsed/Frank Herbert - Dune 1 - Dune.pdf.json",
+  "parsedSize": 1413658
  },
  {
   "file": "From-Third-World-to-First-World_The-Singapore-Story-1965-2000-Lee-Kwan-Yew.pdf",
   "title": "From-Third-World-to-First-World The-Singapore-Story-1965-2000-Lee-Kwan-Yew",
-  "size": 22434651
+  "size": 22434651,
+  "parsed": "books/parsed/From-Third-World-to-First-World_The-Singapore-Story-1965-2000-Lee-Kwan-Yew.pdf.json",
+  "parsedSize": 1716616
  },
  {
   "file": "Good_to_Great_Why_Some_Companies_Make_th.pdf",
   "title": "Good to Great Why Some Companies Make th",
-  "size": 8674356
+  "size": 8674356,
+  "parsed": "books/parsed/Good_to_Great_Why_Some_Companies_Make_th.pdf.json",
+  "parsedSize": 642998
  },
  {
   "file": "great-expectations.pdf",
   "title": "great-expectations",
-  "size": 2175080
+  "size": 2175080,
+  "parsed": "books/parsed/great-expectations.pdf.json",
+  "parsedSize": 1125019
  },
  {
   "file": "Guns, Germs, and Steel The Fates of Human Societies - Jared Diamond.pdf",
   "title": "Guns, Germs, and Steel The Fates of Human Societies - Jared Diamond",
-  "size": 3814492
+  "size": 3814492,
+  "parsed": "books/parsed/Guns, Germs, and Steel The Fates of Human Societies - Jared Diamond.pdf.json",
+  "parsedSize": 1146470
  },
  {
   "file": "OUTLANDER.pdf",
   "title": "OUTLANDER",
-  "size": 55626
+  "size": 55626,
+  "parsed": "books/parsed/OUTLANDER.pdf.json",
+  "parsedSize": 1924
  },
  {
   "file": "Pride-Prejudice-Jane-Austen.pdf",
   "title": "Pride-Prejudice-Jane-Austen",
-  "size": 2569961
+  "size": 2569961,
+  "parsed": "books/parsed/Pride-Prejudice-Jane-Austen.pdf.json",
+  "parsedSize": 844782
  },
  {
   "file": "Shoe_Dog_A_Memoir_by_the_Creator_of_Nike.pdf",
   "title": "Shoe Dog A Memoir by the Creator of Nike",
-  "size": 35533
+  "size": 35533,
+  "parsed": "books/parsed/Shoe_Dog_A_Memoir_by_the_Creator_of_Nike.pdf.json",
+  "parsedSize": 1825
  },
  {
   "file": "Show_your_work.pdf",
   "title": "Show your work",
-  "size": 5349285
+  "size": 5349285,
+  "parsed": "books/parsed/Show_your_work.pdf.json",
+  "parsedSize": 216726
  },
  {
   "file": "South_Sudan_Business_Builder_Playbook.pdf",
   "title": "South Sudan Business Builder Playbook",
-  "size": 525310
+  "size": 525310,
+  "parsed": "books/parsed/South_Sudan_Business_Builder_Playbook.pdf.json",
+  "parsedSize": 79649
  },
  {
   "file": "The Adventures of Sherlock Holmes.pdf",
   "title": "The Adventures of Sherlock Holmes",
-  "size": 746449
+  "size": 746449,
+  "parsed": "books/parsed/The Adventures of Sherlock Holmes.pdf.json",
+  "parsedSize": 622634
  },
  {
   "file": "The Hating Game - Sally Thorne.pdf",
   "title": "The Hating Game - Sally Thorne",
-  "size": 1271897
+  "size": 1271897,
+  "parsed": "books/parsed/The Hating Game - Sally Thorne.pdf.json",
+  "parsedSize": 688251
  },
  {
   "file": "The Psychology of Money by Morgan Housel.pdf",
   "title": "The Psychology of Money by Morgan Housel",
-  "size": 272725
+  "size": 272725,
+  "parsed": "books/parsed/The Psychology of Money by Morgan Housel.pdf.json",
+  "parsedSize": 37118
  },
  {
   "file": "The Song of Achilles by Madeline Miller.pdf",
   "title": "The Song of Achilles by Madeline Miller",
-  "size": 603060
+  "size": 603060,
+  "parsed": "books/parsed/The Song of Achilles by Madeline Miller.pdf.json",
+  "parsedSize": 1544
  },
  {
   "file": "The Souls of Black Folk.pdf",
   "title": "The Souls of Black Folk",
-  "size": 2173415
+  "size": 2173415,
+  "parsed": "books/parsed/The Souls of Black Folk.pdf.json",
+  "parsedSize": 634671
  },
  {
   "file": "The-Almanack-of-Naval-Ravikant_Final.pdf",
   "title": "The-Almanack-of-Naval-Ravikant Final",
-  "size": 1884309
+  "size": 1884309,
+  "parsed": "books/parsed/The-Almanack-of-Naval-Ravikant_Final.pdf.json",
+  "parsedSize": 311117
  },
  {
   "file": "the-great-gatsby.pdf",
   "title": "the-great-gatsby",
-  "size": 763582
+  "size": 763582,
+  "parsed": "books/parsed/the-great-gatsby.pdf.json",
+  "parsedSize": 316060
  },
  {
   "file": "the-innovators-dilemma.pdf",
   "title": "the-innovators-dilemma",
-  "size": 10107089
+  "size": 10107089,
+  "parsed": "books/parsed/the-innovators-dilemma.pdf.json",
+  "parsedSize": 752683
  },
  {
   "file": "the-personal-mba-kaufman-josh-679-pages_compress.pdf",
   "title": "the-personal-mba-kaufman-josh-679-pages compress",
-  "size": 3088208
+  "size": 3088208,
+  "parsed": "books/parsed/the-personal-mba-kaufman-josh-679-pages_compress.pdf.json",
+  "parsedSize": 918126
  },
  {
   "file": "The_Hard_Thing_About_the_Hard_Thing_Buil.pdf",
   "title": "The Hard Thing About the Hard Thing Buil",
-  "size": 326181
+  "size": 326181,
+  "parsed": "books/parsed/The_Hard_Thing_About_the_Hard_Thing_Buil.pdf.json",
+  "parsedSize": 53894
  },
  {
   "file": "the_importance_of_being_earnest.pdf",
   "title": "the importance of being earnest",
-  "size": 4337265
+  "size": 4337265,
+  "parsed": "books/parsed/the_importance_of_being_earnest.pdf.json",
+  "parsedSize": 143615
  },
  {
   "file": "The_Scarlet_Letter_T.pdf",
   "title": "The Scarlet Letter T",
-  "size": 1236957
+  "size": 1236957,
+  "parsed": "books/parsed/The_Scarlet_Letter_T.pdf.json",
+  "parsedSize": 506429
  },
  {
   "file": "Why-Nations-Fail_-The-Origins-o-Daron-Acemoglu.pdf",
   "title": "Why-Nations-Fail -The-Origins-o-Daron-Acemoglu",
-  "size": 7047640
+  "size": 7047640,
+  "parsed": "books/parsed/Why-Nations-Fail_-The-Origins-o-Daron-Acemoglu.pdf.json",
+  "parsedSize": 1260801
  }
 ]
