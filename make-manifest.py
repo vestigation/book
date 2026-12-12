@@ -18,10 +18,15 @@ except Exception:
     pass
 
 items = []
+parsed_dir = root / "parsed"
 for f in sorted(root.glob("*.pdf"), key=lambda p: p.name.lower()):
     auto = re.sub(r"\s+", " ", f.stem.replace("_", " ")).strip()
     prev = old.get(f.name, {})
     item = {"file": f.name, "title": auto, "size": f.stat().st_size}
+    pj = parsed_dir / f"{f.name}.json"
+    if pj.is_file():
+        item["parsed"] = f"books/parsed/{f.name}.json"
+        item["parsedSize"] = pj.stat().st_size
     # keep a title that was edited by hand (differs from the auto-generated one), plus author/category
     if prev.get("title") and prev["title"] != auto:
         item["title"] = prev["title"]

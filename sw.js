@@ -1,6 +1,6 @@
 'use strict';
 /* Bookcraft service worker. Bump V on every release; old bc-* caches are deleted on activate. */
-const V = 'bc-v4';
+const V = 'bc-v5';
 const C = { shell: `${V}-shell`, vendor: `${V}-vendor`, runtime: `${V}-runtime`, books: `${V}-books`, music: `${V}-music`, model: `${V}-model` };
 const SCOPE = new URL('./', self.registration.scope).href;
 const INDEX = SCOPE + 'index.html';
@@ -31,7 +31,7 @@ function cacheFor(url) {
   const r = rel(u);
   if (r != null) {
     if (r.startsWith('vendor/')) return C.vendor;
-    if (r.startsWith('books/') && /\.pdf$/i.test(r)) return C.books;
+    if (r.startsWith('books/') && (/\.pdf$/i.test(r) || /^books\/parsed\/.+\.json$/i.test(r))) return C.books;
     if (r.startsWith('music/')) return C.music;
     if (r === '' || r === 'index.html' || r === 'manifest.webmanifest' || r === 'offline-manifest.json' || r.startsWith('icons/')) return C.shell;
     return C.runtime;
@@ -86,12 +86,15 @@ async function cacheFirst(ev, req, name, opts) {
     return res;
   } catch (e) { return offlineRes(); }
 }
-async function swr(ev, req) {
+async function netFirst(ev, req) {
   const c = await caches.open(cacheFor(req.url));
-  const hit = await c.match(req, { ignoreSearch: true });
-  const net = fetch(req).then(res => { if (cacheable(res) && res.status === 200) later(ev, put(c, req, res.clone())); return res; });
-  if (hit) { net.catch(() => {}); return hit; }
-  try { return await net; } catch (e) { return offlineRes(); }
+  try {
+    const res = await Promise.race([fetch(req, { cache: 'no-cache' }), sleep(4000).then(() => { throw new Error('timeout'); })]);
+    if (cacheable(res) && res.status === 200) later(ev, put(c, req, res.clone()));
+    return res;
+  } catch (e) {
+    return (await c.match(req, { ignoreSearch: true })) || offlineRes();
+  }
 }
 async function bookPdf(req) {
   const c = await caches.open(C.books);
@@ -118,9 +121,9 @@ self.addEventListener('fetch', e => {
   if (u.hostname === 'incompetech.com' || (rp && rp.startsWith('music/'))) return go(music(r));
   if (rp == null) return; /* other cross-origin: network only */
   if (rp.startsWith('vendor/')) return go(cacheFirst(e, r, C.vendor, { ignoreSearch: true }));
-  if (rp.startsWith('books/') && /\.pdf$/i.test(rp)) return go(bookPdf(r));
+  if (rp.startsWith('books/') && (/\.pdf$/i.test(rp) || /^books\/parsed\/.+\.json$/i.test(rp))) return go(bookPdf(r));
   if (rp === '' || rp === 'index.html') return go(nav(r));
-  if (rp === 'manifest.webmanifest' || rp === 'offline-manifest.json' || rp.startsWith('icons/') || /^books\/(books|categories)\.json$/.test(rp)) return go(swr(e, r));
+  if (rp === 'manifest.webmanifest' || rp === 'offline-manifest.json' || rp.startsWith('icons/') || /^books\/(books|categories)\.json$/.test(rp)) return go(netFirst(e, r));
 });
 
 /* ---------- pack downloads ---------- */

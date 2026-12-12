@@ -1280,11 +1280,12 @@ button.st-icon { border:0; cursor:pointer; }
 .comp-card:focus-visible, .variant-card:focus-visible, .row-item:focus-visible { outline:2px solid #9cc4ff; outline-offset:2px; }
 
 #stageArea { background:var(--desk,#0D0D0D); padding:24px 36px 92px; touch-action:none; }
-#stageArea.is-empty { padding:16px 16px 88px; background:var(--bg-base); }
+#stageArea.is-empty { padding:16px; background:var(--bg-base); }
 #stageArea.zoomed { overflow:auto; align-items:safe center; justify-content:safe center; }
 #stageArea.zoomed .floating-dock { position:fixed; bottom:52px; }
 #stage { background:none; box-shadow:none; }
-.canvas-empty-state { cursor:pointer; }
+.canvas-empty-state { cursor:pointer; z-index:1; }
+.empty-center-content { padding-bottom:52px; }
 .empty-actions { display:flex; gap:8px; margin-top:18px; pointer-events:auto; }
 .empty-actions .tl-chip { height:32px; }
 .empty-sub { max-width:300px; }
@@ -1521,7 +1522,6 @@ body.focus .app-container { height:100vh; height:100dvh; }
 <div class="app-container">
   <aside class="left-sidebar">
     <div class="templates-section"><p class="section-label">LIBRARY</p><div id="librarySlot"></div></div>
-    <div class="templates-section"><p class="section-label">TEMPLATES</p><div id="templateSlot"></div></div>
     <div class="components-section">
       <p class="section-label">COMPONENTS</p>
       <div class="search-box">
@@ -1547,9 +1547,8 @@ body.focus .app-container { height:100vh; height:100dvh; }
           <h3 class="empty-title">Your shelf is empty</h3>
           <p class="empty-sub">Drop a PDF, Word file, EPUB or any text document here and read it as a book.</p>
           <div class="empty-actions">
-            <button class="tl-chip" onclick="event.stopPropagation();pickFile()"><i class="ti ti-upload"></i> Choose file</button>
-            <button class="tl-chip" onclick="event.stopPropagation();pasteText()"><i class="ti ti-clipboard-text"></i> Paste text</button>
-            <button class="tl-chip" onclick="event.stopPropagation();loadSample()"><i class="ti ti-book"></i> Try a sample</button>
+            <button class="tl-chip" onclick="event.stopPropagation();pickFile()"><i class="ti ti-upload"></i> Upload</button>
+            <button class="tl-chip" onclick="event.stopPropagation();selectComponent('Books')"><i class="ti ti-books"></i> Books</button>
           </div>
         </div>
       </div>
@@ -1566,8 +1565,7 @@ body.focus .app-container { height:100vh; height:100dvh; }
         <div class="dock-sep"></div>
         <button class="dock-btn" id="bMarker" onclick="Marker.toggle()" aria-label="Marker"><i class="ti ti-highlight"></i><i class="mk-ind"></i><span class="dock-tip"><span class="dock-tip-label">Marker</span><span class="dock-tip-kbd">M</span></span></button>
         <button class="dock-btn" id="bMark" onclick="toggleBookmark()" aria-label="Bookmark"><i class="ti ti-bookmark"></i><span class="dock-tip"><span class="dock-tip-label">Bookmark</span><span class="dock-tip-kbd">B</span></span></button>
-        <button class="dock-btn dock-hide" onclick="toggleFocus()" aria-label="Focus mode"><i class="ti ti-focus-2"></i><span class="dock-tip"><span class="dock-tip-label">Focus</span><span class="dock-tip-kbd">H</span></span></button>
-        <button class="dock-btn" onclick="toggleFull()" aria-label="Full screen"><i class="ti ti-maximize"></i><span class="dock-tip"><span class="dock-tip-label">Full screen</span><span class="dock-tip-kbd">F</span></span></button>
+        <button class="dock-btn" id="bFull" onclick="toggleFull()" aria-label="Full screen"><i class="ti ti-maximize"></i><span class="dock-tip"><span class="dock-tip-label">Full screen</span><span class="dock-tip-kbd">F</span></span></button>
         <div class="mk-tray" id="mkTray" role="toolbar" aria-label="Marker colors"><button class="mk-dot" data-c="#f5c542" style="--c:#f5c542" aria-label="Yellow" title="Yellow"></button><button class="mk-dot" data-c="#4cc38a" style="--c:#4cc38a" aria-label="Green" title="Green"></button><button class="mk-dot" data-c="#5b9bff" style="--c:#5b9bff" aria-label="Blue" title="Blue"></button><button class="mk-dot" data-c="#f472b6" style="--c:#f472b6" aria-label="Pink" title="Pink"></button><button class="mk-dot" data-c="#fb923c" style="--c:#fb923c" aria-label="Orange" title="Orange"></button><button class="mk-dot" data-c="#a78bfa" style="--c:#a78bfa" aria-label="Purple" title="Purple"></button><div class="dock-sep"></div><button class="dock-btn mk-tool" id="mkErase" onclick="Marker.eraser()" aria-label="Eraser" title="Eraser"><i class="ti ti-eraser"></i></button><button class="dock-btn mk-tool" onclick="Marker.openList()" aria-label="All marks" title="All marks"><i class="ti ti-list-details"></i></button></div>
       </div>
       <div id="dropVeil">Drop to add this document</div>
@@ -1598,32 +1596,11 @@ body.focus .app-container { height:100vh; height:100dvh; }
     </div>
     <div class="rs-tabs-container"><div class="rs-tabs-track">
       <button class="rs-tab active" data-tab="presets" onclick="switchTab('presets')"><i class="ti ti-layout-grid"></i> Variants</button>
-      <button class="rs-tab" data-tab="inspector" onclick="switchTab('inspector')"><i class="ti ti-adjustments"></i> Inspector</button>
       <button class="rs-tab" data-tab="contents" onclick="switchTab('contents')"><i class="ti ti-list-details"></i> Contents</button>
     </div></div>
     <div class="no-scroll rs-pane rs-pane-pad" id="panePresets"></div>
-    <div class="no-scroll rs-pane" id="paneInspector" style="display:none;"></div>
     <div class="no-scroll rs-pane" id="paneContents" style="display:none;"></div>
   </aside>
-</div>
-
-<div class="tm-overlay" id="templateModal" onclick="if(event.target===this) closeModals()">
-  <div class="tm-dialog">
-    <div class="tm-header"><h2 class="tm-title">Choose a reading template</h2><p class="tm-subtitle">Paper, type, page turn and backdrop, set in one click.</p><button class="tm-close-btn" onclick="closeModals()"><i class="ti ti-x"></i></button></div>
-    <div class="tm-carousel-container">
-      <div class="tm-edge-gradient-left"></div><div class="tm-edge-gradient-right"></div>
-      <div id="carouselStage" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;"></div>
-      <button class="tm-nav-btn tm-nav-btn-left" onclick="shiftCarousel(-1)"><i class="ti ti-chevron-left"></i></button>
-      <button class="tm-nav-btn tm-nav-btn-right" onclick="shiftCarousel(1)"><i class="ti ti-chevron-right"></i></button>
-    </div>
-    <div class="tm-footer">
-      <div style="flex:1;min-width:0;">
-        <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px;"><span id="tmFooterTitle" style="font-size:15px;font-weight:500;color:#fff;"></span><span id="tmFooterTag" style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;background:rgba(91,155,255,0.15);color:#5b9bff;"></span></div>
-        <p id="tmFooterIncludes" style="margin:0;font-size:12.5px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></p>
-      </div>
-      <div style="display:flex;gap:8px;margin-left:24px;"><button class="tm-footer-btn-use" onclick="useTemplate()"><span>Use Template</span> <i class="ti ti-arrow-right"></i></button></div>
-    </div>
-  </div>
 </div>
 
 <div class="modal-overlay" id="libraryModal" onclick="if(event.target===this) closeModals()">
@@ -2301,7 +2278,9 @@ async function paginate(book, st, progress) {
   applyPageVars(m, st);
   m.innerHTML = '<div class="pg-body"></div>';
   const box = m.firstChild;
-  const maxH = box.clientHeight, maxW = box.clientWidth;
+  /* U1: guard against zero-sized layout (e.g. hidden tab or non-layout DOM) */
+  const maxH = box.clientHeight > 40 ? box.clientHeight : (PH - st.margin * 2);
+  const maxW = box.clientWidth > 40 ? box.clientWidth : (PW - st.margin * 2);
   const fits = () => box.scrollHeight <= maxH + 0.5;
   const pages = [{ cover: true, html: '', first: 0 }], sentences = [], toc = [], blockPage = [];
   let curFirst = null, chapter = '';
@@ -2376,8 +2355,9 @@ async function paginate(book, st, progress) {
         s.end = pg;
       }
     };
-    let from = 0, first = true;
+    let from = 0, first = true, guard = 0;
     while (from < words.length) {
+      if (++guard > 5000) { console.warn('[bookcraft] paginate guard hit on block', bi); break; }
       const el = make(from, words.length, !first);
       place(el, bi);
       if (fits()) {
@@ -3010,14 +2990,6 @@ const COVERS = [
   { id: 'ocean', label: 'Ocean', c: ['#0ea5e9', '#0c4a6e', '#f0f9ff'] }
 ];
 const RIBBONS = ['#d33c4b', '#e8a33d', '#2f9e6b', '#3b7ddd', '#8b5cf6', '#18181b'];
-const TEMPLATES = [
-  { name: 'Hardback Classic', tag: 'NOVEL', st: { theme: 'ivory', font: 'literata', turn: 'curl', backdrop: 'lamp', cover: 'classic', size: 16, leading: 1.62, justify: true, dropcap: true, grain: true } },
-  { name: 'Old Library', tag: 'VINTAGE', st: { theme: 'sepia', font: 'garamond', turn: 'curl', backdrop: 'walnut', cover: 'oxblood', size: 17.5, leading: 1.5, justify: true, dropcap: true, grain: true } },
-  { name: 'Night Reader', tag: 'DARK', st: { theme: 'ink', font: 'lora', turn: 'fade', backdrop: 'midnight', cover: 'navy', size: 16, leading: 1.65, justify: false, dropcap: false, grain: false } },
-  { name: 'Modern Paper', tag: 'REPORT', st: { theme: 'white', font: 'inter', turn: 'slide', backdrop: 'studio', cover: 'modern', size: 14.5, leading: 1.65, justify: false, dropcap: false, grain: false } },
-  { name: 'Focus Mode', tag: 'LEGIBLE', st: { theme: 'graphite', font: 'atkinson', turn: 'fade', backdrop: 'studio', cover: 'mono', size: 17, leading: 1.7, justify: false, dropcap: false, grain: false } },
-  { name: 'Garden Edition', tag: 'CALM', st: { theme: 'sage', font: 'fraunces', turn: 'flip', backdrop: 'forest', cover: 'classic', size: 15.5, leading: 1.62, justify: false, dropcap: true, grain: true } }
-];
 
 /* ---------- component cards (left sidebar) ---------- */
 const thumb = inner => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 211 90">${inner}</svg>`;
@@ -3042,11 +3014,12 @@ const MARQUEE_TAGS = ['all', 'voice', 'curl', 'pdf', 'dark', 'font', 'cover', 'd
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const DEFAULTS = {
-  ...TEMPLATES[0].st, cover: 'charcoal', backdrop: 'sand', turn: 'flip', margin: 46, layout: 'auto', turnMs: 780, sound: true, chapterBreak: true,
+  theme: 'ivory', font: 'literata', size: 16, leading: 1.62, justify: true, dropcap: true, grain: true,
+  cover: 'charcoal', backdrop: 'sand', turn: 'flip', margin: 46, layout: 'auto', turnMs: 780, sound: true, chapterBreak: true,
   engine: 'kokoro', voice: 'af_sky', sysVoice: '', rate: 1, kokoroMode: 'auto',
   ocr: true, lang: 'eng', strip: true
 };
-const App = { st: { ...DEFAULTS }, book: null, comp: 'Backdrop', tab: 'presets', template: -1, carousel: 0, query: '', lastFile: null };
+const App = { st: { ...DEFAULTS }, book: null, comp: 'Backdrop', tab: 'presets', query: '', lastFile: null };
 try { Object.assign(App.st, JSON.parse(localStorage.getItem('bookmax.settings') || '{}')); } catch { /* storage unavailable */ }
 function saveSettings() { try { localStorage.setItem('bookmax.settings', JSON.stringify(App.st)); } catch { /* storage unavailable */ } }
 
@@ -3287,9 +3260,6 @@ function renderLibrarySlot() {
   const slot = $('#librarySlot');
   if (!App.book) { slot.innerHTML = `<div class="start-template-card" onclick="pickFile()"><span class="st-text">Add a document</span><div class="st-icon"><i class="ti ti-plus" style="font-size:13px;"></i></div></div>`; }
   else slot.innerHTML = `<div class="slot-chip"><div class="slot-name" dir="auto" onclick="openLibrary()" title="Open library">${esc(App.book.title)}</div><button class="st-icon" onclick="pickFile()" title="Add another document"><i class="ti ti-plus" style="font-size:13px;"></i></button></div>`;
-  const t = TEMPLATES[App.template];
-  $('#templateSlot').innerHTML = t ? `<div class="slot-chip" onclick="openTemplates()"><div class="slot-name">${t.name}</div><div class="st-icon" style="background:transparent;"><i class="ti ti-switch-horizontal" style="font-size:13px;"></i></div></div>`
-    : `<div class="start-template-card" onclick="openTemplates()"><span class="st-text">Start from a template</span><div class="st-icon"><i class="ti ti-sparkles" style="font-size:13px;"></i></div></div>`;
 }
 
 /* =========================================================
@@ -3311,17 +3281,16 @@ function applyChrome() {
   $$('#layoutBar .aspect-btn').forEach(b => b.classList.toggle('active', b.dataset.l === App.st.layout));
 }
 function switchTab(tab) {
+  if (tab === 'inspector') tab = 'presets';
   App.tab = tab;
   $$('.rs-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
   $('#panePresets').style.display = tab === 'presets' ? 'block' : 'none';
-  $('#paneInspector').style.display = tab === 'inspector' ? 'block' : 'none';
   $('#paneContents').style.display = tab === 'contents' ? 'block' : 'none';
   renderRight();
 }
 function renderRight() {
   const title = $('#rsTitle'), pill = $('#rsCountPill');
   if (App.tab === 'presets') { title.textContent = App.comp.toUpperCase(); pill.textContent = ''; renderVariants($('#panePresets'), pill); }
-  else if (App.tab === 'inspector') { title.textContent = 'INSPECTOR'; pill.textContent = App.comp.toUpperCase(); renderInspector($('#paneInspector')); }
   else { title.textContent = 'CONTENTS'; pill.textContent = View.data ? View.data.toc.length : ''; renderContents($('#paneContents')); }
 }
 function card(pv, name, on, onclick, extraClass = '') {
@@ -3402,34 +3371,7 @@ function libraryRow(b) {
   return r;
 }
 
-/* ---------- inspector ---------- */
-const slider = (label, key, min, max, step, unit = '') => `<div class="irow"><span class="il">${label}</span><div class="insp-slider-wrap"><input type="range" class="insp-slider" min="${min}" max="${max}" step="${step}" value="${App.st[key]}" oninput="this.nextElementSibling.firstElementChild.value=this.value;set('${key}',+this.value,false)"><div class="insp-input-box"><input class="insp-num" value="${App.st[key]}" onchange="set('${key}',Math.min(${max},Math.max(${min},+this.value||${min})))"><span class="insp-unit">${unit}</span></div></div></div>`;
 const toggle = (label, key) => `<div class="irow wide"><span class="il">${label}</span><button class="switch ${App.st[key] ? 'on' : ''}" role="switch" aria-checked="${!!App.st[key]}" aria-label="${label}" onclick="set('${key}',!App.st.${key})"><i></i></button></div>`;
-const seg = (label, key, opts) => `<div class="irow"><span class="il">${label}</span><div class="insp-icon-seg">${opts.map(([v, t]) => `<button class="insp-seg-btn ${App.st[key] === v ? 'active' : ''}" onclick="set('${key}','${v}')">${t}</button>`).join('')}</div></div>`;
-const section = (t, body, sub = '') => `<div class="insp-sec"><div class="insp-sec-head"><span class="insp-sec-title">${t}</span><span class="insp-sec-sub">${sub}</span></div>${body}</div>`;
-
-function renderInspector(pane) {
-  const c = App.comp, b = App.book;
-  let h = '';
-  if (c === 'Typography' || c === 'Themes') {
-    h += section('Type', slider('Size', 'size', 12, 36, 0.5, 'px') + slider('Leading', 'leading', 1.25, 2.1, 0.01) + slider('Margins', 'margin', 24, 72, 2, 'px'));
-    h += section('Paragraphs', toggle('Justify text', 'justify') + toggle('Drop caps', 'dropcap') + toggle('New page per chapter', 'chapterBreak') + toggle('Paper grain', 'grain'));
-  } else if (c === 'Page Turn' || c === 'Backdrop' || c === 'Bookmarks') {
-    h += section('Motion', slider('Duration', 'turnMs', 250, 1600, 10, 'ms') + toggle('Paper sound', 'sound'));
-    h += section('Layout', seg('Pages', 'layout', [['auto', 'Auto'], ['spread', 'Two'], ['single', 'One']]), '');
-    h += section('Gestures', '<p class="insp-empty-hint">Drag a page to curl it. Tap the outer edge or swipe to turn. Arrow keys work too. Double-click a sentence to narrate from there.</p>');
-  } else if (c === 'Narration') {
-    h += section('Voice', seg('Engine', 'engine', [['kokoro', 'Kokoro'], ['system', 'System']]) + slider('Speed', 'rate', 0.6, 1.6, 0.05, '×'));
-    if (App.st.engine === 'kokoro') h += section('Processor', seg('Run on', 'kokoroMode', [['auto', 'Auto'], ['cpu', 'CPU']]) + '<p class="insp-empty-hint">Auto uses your GPU when the browser supports WebGPU. Pick CPU if audio sounds wrong or the download is too big.</p>', Kokoro.device);
-    h += section('Preview', '<button class="insp-action-btn" onclick="Narrator.preview()"><i class="ti ti-volume"></i> Hear this voice</button><button class="insp-action-btn pri" onclick="Narrator.toggle()"><i class="ti ti-player-play"></i> Narrate from this page</button>');
-  } else if (c === 'Cover') {
-    h += b ? section('Details', `<label class="il">Title</label><input class="text-in" dir="auto" value="${esc(b.title)}" onchange="editBook('title',this.value)"><label class="il">Author</label><input class="text-in" dir="auto" value="${esc(b.author)}" onchange="editBook('author',this.value)">`) : section('Details', '<p class="insp-empty-hint">Add a document to edit its title and author.</p>');
-  } else {
-    h += section('PDF conversion', toggle('Remove headers & page numbers', 'strip') + toggle('OCR scanned pages', 'ocr') + `<div class="irow"><span class="il">OCR language</span><div class="insp-input-box"><select class="insp-select" onchange="set('lang',this.value)">${[['eng', 'English'], ['ara', 'Arabic'], ['eng+ara', 'English + Arabic'], ['fra', 'French'], ['deu', 'German'], ['spa', 'Spanish'], ['ita', 'Italian'], ['por', 'Portuguese']].map(([v, t]) => `<option value="${v}" ${App.st.lang === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>`);
-    h += section('Current book', b ? `<p class="insp-empty-hint">${esc(b.format)} · ${b.blocks.length} text blocks · ${wordCount(b).toLocaleString()} words${b.notes ? '<br>' + esc(b.notes) : ''}</p>${App.lastFile ? '<button class="insp-action-btn" onclick="importFile(App.lastFile)"><i class="ti ti-refresh"></i> Convert last file again</button>' : ''}<button class="insp-action-btn" onclick="closeBook()"><i class="ti ti-x"></i> Close book</button>` : '<p class="insp-empty-hint">Nothing open.</p>');
-  }
-  pane.innerHTML = h;
-}
 function editBook(k, v) { if (!App.book) return; App.book[k] = v.trim() || (k === 'title' ? 'Untitled' : ''); DB.put(App.book); View.finish(); View.paint(); renderLibrarySlot(); }
 const wordCount = b => b.wc || (b.wc = b.blocks.reduce((a, x) => a + (x.text ? x.text.split(/\s+/).length : 0), 0));
 
@@ -3552,34 +3494,10 @@ function toggleTimeline() {
    Modals
    ========================================================= */
 function closeModals() { $$('.tm-overlay, .modal-overlay').forEach(m => m.style.display = 'none'); }
-function openTemplates() { $('#templateModal').style.display = 'flex'; renderCarousel(); }
-function shiftCarousel(d) { App.carousel = (App.carousel + d + TEMPLATES.length) % TEMPLATES.length; renderCarousel(); }
-function renderCarousel() {
-  const stage = $('#carouselStage'); stage.innerHTML = '';
-  const n = TEMPLATES.length;
-  [-2, -1, 0, 1, 2].forEach(off => {
-    const idx = (App.carousel + off + n) % n, t = TEMPLATES[idx], abs = Math.abs(off);
-    const th = THEMES.find(x => x.id === t.st.theme), desk = BACKDROPS.find(x => x.id === t.st.backdrop), font = FONTS.find(f => f.id === t.st.font);
-    const el = document.createElement('div'); el.className = 'tm-card';
-    el.style.cssText = `transform:translateX(${off * 280}px) scale(${[1, 0.85, 0.72][abs]}) rotateY(${off * -12}deg);z-index:${10 - abs};opacity:${[1, 0.52, 0.2][abs]};border:1px solid rgba(255,255,255,${abs ? 0.06 : 0.3});cursor:pointer;`;
-    el.onclick = () => off ? shiftCarousel(off) : useTemplate();
-    const pg = `<div class="tp" style="background:${th.paper};color:${th.ink};font-family:${font.css.replace(/"/g, "'")}">`;
-    el.innerHTML = `<div class="tp-desk" style="background:${desk.css}"><span class="tp-tag">${t.tag}</span><div class="tp-book">${pg}<h4 style="color:${th.head}">Chapter One</h4><p>The lighthouse stood at the end of a long spit of rock, where the sea argued with the land every hour of the day.</p></div>${pg}<p>She had kept its lamp for nine winters. She knew the sound of each stair and the temper of every hinge.</p><p><span style="background:${th.mark}">On clear nights the work was simple.</span></p></div></div></div>`;
-    stage.appendChild(el);
-  });
-  const t = TEMPLATES[App.carousel];
-  $('#tmFooterTitle').textContent = t.name; $('#tmFooterTag').textContent = t.tag;
-  $('#tmFooterIncludes').textContent = `Includes: ${THEMES.find(x => x.id === t.st.theme).label} paper, ${FONTS.find(x => x.id === t.st.font).label}, ${TURNS.find(x => x.id === t.st.turn).label}, ${BACKDROPS.find(x => x.id === t.st.backdrop).label}`;
-}
-function applyTemplate(i) {
-  App.template = i; Object.assign(App.st, TEMPLATES[i].st); saveSettings(); applyChrome(); renderLibrarySlot(); renderRight();
-  if (View.data) repaginate();
-}
-function useTemplate() { closeModals(); applyTemplate(App.carousel); showToast(`Applied ${TEMPLATES[App.carousel].name}`, 'success'); }
 function surprise() {
   const pick = a => a[Math.floor(Math.random() * a.length)].id;
   Object.assign(App.st, { theme: pick(THEMES), font: pick(FONTS), backdrop: pick(BACKDROPS), cover: pick(COVERS), turn: pick(TURNS.slice(0, 4)) });
-  App.template = -1; saveSettings(); applyChrome(); renderLibrarySlot(); renderRight(); if (View.data) repaginate();
+  saveSettings(); applyChrome(); renderLibrarySlot(); renderRight(); if (View.data) repaginate();
 }
 async function openLibrary() {
   $('#libraryModal').style.display = 'flex';
@@ -3748,9 +3666,18 @@ function toggleFocus() { document.body.classList.toggle('focus'); setTimeout(() 
 function toggleFull() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => showToast('Full screen is blocked here', 'error')); }
 function zoom(d) { if (!View.data) return; View.finish(); View.zoom = d ? Math.max(0.6, Math.min(2.2, View.zoom + d)) : 1; View.layout(); }
 
+/* C5: central key router with ordered modal/overlay priority (no competing global listeners) */
+const BCKeys = window.BCKeys = { layers: [] };
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeModals(); if (expRunning) closeExport(); document.body.classList.remove('rs-open'); if (document.body.classList.contains('focus')) toggleFocus(); return; }
-  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
+  for (const fn of BCKeys.layers) { if (fn(e) === true) return; }
+  if (e.key === 'Escape') {
+    closeModals();
+    if (expRunning) closeExport();
+    document.body.classList.remove('rs-open');
+    if (document.body.classList.contains('focus')) toggleFocus();
+    return;
+  }
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
   if ($$('.tm-overlay, .modal-overlay').some(m => m.style.display === 'flex')) return;
   const k = e.key.toLowerCase();
   if (k === ' ') { e.preventDefault(); Narrator.toggle(); }
@@ -3761,10 +3688,12 @@ addEventListener('keydown', e => {
   else if (k === 'b') toggleBookmark();
   else if (k === 'f') toggleFull();
   else if (k === 'h') toggleFocus();
+  else if (k === 'n' && window.Notes) { e.preventDefault(); Notes.toggle(); }
+  else if (k === 'm' && window.Marker) { e.preventDefault(); Marker.toggle(); }
   else if (k === '+' || k === '=') zoom(0.1);
   else if (k === '-') zoom(-0.1);
   else if (k === '0') zoom(0);
-});
+}, true);
 
 function init() {
   renderMarquee(); renderComponents(); renderLibrarySlot(); applyChrome(); renderRight(); renderTimeline(); updateReadout(); View.bind();
@@ -3901,7 +3830,7 @@ const AI={cfg:()=>{try{return JSON.parse(localStorage.getItem('bookmax.ai')||'{}
   return{title:o.title||(o.story||'Untitled').split(/[.!?\n]/)[0].slice(0,48),author:'Bookcraft AI',chapters:Array.from({length:o.n},(_,i)=>{const b=beats[i%beats.length];return{title:b.split(' ').slice(0,5).join(' '),paragraphs:o.picture?[b,pool[i%4]]:[b,pool[i%4],pool[(i+1)%4],`This ${g.label.toLowerCase()} chapter carried the tale forward.`],scene:b}})}}};
 async function generate(o){const g=GENRES.find(x=>x.id===o.genre);busy('Writing your book',.08);let j;
  const prompt=`You are a published ${g.label} author. Write a ${o.picture?'children\'s picture book':'book'}.${o.title?` Title: ${o.title}.`:''} Story idea: ${o.story}. Intended flow / how it should read: ${o.flow||'natural'}. Exactly ${o.n} chapters. ${o.picture?'Each chapter: 1-2 very short paragraphs (max 45 words total) plus a "scene" visual description.':'Each chapter: 4-6 rich paragraphs plus a "scene" visual description.'} Return ONLY JSON: {"title":"","author":"","chapters":[{"title":"","paragraphs":[""],"scene":""}]}`;
- try{const t=await AI.ask(prompt);j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){j=AI.offline(o);toast(navigator.onLine?'Offline draft used. Add an API key in the AI connection box for full writing.':'You are offline, so a simple draft was written instead.')}
+ try{const t=await AI.ask(prompt);const a=t.indexOf('{'),z=t.lastIndexOf('}');if(a<0||z<=a)throw new Error('bad-json');j=JSON.parse(t.slice(a,z+1))}catch(e){j=AI.offline(o);const hasKey=!!AI.cfg().key;toast(!navigator.onLine?'You are offline, so a simple draft was written instead.':!hasKey?'Offline draft used. Add an API key in AI connection for full writing.':'AI request failed ('+(e?.message||'error')+'), so an offline draft was used.')}
  const blocks=[];j.chapters.forEach((c,i)=>{busy('Illustrating chapter '+(i+1),.2+.7*i/j.chapters.length);blocks.push({t:'h',lv:1,text:`Chapter ${i+1}: ${c.title}`});if(o.picture||o.illus)blocks.push({t:'img',src:Art.make(o.art,(c.scene||'')+i),text:''});c.paragraphs.forEach(p=>blocks.push({t:'p',text:p}))});
  const gc=g;const book={id:'b'+Date.now(),title:j.title||o.title||'Untitled',author:j.author||'Bookcraft AI',format:g.label.toUpperCase(),notes:'',blocks,bookmarks:[],pos:null,progress:0,added:Date.now(),opened:Date.now(),genre:o.genre,art:o.art,cv:{c1:gc.a,c2:gc.b,c3:'#fff7e6',pat:'vig',fin:'gloss',back:(j.chapters[0]?.paragraphs[0]||'').slice(0,220)}};
  App.st.cover=App.st.cover;DB.put(book);busy('');closeModals();await openBook_(book);toast('Your book is ready. Edit, preview or style the cover.')}
@@ -4507,13 +4436,7 @@ body.focus #notesDrawer.open {
     actBar.querySelector('[onclick*="Notes"]')?.remove();
   }
 
-  /* 2. Remove Everything About Templates */
-  $('#templateSlot')?.closest('.templates-section')?.remove();
-  $('#templateModal')?.remove();
-  window.openTemplates = window.useTemplate = window.applyTemplate = window.renderCarousel = window.shiftCarousel = () => {};
-
-  /* 3. Remove Inspector Tab Safely (Never Touch #paneInspector After Removal) */
-  $('.rs-tab[data-tab="inspector"]')?.remove();
+  /* 2. Ensure Inspector Tab Stays Hidden If Present */
   if (App.tab === 'inspector') App.tab = 'presets';
 
   window.switchTab = switchTab = function(tab) {
@@ -4989,17 +4912,16 @@ body.focus #notesDrawer.open {
     oldBook.replaceWith(oldBook.cloneNode(true));
   }
 
-  /* 9. Patch Bottom Toolbar */
+  /* 9. Patch Bottom Toolbar (keep single Full screen button wired to Focus view) */
   const dock = $('.floating-dock');
   if (dock) {
-    dock.querySelector('[onclick*="toggleFull"]')?.remove();
-    const focBtn = dock.querySelector('[onclick*="toggleFocus"]');
-    if (focBtn) {
-      focBtn.id = 'bFocus';
-      focBtn.classList.remove('dock-hide');
-      focBtn.setAttribute('aria-label', 'Focus mode');
-      focBtn.onclick = () => toggleFocus();
-      focBtn.innerHTML = '<i class="ti ti-maximize"></i><span class="dock-tip"><span class="dock-tip-label">Focus</span><span class="dock-tip-kbd">F</span></span>';
+    const fullBtn = $('#bFull', dock) || dock.querySelector('[onclick*="toggleFull"]');
+    if (fullBtn) {
+      fullBtn.id = 'bFull';
+      fullBtn.classList.remove('dock-hide');
+      fullBtn.setAttribute('aria-label', 'Full screen');
+      fullBtn.onclick = () => toggleFull();
+      fullBtn.innerHTML = '<i class="ti ti-maximize"></i><span class="dock-tip"><span class="dock-tip-label">Full screen</span><span class="dock-tip-kbd">F</span></span>';
     }
     if (!$('#bNotes', dock)) {
       const nb = document.createElement('button');
@@ -5008,7 +4930,7 @@ body.focus #notesDrawer.open {
       nb.setAttribute('aria-label', 'Notes');
       nb.onclick = () => Notes.toggle();
       nb.innerHTML = '<i class="ti ti-notes"></i><span class="notes-badge" id="notesBadge"></span><span class="dock-tip"><span class="dock-tip-label">Notes</span><span class="dock-tip-kbd">N</span></span>';
-      focBtn ? dock.insertBefore(nb, focBtn) : dock.appendChild(nb);
+      fullBtn ? dock.insertBefore(nb, fullBtn) : dock.appendChild(nb);
     }
   }
 
@@ -5359,31 +5281,29 @@ body.focus #notesDrawer.open {
   });
   View.bind();
 
-  /* 12. Combined Focus + Expand Behavior */
-  window.toggleFocus = function() {
+  /* 12. Full screen button toggles expanded reading view */
+  window.toggleFocus = window.toggleFull = function() {
     const on = document.body.classList.toggle('focus');
-    const b = $('#bFocus');
+    const b = $('#bFull');
     if (b) {
       b.classList.toggle('on', on);
       $('i', b).className = 'ti ' + (on ? 'ti-minimize' : 'ti-maximize');
-      $('.dock-tip-label', b).textContent = on ? 'Exit focus' : 'Focus';
+      $('.dock-tip-label', b).textContent = on ? 'Exit full screen' : 'Full screen';
     }
     setTimeout(() => View.layout(), 60);
   };
-  window.toggleFull = window.toggleFocus;
 
-  addEventListener('keydown', e => {
-    if (e.key === 'Escape' && Notes.open) {
-      e.stopImmediatePropagation();
-      Notes.close();
-      return;
+  BCKeys.layers.push(e => {
+    if (Notes.viewId) {
+      if (e.key === 'Escape') { e.preventDefault(); Notes.viewEdit ? (Notes.viewEdit = false, Notes.renderView()) : Notes.closeView(); return true; }
+      if (Notes.viewEdit) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); Notes.saveView(); } return true; }
+      if (e.key === 'ArrowLeft') Notes.step(-1); else if (e.key === 'ArrowRight') Notes.step(1);
+      if (e.key !== 'Tab') e.preventDefault();
+      return true;
     }
-    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key.toLowerCase() === 'n') {
-      e.preventDefault();
-      Notes.toggle();
-    }
-  }, true);
+    if (e.key === 'Escape' && Notes.open) { e.preventDefault(); Notes.close(); return true; }
+    return false;
+  });
 
   /* 13. Per-PDF Notes */
   const NOTE_COLORS = ['#5b9bff', '#34d399', '#f59e0b', '#f43f5e', '#a78bfa', '#94a3b8'];
@@ -5598,14 +5518,6 @@ body.focus #notesDrawer.open {
       });
     }
   };
-
-  window.addEventListener('keydown', e => {
-    if (!Notes.viewId) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); Notes.viewEdit ? (Notes.viewEdit = false, Notes.renderView()) : Notes.closeView(); return; }
-    if (Notes.viewEdit) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); Notes.saveView(); } return; }
-    if (e.key === 'ArrowLeft') Notes.step(-1); else if (e.key === 'ArrowRight') Notes.step(1);
-    if (e.key !== 'Tab') { e.preventDefault(); e.stopImmediatePropagation(); }
-  }, true);
 
   /* 14. Full Studio Library Modal (Renders each book's own cover & design) */
   let libQuery = '', libEditId = null;
@@ -5932,11 +5844,11 @@ body.focus .edge-grip{display:none}
  body.rc .right-sidebar{width:0!important;border-left-color:transparent}
 }
 @media (min-width:901px) and (max-width:1080px){.left-sidebar{--pw:224px}}
-/* softer empty-state glow */
-#stageArea.is-empty::before{opacity:.3}
-.canvas-empty-state{background:radial-gradient(circle at center,rgba(255,255,255,.012) 0%,transparent 70%)}
-.empty-grid-bg{opacity:.18}
-.empty-orb{box-shadow:0 6px 20px rgba(0,0,0,.4)}
+/* soft empty-state glow */
+#stageArea.is-empty::before{opacity:.58}
+.canvas-empty-state{background:radial-gradient(circle at 50% 46%,rgba(255,255,255,.042) 0%,rgba(91,155,255,.028) 34%,transparent 72%)}
+.empty-grid-bg{opacity:.26}
+.empty-orb{box-shadow:0 6px 24px rgba(0,0,0,.45),0 0 36px rgba(91,155,255,.10)}
 </style>
 <style id="bc-cover-hinge">
 /* ---- hardcover: the whole front board swings, nothing is left lying on the desk ---- */
@@ -6057,7 +5969,6 @@ window.surprise=surprise=function(){
   try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}
   View.finish();
   Object.assign(App.st,next,{customDesk:null});
-  App.template=-1;
   set('turn',next.turn,false); /* persists settings and the open book's design */
   applyChrome();renderLibrarySlot();renderRight();
   if(View.data){View.paint();Camera.busy=false;Camera.set(Camera.state(View.v));if(prev!==[App.st.font,App.st.dropcap,App.st.justify].join())repaginate()}
@@ -6079,9 +5990,8 @@ Camera.update=function(v){
   const c=App.st.look&&COVERS.find(c=>c.id===App.st.cover);
   if(c){$('#book').style.setProperty('--bdA',c.c[0]);$('#book').style.setProperty('--bdB',c.c[1])}
 };
-/* choosing a cover, a template or opening the cover studio hands control back to the user */
+/* choosing a cover or opening the cover studio hands control back to the user */
 const _set=set;window.set=set=function(k,...a){if(k==='cover')App.st.look=null;return _set(k,...a)};
-const _tpl=applyTemplate;window.applyTemplate=applyTemplate=function(...a){App.st.look=null;return _tpl(...a)};
 const _open=openCover;window.openCover=openCover=function(){if(App.book&&App.st.look){App.st.look=null;saveSettings();View.paint()}return _open()};
 })();
 </script>
@@ -6278,11 +6188,12 @@ const paint=View.paint;View.paint=function(){if(leaf)cleanup();return paint.appl
 const go=View.go;View.go=function(...a){if(leaf){cleanup();View.paint()}return go.apply(this,a)};
 const frame=View.frame;View.frame=function(v){const r=frame.apply(this,arguments);refreshBtn();return r};
 btn.onclick=e=>{e.stopPropagation();flip(!Back.on)};
-addEventListener('keydown',e=>{
- if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)||e.target.isContentEditable)return;
- if(Back.on&&['ArrowLeft','ArrowRight','Escape'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();flip(false);return}
- if(e.key==='ArrowRight'&&View.data&&View.count()>1&&View.v>=View.count()-1&&!View.anim){e.preventDefault();e.stopImmediatePropagation();flip(true)}
-},true);
+BCKeys.layers.push(e=>{
+ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)||e.target.isContentEditable)return false;
+ if(Back.on&&['ArrowLeft','ArrowRight','Escape'].includes(e.key)){e.preventDefault();flip(false);return true}
+ if(e.key==='ArrowRight'&&View.data&&View.count()>1&&View.v>=View.count()-1&&!View.anim){e.preventDefault();flip(true);return true}
+ return false;
+});
 /* picking a camera shows it on the cover straight away */
 refreshBtn();Camera.set(Camera.state(View.v));
 })();
@@ -6370,7 +6281,7 @@ window.Books=Books;
 const nice=n=>n.replace(PDF,'').replace(/_+/g,' ').replace(/\s+/g,' ').trim();
 const url=n=>'books/'+n.split('/').map(encodeURIComponent).join('/');
 const mb=b=>b>=1048576?(b/1048576).toFixed(b>=10485760?0:1)+' MB':Math.max(1,Math.round(b/1024))+' KB';
-const norm=a=>a.filter(x=>x&&x.file&&PDF.test(x.file)).map(x=>({file:x.file,title:x.title||nice(x.file),author:x.author||'',category:x.category||'',size:x.size||0,url:url(x.file)}))
+const norm=a=>a.filter(x=>x&&x.file&&PDF.test(x.file)).map(x=>({file:x.file,title:x.title||nice(x.file),author:x.author||'',category:x.category||'',size:x.size||0,url:url(x.file),parsed:x.parsed||'',parsedSize:x.parsedSize||0}))
   .sort((a,b)=>a.title.localeCompare(b.title,undefined,{sensitivity:'base',numeric:true}));
 /* 1) books/books.json (fast, tiny, recommended) 2) GitHub API when hosted on github.io 3) plain directory listing (local servers) */
 async function fromManifest(){const r=await fetch('books/books.json',{cache:'no-cache'});if(!r.ok)throw 0;const j=await r.json();return norm(Array.isArray(j)?j:(j.books||[]))}
@@ -6384,12 +6295,19 @@ Books.load=function(){
   try{const c=JSON.parse(localStorage.getItem(KEY)||'null');if(c&&c.length&&!this.list){this.list=c;refresh()}}catch{}
   return this.loading=(async()=>{
     for(const f of [fromManifest,fromGitHub,fromListing]){try{const l=await f();if(l.length){Books.list=l;Books.err=null;try{localStorage.setItem(KEY,JSON.stringify(l))}catch{}break}}catch{}}
-    if(!Books.list||!Books.list.length)Books.err='No books found.';
+    if(!Books.list||!Books.list.length)Books.err=location.protocol==='file:'?'Books cannot load when opening index.html straight from disk (file://) because the browser blocks reading local folders. Start a local server (e.g. python -m http.server 8080) and open http://localhost:8080/, or open your published GitHub Pages URL.':'No books found.';
     try{const r=await fetch('books/categories.json',{cache:'no-cache'});if(r.ok)Books.catMap=await r.json()}catch{}
     Books.loading=null;refresh();
   })();
 };
-/* open: reuse the copy already on this device, otherwise download once, convert, and keep it */
+/* open: reuse the copy already on this device; else fetch instant pre-baked JSON if available, or download + convert the PDF */
+async function streamFetch(u,label,est){
+  const r=await fetch(u);if(!r.ok)throw new Error(`Could not download this book (${r.status})`);
+  const total=+r.headers.get('content-length')||est||0,rd=r.body.getReader(),chunks=[];let got=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;
+    busy(`${label} · ${mb(got)}${total?' / '+mb(total):''}`,total?Math.min(.97,got/total):.5)}
+  return chunks;
+}
 Books.open=async function(e){
   if(this.opening)return;this.opening=true;
   try{
@@ -6397,11 +6315,21 @@ Books.open=async function(e){
     closeModals();
     if(have){await openBook_(have);return}
     Narrator.stop();
+    if(e.parsed){
+      try{
+        busy(`Opening ${e.title}`,0.05);
+        const chunks=await streamFetch(e.parsed,`Loading ${e.title}`,e.parsedSize);
+        const res=JSON.parse(await new Blob(chunks).text());
+        if(res&&Array.isArray(res.blocks)&&res.blocks.length){
+          const book={id:'b'+Date.now().toString(36),src:e.file,title:res.title||e.title,author:res.author||e.author||'',format:res.format||'PDF',notes:res.notes||'',blocks:res.blocks,bookmarks:[],pos:null,progress:0,added:Date.now(),opened:Date.now()};
+          await DB.put(book);await openBook_(book);renderLibrarySlot();
+          showToast(`${book.title.slice(0,40)} is ready`,'success');
+          return;
+        }
+      }catch(pe){console.warn('Pre-converted book load failed, falling back to PDF:',pe)}
+    }
     busy(`Downloading ${e.title}`,0.02);
-    const r=await fetch(e.url);if(!r.ok)throw new Error(`Could not download this book (${r.status})`);
-    const total=+r.headers.get('content-length')||e.size||0,rd=r.body.getReader(),chunks=[];let got=0;
-    for(;;){const{done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;
-      busy(`Downloading ${e.title} · ${mb(got)}${total?' / '+mb(total):''}`,total?Math.min(.97,got/total):.5)}
+    const chunks=await streamFetch(e.url,`Downloading ${e.title}`,e.size);
     await importFile(new File(chunks,e.file,{type:'application/pdf'}));
     if(App.book&&!App.book.src){App.book.src=e.file;if(!App.book.title||/^untitled$/i.test(App.book.title))App.book.title=e.title;await DB.put(App.book);renderLibrarySlot()}
   }catch(err){showToast(err.message||'Could not open this book','error')}
@@ -6428,10 +6356,12 @@ function parts(e){
   return{title:t.replace(/\s+/g,' ').trim(),author:au.replace(/\s+/g,' ').trim()};
 }
 function look(e){const h=hash(e.file),p=PAL[h%PAL.length];return{a:p[0],b:p[1],i:p[2],s:STY[(h>>>8)%STY.length]}}
+const bookBytes=e=>e.parsedSize||e.size||0;
 function row(e,saved){
   const {title,author}=parts(e),L=look(e),pct=saved?Math.round((saved.progress||0)*100):0;
   const r=document.createElement('div');r.className='bcb-card'+(App.book&&App.book.src===e.file?' on':'');r.tabIndex=0;r.title=e.title;
-  r.innerHTML=`<div class="bcb-cover" data-s="${L.s}" style="--a:${L.a};--b:${L.b};--i:${L.i}"><i class="bcb-spine"></i><div class="bcb-frame"><div class="bcb-t" dir="auto">${esc(title)}</div><i class="bcb-rule"></i>${author?`<div class="bcb-au" dir="auto">${esc(author)}</div>`:''}</div>${pct?`<i class="bcb-prog" style="width:${pct}%"></i>`:''}${saved&&!pct?'<span class="bcb-tag">SAVED</span>':''}</div><div class="bcb-meta"><span>${e.size?mb(e.size):'PDF'}</span><span class="st">${pct?pct+'% read':saved?'On this device':'Open'}</span></div>`;
+  const dispSz = bookBytes(e);
+  r.innerHTML=`<div class="bcb-cover" data-s="${L.s}" style="--a:${L.a};--b:${L.b};--i:${L.i}"><i class="bcb-spine"></i><div class="bcb-frame"><div class="bcb-t" dir="auto">${esc(title)}</div><i class="bcb-rule"></i>${author?`<div class="bcb-au" dir="auto">${esc(author)}</div>`:''}</div>${pct?`<i class="bcb-prog" style="width:${pct}%"></i>`:''}${saved&&!pct?'<span class="bcb-tag">SAVED</span>':''}</div><div class="bcb-meta"><span>${dispSz?mb(dispSz):'PDF'}</span><span class="st">${pct?pct+'% read':saved?'On this device':'Open'}</span></div>`;
   if(!navigator.onLine&&!saved&&window.BCOffline&&BCOffline.bookState(e.file)===false){r.classList.add('bcb-off');r.setAttribute('aria-disabled','true');r.querySelector('.bcb-cover').insertAdjacentHTML('beforeend','<span class="bcb-tag">NOT DOWNLOADED</span>');r.onclick=()=>showToast('Not downloaded. Download it from Offline mode while online.','error');return r}
   r.onclick=()=>Books.open(e);r.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();Books.open(e)}};return r;
 }
@@ -6477,7 +6407,7 @@ async function paintPane(pane,pill){
   pane.innerHTML='';const view=document.createElement('div');view.className='bcb-view'+(dir>0?' fwd':dir<0?' bk':'');pane.appendChild(view);
   if(pill)pill.textContent=Books.list?Books.list.length:'';
   if(!Books.list){
-    view.innerHTML=Books.err?`<p class="bc-books-note">${Books.err} Put your PDFs in a <code>books</code> folder next to <code>index.html</code> and publish the site (see the README). Opening the file straight from disk can't list a folder; use a local server or GitHub Pages.</p>`
+    view.innerHTML=Books.err?`<p class="bc-books-note">${esc(Books.err)}${location.protocol==='file:'?'':' Put your PDFs in a <code>books</code> folder next to <code>index.html</code> and publish the site (see the README). Opening the file straight from disk can\'t list a folder; use a local server or GitHub Pages.'}</p>`
       :'<div class="variant-grid">'+Array.from({length:4},()=>'<div class="variant-card bcb-skel"><div class="vc-thumb"></div><div class="vc-footer"></div></div>').join('')+'</div>';
     return;
   }
@@ -6527,7 +6457,7 @@ COMPONENTS.push({name:'Books',tags:['library','pdf','shelf','read','collection',
  `<rect x="176" y="22" width="14" height="49" rx="2" fill="#d6b25e" transform="rotate(8 183 71)"/>`)});
 COMPONENTS.sort((a,b)=>a.name.localeCompare(b.name,undefined,{sensitivity:'base'}));
 renderComponents();
-addEventListener('keydown',e=>{if(e.key==='Escape'&&App.comp==='Books'&&Books.cat&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){e.stopImmediatePropagation();Books.cat=null;Books.filter='';Books.dir=-1;paintPane($('#panePresets'),$('#rsCountPill'))}},true);
+BCKeys.layers.push(e=>{if(e.key==='Escape'&&App.comp==='Books'&&Books.cat&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')){Books.cat=null;Books.filter='';Books.dir=-1;paintPane($('#panePresets'),$('#rsCountPill'));return true}return false});
 /* warm the catalog once the page is idle: one tiny JSON request, no PDFs */
 const idle=window.requestIdleCallback||(f=>setTimeout(f,600));
 addEventListener('load',()=>idle(()=>Books.load()));
@@ -6688,7 +6618,7 @@ function build(){
      return `<button class="bc-mi" data-t="${i}">${ic?ic.outerHTML:'<i class="ti ti-point"></i>'}<span>${lab.replace(/</g,'&lt;')}</span></button>`}).join('')}
    <div class="bc-menu-sec">BOOK</div>
    <button class="bc-mi" data-a="exp"><i class="ti ti-download"></i><span>Export book</span></button>
-   <button class="bc-mi" data-a="fs"><i class="ti ti-maximize"></i><span>Full screen reading</span></button>
+   <button class="bc-mi" data-a="fs"><i class="ti ti-maximize"></i><span>Full screen</span></button>
   </div>`;
   menu.querySelector('.bc-menu-x').onclick=closeMenu;
   menu.querySelector('[data-a=lib]').onclick=()=>{closeMenu();openLibrary()};
@@ -6699,7 +6629,7 @@ function build(){
 }
 burger.onclick=()=>{build();body.classList.add('menu-open')};
 bd.onclick=closeMenu;
-addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()},true);
+BCKeys.layers.unshift(e=>{if(e.key==='Escape'&&body.classList.contains('menu-open')){closeMenu();return true}return false});
 matchMedia('(min-width:768px)').addEventListener('change',e=>{if(e.matches)closeMenu()});
 /* ---- tap outside a drawer or sheet closes it; swipe a sheet down to dismiss ---- */
 document.addEventListener('click',e=>{if(e.target===body&&body.classList.contains('rs-open'))body.classList.remove('rs-open')});
@@ -6925,12 +6855,12 @@ body.marking #book .pg-body mark.hl::selection { background:color-mix(in srgb,va
   on('pointercancel', () => { S.drag = null; const s = getSelection(); if (s) s.removeAllRanges(); });
   ['dblclick', 'mousedown', 'dragstart', 'contextmenu'].forEach(t => on(t, e => { if (S.on && inText(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }));
 
-  addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
-    if (document.querySelector('.tm-overlay[style*="flex"], .modal-overlay[style*="flex"]')) return;
-    const k = e.key.toLowerCase();
-    if (k === 'm') toggle();
-    else if (S.on && /^[1-6]$/.test(k)) pick(COLORS[+k - 1]);
+  BCKeys.layers.push(e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return false;
+    if (document.querySelector('.tm-overlay[style*="flex"], .modal-overlay[style*="flex"]')) return false;
+    if (e.key === 'Escape' && S.on) { toggle(false); return true; }
+    if (S.on && /^[1-6]$/.test(e.key)) { pick(COLORS[+e.key - 1]); return true; }
+    return false;
   });
   const tray = document.getElementById('mkTray');
   if (tray) tray.addEventListener('click', e => { const d = e.target.closest('.mk-dot'); if (d) pick(d.dataset.c); });
@@ -7342,7 +7272,7 @@ const once = {};
 const BC = window.BCOffline = {
   fellBack: false,
   once(k, msg) { if (!once[k]) { once[k] = 1; showToast(msg, 'error'); } },
-  bookState(file) { const e = (Books.list || []).find(b => b.file === file); if (!e) return null; return S.cached.has(abs(e.url)) || rec.bk.includes(abs(e.url)); },
+  bookState(file) { const e = (Books.list || []).find(b => b.file === file); if (!e) return null; const u = abs(e.parsed || e.url); return S.cached.has(u) || S.cached.has(abs(e.url)) || rec.bk.includes(u) || rec.bk.includes(abs(e.url)); },
   ocrOk(lang) { if (navigator.onLine) return true; return String(lang).split('+').every(p => S.cached.has(abs(`vendor/tesseract/lang/${p}.traineddata.gz`)) || rec.packs['ocr-' + p]); },
   voiceOk() { return !!(rec.voice && rec.voice[variantOf(App.st.kokoroMode)]); }
 };
@@ -7355,7 +7285,7 @@ async function refresh() {
   try {
     const r = await call({ type: 'STATUS' });
     S.cached = new Set(Object.values(r.cached).flat()); S.sizes = r.sizes;
-    rec.bk = (Books.list || []).map(e => abs(e.url)).filter(u => S.cached.has(u)); persistRec();
+    rec.bk = (Books.list || []).map(e => abs(e.parsed || e.url)).filter(u => S.cached.has(u)); persistRec();
   } catch (e) {}
   try { S.est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; } catch (e) {}
   try { S.persisted = navigator.storage && navigator.storage.persisted ? await navigator.storage.persisted() : null; } catch (e) {}
@@ -7381,7 +7311,6 @@ function initSW() {
 function setUpd(v) { S.upd = v; dot(); if (v) pop('bcUpd', '<i class="ti ti-refresh"></i><span>Update ready</span><button data-a="reload">Reload</button><button class="x" data-a="close" aria-label="Dismiss"><i class="ti ti-x"></i></button>', 24); if (isOpen()) render(); }
 function reload() { if (S.reg && S.reg.waiting) { S.reloading = true; S.reg.waiting.postMessage({ type: 'SKIP_WAITING' }); } else location.reload(); }
 function pop(id, html, bottom) {
-  let el = document.getElementById(id); if (el) el.remove();
   el = document.createElement('div'); el.id = id; el.className = 'toast-box show bc-pop'; el.style.bottom = bottom + 'px'; el.innerHTML = html;
   el.onclick = e => { const a = e.target.closest('[data-a]'); if (!a) return; const k = a.dataset.a; if (k === 'reload') reload(); else if (k === 'setup') { openOffline(); } if (id === 'bcHint') { try { localStorage.setItem(HINT, '1'); } catch (x) {} } el.remove(); };
   document.body.appendChild(el);
@@ -7619,6 +7548,7 @@ async function installVoice() {
   return prev(msg, p);
 }; }
   setProg('voice', 1, 'engine');
+  App.st.voiceOK = true; saveSettings();
   rec.voice = { ...rec.voice, CPU: Date.now() }; rec.packs.voice = Date.now(); persistRec();
 }
 async function installPack(id) {
@@ -7652,8 +7582,9 @@ async function run(scope) {
   S.err = null; S.failed = []; S.progress = {}; S.vf = null;
   await refresh();
   const list = Books.list || [], bsel = sc === 'books' ? [...S.bookSel].map(i => list[i]).filter(Boolean) : [];
-  const bookUrls = bsel.map(e => abs(e.url)).filter(u => !S.cached.has(u));
-  const wt = { voice: voiceBytes(), music: musicBytes(), books: bsel.reduce((a, e) => a + (e.size || 0), 0) };
+  const bookUrl = e => abs(e.parsed || e.url);
+  const bookUrls = bsel.map(bookUrl).filter(u => !S.cached.has(u));
+  const wt = { voice: voiceBytes(), music: musicBytes(), books: bsel.reduce((a, e) => a + (e.parsedSize || e.size || 0), 0) };
   const want = sc === 'basics' ? ['essentials', ...['ocr-eng', 'ocr-ara', 'music'].filter(id => S.sel[id])] : sc === 'voice' ? ['voice'] : [];
   const plan = want.filter(id => !packOn(id)).map(id => ({ id, w: Math.max(wt[id] || packSize(id), 1) }));
   if (bookUrls.length) plan.push({ id: 'books', w: Math.max(wt.books, 1), n: bookUrls.length });
@@ -7690,7 +7621,7 @@ async function removePack(id) {
   } catch (e) { S.err = friendly(e); }
   await refresh();
 }
-async function removeBook(i) { const e = Books.list[i]; try { await call({ type: 'REMOVE', pack: 'books', urls: [abs(e.url)] }); } catch (x) { S.err = friendly(x); } await refresh(); if (App.comp === 'Books') renderRight(); }
+async function removeBook(i) { const e = Books.list[i]; try { const urls = [abs(e.url)]; if (e.parsed) urls.push(abs(e.parsed)); await call({ type: 'REMOVE', pack: 'books', urls }); } catch (x) { S.err = friendly(x); } await refresh(); if (App.comp === 'Books') renderRight(); }
 
 /* ---------- modal ---------- */
 document.body.insertAdjacentHTML('beforeend', '<div class="modal-overlay" id="bcOffModal" onclick="if(event.target===this)closeModals()"><div class="tm-dialog mx-dlg" role="dialog" aria-modal="true" aria-labelledby="bcoT"><div class="mx-hd"><div class="mx-ttl"><b id="bcoT">Offline mode</b><span>Save Bookcraft to this device</span></div><button class="insp-head-btn" onclick="closeModals()" aria-label="Close"><i class="ti ti-x"></i></button></div><div class="mx-bd"><div class="mx-col"></div></div><div class="mx-ft"></div></div></div>');
@@ -7705,7 +7636,8 @@ window.openOffline = openOffline;
 function bar(id) { const b = $('#bco-bar-' + id); if (b) b.style.width = Math.round((S.progress[id] || 0) * 100) + '%'; }
 const STEPS = [['basics', 'Essentials'], ['voice', 'Voice'], ['books', 'Books'], ['done', 'Done']];
 const ROW = { essentials: ['app-window', 'The app itself'], 'ocr-eng': ['scan', 'Scanned pages: English'], 'ocr-ara': ['language', 'Scanned pages: Arabic'], music: ['music', 'Calm music'], voice: ['microphone', 'Natural reading voice'], books: ['books', 'Your books'] };
-const anyBook = () => (Books.list || []).some(e => S.cached.has(abs(e.url)));
+const bkUrl = e => abs(e.parsed || e.url);
+const anyBook = () => (Books.list || []).some(e => S.cached.has(bkUrl(e)) || S.cached.has(abs(e.url)));
 const stepDone = k => k === 'basics' ? essentialsOn() : k === 'voice' ? voiceOn() : k === 'books' ? anyBook() : false;
 const firstOpen = () => !essentialsOn() ? 'basics' : !voiceOn() ? 'voice' : !anyBook() ? 'books' : 'done';
 function go(k) { S.touched = true; S.step = k; S.err = null; render(); const bd = $('#bcOffModal .mx-bd'); if (bd) bd.scrollTop = 0; }
@@ -7763,8 +7695,10 @@ function render() {
     right = vi ? btn('next', 'Continue', 'pri bco-go') : btn('next', 'Skip for now') + btn('run', `<i class="ti ti-download"></i> Download voice · ${mb(vsz)}`, 'pri bco-go', !secure);
 
 } else if (step === 'books') {
-    const todo = list.map((e, i) => i).filter(i => !S.cached.has(abs(list[i].url)));
-    const n = S.bookSel.size, bsz = [...S.bookSel].reduce((a, i) => a + ((list[i] && list[i].size) || 0), 0);
+    const hasBk = e => S.cached.has(bkUrl(e)) || S.cached.has(abs(e.url));
+    const bkSz = e => e.parsedSize || e.size || 0;
+    const todo = list.map((e, i) => i).filter(i => !hasBk(list[i]));
+    const n = S.bookSel.size, bsz = [...S.bookSel].reduce((a, i) => a + (list[i] ? bkSz(list[i]) : 0), 0);
     let x = '';
     if (!list.length) x = '<p class="bcw-hint">No books to show yet.</p>';
     else {
@@ -7772,7 +7706,7 @@ function render() {
       x = `<div class="bco-sec">${list.length} book${list.length === 1 ? '' : 's'} available<button class="insp-action-btn" data-act="selall" ${todo.length ? '' : 'disabled'}>${todo.length && todo.every(i => S.bookSel.has(i)) ? 'Select none' : 'Select all'}</button></div>`;
       [...groups.keys()].sort().forEach(c => {
         x += `<div class="bco-cat"><i class="ti ti-books"></i>${esc(c)}</div>`;
-        groups.get(c).forEach(([e, i]) => { const on = S.cached.has(abs(e.url)); x += `<div class="bco-book"><span dir="auto">${esc(e.title)}</span><em>${e.size ? mb(e.size) : ''}</em>${on ? `<span class="bco-chip ok"><i class="ti ti-check"></i> Saved</span><button class="insp-action-btn" data-act="rmbook:${i}">Remove</button>` : `<button class="switch ${S.bookSel.has(i) ? 'on' : ''}" role="switch" aria-checked="${S.bookSel.has(i)}" aria-label="Save ${esc(e.title)}" data-act="book:${i}"><i></i></button>`}</div>`; });
+        groups.get(c).forEach(([e, i]) => { const on = hasBk(e), sz = bkSz(e); x += `<div class="bco-book"><span dir="auto">${esc(e.title)}</span><em>${sz ? mb(sz) : ''}</em>${on ? `<span class="bco-chip ok"><i class="ti ti-check"></i> Saved</span><button class="insp-action-btn" data-act="rmbook:${i}">Remove</button>` : `<button class="switch ${S.bookSel.has(i) ? 'on' : ''}" role="switch" aria-checked="${S.bookSel.has(i)}" aria-label="Save ${esc(e.title)}" data-act="book:${i}"><i></i></button>`}</div>`; });
       });
     }
     body = head('Choose your books', 'Pick the books you want to read offline. You can come back and add more any time.') + x;
@@ -7780,7 +7714,7 @@ function render() {
     right = (S.err && n ? btn('next', 'Skip') : '') + (n ? btn('run', `<i class="ti ti-download"></i> Download ${n} book${n === 1 ? '' : 's'}`, 'pri bco-go', !secure) : btn('next', anyBook() ? 'Continue' : 'Skip for now', 'pri bco-go'));
   } else {
     const row = (ic, name, ok, sz, to) => `<div class="bco-inc ${ok ? 'done' : 'miss'}"><i class="ti ti-${ok ? 'circle-check' : ic}"></i><div class="bco-inc-tx"><span>${name}</span></div>${ok ? `<em>${sz}</em>` : `<button class="insp-action-btn" data-act="step:${to}">Add</button>`}</div>`;
-    const nb = list.filter(e => S.cached.has(abs(e.url))).length, scan = ['ocr-eng', 'ocr-ara'].filter(packOn);
+    const nb = list.filter(e => S.cached.has(bkUrl(e)) || S.cached.has(abs(e.url))).length, scan = ['ocr-eng', 'ocr-ara'].filter(packOn);
     body = `<div class="bcw-done-h"><div class="bcw-ok"><i class="ti ti-check"></i></div><div class="bcw-head"><h2>You are all set</h2><p>Bookcraft now works without internet on this device.</p></div></div><div class="bco-card inc">`
       + row('app-window', 'The app itself', ess, mb(packSize('essentials')), 'basics')
       + row('scan', 'Scanned pages' + (scan.length ? ': ' + scan.map(i => i === 'ocr-eng' ? 'English' : 'Arabic').join(' and ') : ''), scan.length > 0, mb(scan.reduce((a, i) => a + packSize(i), 0)), 'basics')
@@ -7800,7 +7734,7 @@ modal.addEventListener('click', async e => {
   else if (a === 'next') go(nextOf(S.step));
   else if (a === 'toggle') { S.sel[v] = !S.sel[v]; render(); }
   else if (a === 'book') { const i = +v; S.bookSel.has(i) ? S.bookSel.delete(i) : S.bookSel.add(i); render(); }
-  else if (a === 'selall') { const todo = list.map((x, i) => i).filter(i => !S.cached.has(abs(list[i].url))); const all = todo.every(i => S.bookSel.has(i)); todo.forEach(i => all ? S.bookSel.delete(i) : S.bookSel.add(i)); render(); }
+  else if (a === 'selall') { const hasBk = e => S.cached.has(bkUrl(e)) || S.cached.has(abs(e.url)); const todo = list.map((x, i) => i).filter(i => !hasBk(list[i])); const all = todo.every(i => S.bookSel.has(i)); todo.forEach(i => all ? S.bookSel.delete(i) : S.bookSel.add(i)); render(); }
   else if (a === 'vmode') { S.voiceMode = v; S.err = null; render(); }
   else if (a === 'voicecpu') { S.voiceMode = 'cpu'; run('voice'); }
   else if (a === 'remove') { await removePack(v); render(); }
@@ -7859,7 +7793,7 @@ function showPop(html, key, onAct) {
   const f = ov.querySelector('.insp-action-btn.pri, .bcx-tile'); if (f) f.focus();
 }
 function hidePop() { ov.classList.remove('on'); ovKey = ''; }
-addEventListener('keydown', e => { if (e.key === 'Escape' && ov.classList.contains('on')) { hidePop(); e.stopPropagation(); } }, true);
+BCKeys.layers.unshift(e => { if (e.key === 'Escape' && ov.classList.contains('on')) { hidePop(); return true; } return false; });
 function busyNow() { return ov.classList.contains('on') || isOpen() || !!$('.modal-overlay[style*="flex"]'); }
 async function nudge() {
   const n = lsGet(NUDGE, {});
@@ -8888,8 +8822,9 @@ N.playFrom = function (i) {
 .bco2 .bco2-seg button{height:28px;border:0;border-radius:6px;background:transparent;color:var(--text-secondary);font:500 11.5px Inter,sans-serif;cursor:pointer}
 .bco2 .bco2-seg button.on{background:#2c2c34;color:#fff}
 .bco2 .bco2-note{margin:10px 0 0;font-size:11px;line-height:1.5;color:var(--text-secondary)}
-#bcOcrWarn{max-width:min(560px,calc(100vw - 32px));flex-wrap:wrap;align-items:center;z-index:99999}
-#bcOcrWarn span{flex:1 1 260px;line-height:1.45}
+#bcOcrWarn{max-width:min(620px,calc(100vw - 32px));flex-wrap:wrap;align-items:center;gap:8px;z-index:99999}
+#bcOcrWarn span{flex:1 1 240px;line-height:1.45}
+#bcOcrWarn button[data-a="force"]{background:rgba(255,255,255,.08);color:var(--text-secondary)}
 </style>
 
 <script id="bc-ocr2">
@@ -9029,7 +8964,13 @@ function groupTables(lines) {
     const rows = []; let row = null, prev = null;
     const put = (k, c) => {
       if (!row.cells[k]) row.cells[k] = { text: c.text, f: (c.f || []).slice() };
-      else { const o = row.cells[k], off = o.text.length + 1; o.text += ' ' + c.text; o.f = o.f.concat(sh(c.f, off)); }
+      else {
+        const o = row.cells[k];
+        const noSp = /\/$/.test(o.text) || (/-$/.test(o.text) && /(https?:|www\.|\.org|\.com|\.edu|\.gov|\/)/i.test(o.text));
+        const off = o.text.length + (noSp ? 0 : 1);
+        o.text += (noSp ? '' : ' ') + c.text;
+        o.f = o.f.concat(sh(c.f, off));
+      }
       cols[k].x0 = Math.min(cols[k].x0, c.x0); cols[k].x1 = Math.max(cols[k].x1, c.x1);
     };
     const fits = (ln, k) => k >= 0 && (k >= cols.length - 1 || ln.x1 <= cols[k + 1].x0 + 2);
@@ -9045,7 +8986,6 @@ function groupTables(lines) {
       ln.cells.forEach((c, j) => put(ks[j], c));
       prev = ln; return true;
     };
-    /* cells that are vertically centred start on a line above the first full row */
     const pre = []; let b = out.length - 1, ay = l.y;
     while (b >= 0 && pre.length < 3) {
       const e = out[b]; if (!e.line || e.line.cells.length !== 1 || e.line.marker) break;
@@ -9105,6 +9045,7 @@ function buildBlocks(pages) {
     cur = null;
   };
   pages.forEach((page, pi) => {
+    if (page.ocrBlocks && page.ocrBlocks.length) { push(); page.ocrBlocks.forEach(b => out.push({ ...b, page: pi })); prev = null; return; }
     if (page.img) { push(); out.push({ t: 'img', src: page.img, text: '', page: pi }); prev = null; return; }
     page.elems.forEach(e => {
       if (e.table) { push(); tableBlocks(e.table, out, pi); prev = null; return; }
@@ -9112,8 +9053,10 @@ function buildBlocks(pages) {
       const chap = CHAPTER_RE.test(l.text) && l.text.length < 70 && !/[.,;]$/.test(l.text) && !l.marker;
       const isHead = l.text.length < 140 && /\p{L}/u.test(l.text) && (l.size >= body * 1.16 || chap || l.caps);
       if (isHead) {
-        const lv = l.size < body * 1.16 && l.caps ? 3 : (l.size >= body * 1.45 || chap ? 1 : 2);
-        if (cur && cur.t === 'h' && prev && cur.lv === lv && Math.abs(prev.size - l.size) < 0.8 && sameFlow && l.y - prev.y < l.size * 1.9) cur.text += ' ' + l.text;
+        let lv = l.size < body * 1.16 && l.caps ? 3 : (l.size >= body * 1.45 || chap ? 1 : 2);
+        const titleJoin = pi === 0 && cur && cur.t === 'h' && cur.lv === 1 && l.size >= body * 1.35 && sameFlow && l.y - prev.y < Math.max(l.size, prev.size) * 2.2;
+        if (pi === 0 && lv === 1 && cur && cur.t === 'h' && !titleJoin && out.some(x => x.page === 0 && x.t === 'h' && x.lv === 1)) lv = 2;
+        if (titleJoin || (cur && cur.t === 'h' && prev && cur.lv === lv && Math.abs(prev.size - l.size) < 0.8 && sameFlow && l.y - prev.y < l.size * 1.9)) cur.text += ' ' + l.text;
         else { push(); cur = { t: 'h', lv, text: l.text, page: pi }; }
         prev = l; pv = pi; return;
       }
@@ -9127,8 +9070,8 @@ function buildBlocks(pages) {
         const prevIndented = l.rtl ? prev.right - prev.x1 > body * 0.9 : prev.x0 - prev.left > body * 0.9;
         const gap = l.y - prev.y;
         if (sameFlow && gap > leading * 1.42) fresh = true;
-        else if (sameFlow && gap > leading * 1.12 && prev.text.length < 70 && l.text.length < 70 && !/[.!?:,;]$/.test(prev.text)) fresh = true; /* label lists */
-        else if (cur.t === 'li' && cur.tx != null && !l.rtl && cur.tx - cur.mx > l.size * 0.4 && l.x0 < cur.tx - l.size * 0.7) fresh = true; /* back at the margin: the list ended */
+        else if (sameFlow && gap > leading * 1.12 && prev.text.length < 70 && l.text.length < 70 && !/[.!?:,;]$/.test(prev.text)) fresh = true;
+        else if (cur.t === 'li' && cur.tx != null && !l.rtl && cur.tx - cur.mx > l.size * 0.4 && l.x0 < cur.tx - l.size * 0.7) fresh = true;
         else if (indented && !prevIndented && cur.t !== 'li') fresh = true;
         else if (ended && prevShort) fresh = true;
         else if (!sameFlow && ended && indented) fresh = true;
@@ -9152,7 +9095,7 @@ function buildBlocks(pages) {
   return out;
 }
 
-/* ---------- font weight / style from the PDF's own fonts ---------- */
+/* ---------- font weight / style & page diagnostics ---------- */
 async function fontFlags(page, name) {
   let v = { b: 0, i: 0 };
   try {
@@ -9163,41 +9106,114 @@ async function fontFlags(page, name) {
   } catch (e) { /* no style info: plain text */ }
   return v;
 }
-/* a text layer that exists but is garbage (bad hidden OCR, broken font maps) */
+function hasRasterImage(ops, pdfjs) {
+  if (!ops || !ops.fnArray || !pdfjs || !pdfjs.OPS) return true;
+  const O = pdfjs.OPS;
+  for (let k = 0; k < ops.fnArray.length; k++) {
+    const fn = ops.fnArray[k];
+    if (fn === O.paintImageXObject || fn === O.paintInlineImageXObject || fn === O.paintImageMaskXObject || fn === O.paintImageXObjectRepeat || fn === O.paintImageMaskXObjectRepeat) return true;
+  }
+  return false;
+}
+/* Catch bad hidden OCR or broken font encodings on pass 1 */
 function layerBad(items) {
-  const t = items.map(i => i.str).join(''), n = t.replace(/\s/g, '').length;
+  const t = items.map(i => i.str).join(' '), n = t.replace(/\s/g, '').length;
   if (n < 40) return false;
   const good = (t.match(/[\p{L}\p{N}]/gu) || []).length, odd = (t.match(/[\uE000-\uF8FF\uFFFD\u0000-\u001F]/g) || []).length;
   const words = items.flatMap(i => i.str.split(/\s+/)).filter(Boolean), avg = n / Math.max(1, words.length);
-  return good / n < 0.6 || odd / n > 0.12 || (words.length > 40 && avg < 2.2);
+  if (good / n < 0.6 || odd / n > 0.12 || (words.length > 40 && avg < 2.2) || (n >= 80 && avg > 22 && !/https?:\/\//i.test(t))) return true;
+  if (n >= 80) {
+    const latin = (t.match(/[A-Za-z]/g) || []).length;
+    if (latin > good * 0.7 && latin >= 50) {
+      const vowels = (t.match(/[aeiouyAEIOUY]/g) || []).length;
+      if (vowels / latin < 0.13 || vowels / latin > 0.68) return true;
+      if (words.length >= 10) {
+        const noisy = words.filter(w => /[A-Za-z][0-9@#$%^&*_~|\\]{1,2}[A-Za-z]/.test(w)).length;
+        if (noisy / words.length > 0.10) return true;
+      }
+    }
+  }
+  return false;
 }
 
-/* ---------- OCR ---------- */
-function enhance(cv) {                       /* grayscale + contrast stretch: clearer ink for the OCR engine */
+/* ---------- OCR: preprocessing, parallel worker pool, adaptive DPI ---------- */
+function enhance(cv, binarize) {
   const g = cv.getContext('2d', { willReadFrequently: true }), w = cv.width, h = cv.height, im = g.getImageData(0, 0, w, h), d = im.data, hist = new Uint32Array(256);
-  for (let i = 0; i < d.length; i += 4) { const v = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000 | 0; d[i] = v; hist[v]++; }
+  const gray = new Uint8Array(w * h);
+  for (let i = 0, p = 0; i < d.length; i += 4, p++) { const v = (d[i] * 299 + d[i + 1] * 587 + d[i + 2] * 114) / 1000 | 0; gray[p] = v; hist[v]++; }
   const n = w * h; let lo = 0, hi = 255, acc = 0;
   while (lo < 254 && (acc += hist[lo]) < n * 0.01) lo++;
   acc = 0; while (hi > 1 && (acc += hist[hi]) < n * 0.01) hi--;
   const span = Math.max(40, hi - lo);
-  for (let i = 0; i < d.length; i += 4) { const v = Math.max(0, Math.min(255, (d[i] - lo) * 255 / span)); d[i] = d[i + 1] = d[i + 2] = v; }
+  for (let p = 0; p < n; p++) gray[p] = Math.max(0, Math.min(255, (gray[p] - lo) * 255 / span));
+  if (binarize && w > 32 && h > 32) {
+    /* Bradley integral-image adaptive threshold: cleans shadows, yellow paper & low-contrast scans */
+    const integ = new Float64Array((w + 1) * (h + 1));
+    for (let y = 0; y < h; y++) {
+      let row = 0;
+      for (let x = 0; x < w; x++) {
+        row += gray[y * w + x];
+        integ[(y + 1) * (w + 1) + (x + 1)] = integ[y * (w + 1) + (x + 1)] + row;
+      }
+    }
+    const r = Math.max(8, Math.min(28, (w / 60) | 0)), T = 0.86;
+    for (let y = 0; y < h; y++) {
+      const y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r);
+      for (let x = 0; x < w; x++) {
+        const x0 = Math.max(0, x - r), x1 = Math.min(w - 1, x + r);
+        const cnt = (x1 - x0 + 1) * (y1 - y0 + 1);
+        const sum = integ[(y1 + 1) * (w + 1) + (x1 + 1)] - integ[y0 * (w + 1) + (x1 + 1)] - integ[(y1 + 1) * (w + 1) + x0] + integ[y0 * (w + 1) + x0];
+        const v = gray[y * w + x] * cnt < sum * T ? 0 : 255;
+        const i = y * w * 4 + x * 4;
+        d[i] = d[i + 1] = d[i + 2] = v;
+      }
+    }
+  } else {
+    for (let p = 0, i = 0; p < n; p++, i += 4) d[i] = d[i + 1] = d[i + 2] = gray[p];
+  }
   g.putImageData(im, 0, 0);
 }
-let w2 = null, w2lang = '', w2log = null;
-async function recognize(image, lang, onp) {
+
+const POOL_MAX = (typeof navigator !== 'undefined' && navigator.deviceMemory && navigator.deviceMemory <= 2) ? 1 : Math.min(3, Math.max(1, (typeof navigator !== 'undefined' && navigator.hardwareConcurrency >= 4) ? 3 : 2));
+const pool = [];
+let poolLang = '';
+async function makeWorker(lang, slot) {
   await loadScript(LIBS.tesseract);
-  if (!w2 || w2lang !== lang) {
-    if (w2) { try { await w2.terminate(); } catch (e) { /* ignore */ } w2 = null; }
-    const mk = o => Tesseract.createWorker(lang, 1, { ...o, logger: m => w2log && w2log(m) });
-    try { w2 = await mk({ workerPath: ASSET('vendor/tesseract/worker.min.js'), corePath: ASSET('vendor/tesseract/core/'), langPath: ASSET('vendor/tesseract/lang/'), workerBlobURL: false, gzip: true }); }
-    catch (e) { if (!navigator.onLine) throw e; w2 = await mk({}); }
-    w2lang = lang;
-    try { await w2.setParameters({ preserve_interword_spaces: '1', user_defined_dpi: '300' }); } catch (e) { /* older build */ }
-  }
-  w2log = m => { if (onp && m.status === 'recognizing text') onp(m.progress); };
-  const { data } = await w2.recognize(image, {}, { text: true, blocks: true });
-  return data;
+  const mk = o => Tesseract.createWorker(lang, 1, { ...o, logger: m => slot.onp && m.status === 'recognizing text' && slot.onp(m.progress) });
+  let w;
+  try { w = await mk({ workerPath: ASSET('vendor/tesseract/worker.min.js'), corePath: ASSET('vendor/tesseract/core/'), langPath: ASSET('vendor/tesseract/lang/'), workerBlobURL: false, gzip: true }); }
+  catch (e) { if (!navigator.onLine) throw e; w = await mk({}); }
+  try { await w.setParameters({ preserve_interword_spaces: '1', user_defined_dpi: '300' }); } catch (e) {}
+  return w;
 }
+async function resetPool(lang) {
+  if (poolLang && poolLang !== lang) {
+    while (pool.length) { const s = pool.pop(); try { await s.w?.terminate(); } catch {} }
+  }
+  poolLang = lang;
+}
+async function recognize(image, lang, onp) {
+  await resetPool(lang);
+  let slot = pool.find(s => !s.busy);
+  if (!slot && pool.length < POOL_MAX) {
+    slot = { busy: true, onp: null, w: null };
+    pool.push(slot);
+    try { slot.w = await makeWorker(lang, slot); }
+    catch (e) { pool.splice(pool.indexOf(slot), 1); throw e; }
+  }
+  while (!slot) {
+    await new Promise(r => setTimeout(r, 40));
+    slot = pool.find(s => !s.busy);
+  }
+  slot.busy = true; slot.onp = onp;
+  try {
+    const { data } = await slot.w.recognize(image, {}, { text: true, blocks: true });
+    return data;
+  } finally {
+    slot.onp = null; slot.busy = false;
+  }
+}
+
 /* OCR lines -> positioned words in PDF points, so the very same layout code reads them */
 function wordsToItems(data, s) {
   const lines = (data.lines && data.lines.length ? data.lines : (data.blocks || []).flatMap(b => (b.paragraphs || []).flatMap(p => p.lines || []))).filter(l => l.words && l.words.length && l.bbox);
@@ -9218,69 +9234,84 @@ function wordsToItems(data, s) {
   return { items, dropped, conf: cn ? cs / cn : 0 };
 }
 function thumb(cv, W) {
-  const k = Math.min(1, Math.min(2200, W * 2.2) / cv.width), t = document.createElement('canvas');
+  const k = Math.min(1, Math.min(1800, W * 2) / cv.width), t = document.createElement('canvas');
   t.width = Math.round(cv.width * k); t.height = Math.round(cv.height * k);
   t.getContext('2d').drawImage(cv, 0, 0, t.width, t.height);
-  return t.toDataURL('image/jpeg', 0.78);
+  return t.toDataURL('image/jpeg', 0.76);
 }
-async function ocrPage(page, vp, opts, onp) {
-  if (window.BCOffline && !BCOffline.ocrOk(opts.lang)) { const e = new Error('OCR language not downloaded'); e.skip = true; throw e; }
-  let s = (+opts.ocrDpi || 300) / 72; s = Math.min(s, Math.sqrt(14e6 / (vp.width * vp.height)), 6);
+async function renderToCanvas(page, vp, dpi) {
+  let s = dpi / 72; s = Math.min(s, Math.sqrt(14e6 / (vp.width * vp.height)), 6);
   const cv = document.createElement('canvas'); cv.width = Math.round(vp.width * s); cv.height = Math.round(vp.height * s);
   const g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
   await page.render({ canvasContext: g, viewport: page.getViewport({ scale: s }) }).promise;
-  enhance(cv);
-  const r = wordsToItems(await recognize(cv, opts.lang, onp), s);
-  if (!r.items.length) r.thumb = thumb(cv, vp.width);
+  return { cv, s };
+}
+async function visionOcrPage(page, vp) {
+  const cfg = typeof AI !== 'undefined' ? AI.cfg() : {};
+  if (!cfg.key || !navigator.onLine) return null;
+  const { cv } = await renderToCanvas(page, vp, 150);
+  const b64 = thumb(cv, 720).split(',')[1];
+  cv.width = cv.height = 0;
+  const r = await fetch(cfg.url || 'https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': cfg.key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
+    body: JSON.stringify({
+      model: cfg.model || 'claude-sonnet-4-6',
+      max_tokens: 4000,
+      messages: [{ role: 'user', content: [
+        { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: b64 } },
+        { type: 'text', text: 'Transcribe this book page accurately into clean Markdown (# / ## headings, **bold**, *italic*, - bullets, 1. numbered lists). Omit running headers/page numbers. If this page is purely a decorative cover or artwork with no readable body text, reply ONLY with [IMAGE].' }
+      ] }]
+    })
+  });
+  if (!r.ok) throw new Error('Vision OCR HTTP ' + r.status);
+  const j = await r.json();
+  const txt = (j.content || []).map(x => x.text || '').join('').trim();
+  if (!txt || /^\[IMAGE\]$/i.test(txt)) return { items: [], ocrBlocks: null, dropped: 0, conf: 95, art: true };
+  return { items: [], ocrBlocks: mdToBlocks(txt), dropped: 0, conf: 95 };
+}
+async function ocrPage(page, vp, opts, onp) {
+  if (opts.visionOcr && typeof AI !== 'undefined' && AI.cfg().key && navigator.onLine) {
+    try {
+      const v = await visionOcrPage(page, vp);
+      if (v) { if (v.art) v.thumb = await renderThumb(page, vp); return v; }
+    } catch (e) { console.warn('Vision OCR fallback to local:', e); }
+  }
+  if (window.BCOffline && !BCOffline.ocrOk(opts.lang)) { const e = new Error('OCR language not downloaded'); e.skip = true; throw e; }
+  const targetDpi = opts.force300 ? 300 : (+opts.ocrDpi || 200);
+  const firstDpi = opts.force300 ? 300 : Math.min(200, targetDpi);
+  const { cv, s } = await renderToCanvas(page, vp, firstDpi);
+  enhance(cv, !!opts.binarize);
+  let r = wordsToItems(await recognize(cv, opts.lang, onp), s);
+  const letters = r.items.reduce((a, i) => a + (i.str.match(/\p{L}/gu) || []).length, 0);
+  /* Adaptive upscale: only re-run at 300 DPI + adaptive thresholding if 200 DPI had shaky confidence on real text */
+  if (!opts.force300 && targetDpi >= 280 && r.conf < 68 && letters >= 12) {
+    const hi = await renderToCanvas(page, vp, 300);
+    enhance(hi.cv, true);
+    const r2 = wordsToItems(await recognize(hi.cv, opts.lang, onp), hi.s);
+    if (r2.items.length * r2.conf >= r.items.length * r.conf) r = r2;
+    if (!r.items.length) r.thumb = thumb(hi.cv, vp.width);
+    hi.cv.width = hi.cv.height = 0;
+  }
+  if (!r.items.length && !r.thumb) r.thumb = thumb(cv, vp.width);
   cv.width = cv.height = 0;
   return r;
 }
 async function renderThumb(page, vp) {
-  const s = Math.min(2.2, 2200 / vp.width), cv = document.createElement('canvas');
+  const s = Math.min(2, 1800 / vp.width), cv = document.createElement('canvas');
   cv.width = Math.round(vp.width * s); cv.height = Math.round(vp.height * s);
   const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height);
   await page.render({ canvasContext: g, viewport: page.getViewport({ scale: s }) }).promise;
-  return cv.toDataURL('image/jpeg', 0.78);
+  return cv.toDataURL('image/jpeg', 0.76);
 }
 
 /* ---------- the PDF -> book conversion ---------- */
-async function convertDoc(doc, pdfjs, opts, progress) {
-  const st = { ocr: 0, img: 0, low: 0, bad: 0, fail: 0, off: 0, dropped: 0, tables: 0 };
-  const wantOcr = !!(opts.forceOcr || opts.ocr), fc = new Map(), pages = [];
-  for (let n = 1; n <= doc.numPages; n++) {
-    progress(n / doc.numPages * 0.9, `Reading page ${n} of ${doc.numPages}`);
-    const page = await doc.getPage(n), vp = page.getViewport({ scale: 1 }), tc = await page.getTextContent();
-    const raw = tc.items.filter(i => i.str && i.str.trim());
-    for (const nm of new Set(raw.map(i => i.fontName))) if (!fc.has(nm)) fc.set(nm, await fontFlags(page, nm));
-    let items = raw.map(i => {
-      const m = pdfjs.Util.transform(vp.transform, i.transform), f = fc.get(i.fontName) || {};
-      return { str: i.str, x: m[4], y: m[5], w: i.width, size: Math.hypot(m[2], m[3]) || i.height || 10, rtl: i.dir === 'rtl', skew: Math.abs(m[1]) > Math.abs(m[0]), b: f.b, i: f.i };
-    }).filter(i => !i.skew);
-    const chars = items.reduce((a, i) => a + i.str.length, 0), noText = chars < 25, bad = !noText && layerBad(items);
-    const useOcr = wantOcr && (noText || bad || !!opts.forceOcr);
-    const info = { H: vp.height, W: vp.width, items, img: null };
-    if (useOcr || noText) {
-      let ink = true;
-      if (noText && !opts.forceOcr) { const ops = await page.getOperatorList(); ink = ops.fnArray.length > 4; }
-      if (ink && useOcr) {
-        try {
-          const r = await ocrPage(page, vp, opts, p => progress(n / doc.numPages * 0.9, `Scanned page ${n} of ${doc.numPages}: OCR ${Math.round(p * 100)}%`));
-          st.dropped += r.dropped;
-          if (r.items.length) { info.items = r.items; st.ocr++; if (bad) st.bad++; if (r.conf < 55) st.low++; }
-          else if (noText) { info.img = r.thumb; st.img++; } else st.fail++;
-        } catch (e) {
-          console.warn('OCR failed on page ' + n, e); st.fail++;
-          if (noText) { try { info.img = await renderThumb(page, vp); st.img++; } catch (x) { /* blank */ } }
-        }
-      } else if (ink && noText) { try { info.img = await renderThumb(page, vp); st.img++; st.off++; } catch (x) { /* blank */ } }
-    }
-    info.lines = info.img ? [] : pageLines(info.items, vp.width, opts);
-    pages.push(info);
-    page.cleanup();
-  }
+let lastConv = null;
+async function finalizeDoc(doc, pages, opts, st, progress) {
   progress(0.95, 'Rebuilding headings, lists and tables');
   const removed = opts.strip ? stripRunningText(pages) : 0;
-  pages.forEach(p => { p.elems = groupTables(p.lines); p.elems.forEach(e => e.table && st.tables++); });
+  st.tables = 0;
+  pages.forEach(p => { p.elems = p.ocrBlocks || p.img ? [] : groupTables(p.lines); p.elems.forEach(e => e.table && st.tables++); });
   const blocks = buildBlocks(pages);
   const outline = await doc.getOutline().catch(() => null);
   if (outline) {
@@ -9306,10 +9337,108 @@ async function convertDoc(doc, pdfjs, opts, progress) {
   if (st.img) notes.push(`${st.img} pages kept as images`);
   if (window) window.__convWarn = st;
   const junk = v => (/^\(?(untitled|anonymous|unknown|unspecified)\)?$|^microsoft word|\.(docx?|pdf|indd)$/i.test(v) ? '' : v);
-  await doc.destroy();
   return { blocks, title: junk(title), author: junk(clean(meta && meta.info && meta.info.Author)), notes: notes.join(' \u00B7 '), stats: st };
 }
-window.BCCore = { convertDoc, pageLines, groupTables, buildBlocks };
+
+async function convertDoc(doc, pdfjs, opts, progress, rawBuf) {
+  const st = { ocr: 0, img: 0, low: 0, bad: 0, fail: 0, off: 0, dropped: 0, tables: 0, flagged: [] };
+  const wantOcr = !!(opts.forceOcr || opts.ocr), fc = new Map(), pages = [];
+  const jobs = [];
+  let textPages = 0;
+
+  /* Phase 1: fast text-layer scan across all pages */
+  for (let n = 1; n <= doc.numPages; n++) {
+    progress(n / doc.numPages * 0.45, `Scanning page ${n} of ${doc.numPages}`);
+    const page = await doc.getPage(n), vp = page.getViewport({ scale: 1 }), tc = await page.getTextContent();
+    const raw = tc.items.filter(i => i.str && i.str.trim());
+    for (const nm of new Set(raw.map(i => i.fontName))) if (!fc.has(nm)) fc.set(nm, await fontFlags(page, nm));
+    const items = raw.map(i => {
+      const m = pdfjs.Util.transform(vp.transform, i.transform), f = fc.get(i.fontName) || {};
+      return { str: i.str, x: m[4], y: m[5], w: i.width, size: Math.hypot(m[2], m[3]) || i.height || 10, rtl: i.dir === 'rtl', skew: Math.abs(m[1]) > Math.abs(m[0]), b: f.b, i: f.i };
+    }).filter(i => !i.skew);
+    const chars = items.reduce((a, i) => a + i.str.length, 0);
+    const bad = chars >= 25 && layerBad(items);
+    let hasImg = false, hasOps = false;
+    if (chars < 25) {
+      const ops = await page.getOperatorList();
+      hasImg = hasRasterImage(ops, pdfjs);
+      hasOps = ops.fnArray.length > 4;
+    }
+    /* Short text pages with zero raster images (e.g. "Appendix", "Part II") are real text, never scans */
+    const noText = (chars === 0 && hasOps) || (chars < 25 && hasImg);
+    if (!noText && !bad) textPages++;
+    const info = { H: vp.height, W: vp.width, items, img: null, ocrBlocks: null };
+    if (opts.forceOcr || bad || (noText && wantOcr)) {
+      jobs.push({ idx: n - 1, n, vp, noText, bad, hasImg, chars });
+    } else if (noText && hasImg) {
+      if (opts._thumb) { try { const im = await opts._thumb(page, vp, n); if (im) { info.img = im; st.img++; } } catch {} }
+      else { try { info.img = await renderThumb(page, vp); st.img++; st.off++; st.flagged.push(n); } catch {} }
+    }
+    info.lines = (info.img || opts.forceOcr || bad || (noText && wantOcr)) ? [] : pageLines(info.items, vp.width, opts);
+    pages.push(info);
+    page.cleanup();
+  }
+
+  /* Phase 2: parallel OCR only for pages that actually need it */
+  if (jobs.length) {
+    let cursor = 0, done = 0;
+    const workers = Array.from({ length: Math.min(POOL_MAX, jobs.length) }, async () => {
+      while (cursor < jobs.length) {
+        const job = jobs[cursor++];
+        const page = await doc.getPage(job.n);
+        const info = pages[job.idx];
+        try {
+          const runOcr = opts._ocrPage || ocrPage;
+          const mkThumb = opts._thumb || renderThumb;
+          const r = await runOcr(page, job.vp, opts, p => {
+            progress(0.45 + 0.45 * ((done + p * 0.8) / jobs.length), `OCR ${done + 1} of ${jobs.length} (page ${job.n}): ${Math.round(p * 100)}%`);
+          }, job.n);
+          st.dropped += r.dropped || 0;
+          if (r.ocrBlocks && r.ocrBlocks.length) {
+            info.ocrBlocks = r.ocrBlocks; st.ocr++; if (job.bad) st.bad++;
+          } else if (r.items && r.items.length) {
+            const alpha = r.items.reduce((a, i) => a + (i.str.match(/\p{L}/gu) || []).length, 0);
+            const isArtNoise = job.noText && job.hasImg && (job.n === 1 || textPages >= 5) && r.conf < 50 && alpha < 24;
+            if (isArtNoise) {
+              const im = r.thumb || await mkThumb(page, job.vp, job.n);
+              if (im) { info.img = im; st.img++; }
+            } else {
+              info.items = r.items;
+              info.lines = pageLines(info.items, job.vp.width, opts);
+              st.ocr++; if (job.bad) st.bad++;
+              if (r.conf < 55) { st.low++; st.flagged.push(job.n); }
+            }
+          } else if (job.noText) {
+            const im = r.thumb || await mkThumb(page, job.vp, job.n);
+            if (im) { info.img = im; st.img++; }
+            if (!r.art && !(job.n === 1 && textPages >= 5)) st.flagged.push(job.n);
+          } else {
+            st.fail++; st.flagged.push(job.n);
+            info.lines = pageLines(info.items, job.vp.width, opts);
+          }
+        } catch (e) {
+          console.warn('OCR failed on page ' + job.n, e);
+          st.fail++; st.flagged.push(job.n);
+          const mkThumb = opts._thumb || renderThumb;
+          if (job.noText) { try { const im = await mkThumb(page, job.vp, job.n); if (im) { info.img = im; st.img++; } } catch {} }
+          else info.lines = pageLines(info.items, job.vp.width, opts);
+        } finally {
+          done++;
+          progress(0.45 + 0.45 * (done / jobs.length), `OCR ${done} of ${jobs.length} pages`);
+          page.cleanup();
+        }
+      }
+    });
+    await Promise.all(workers);
+  }
+
+  st.flagged = [...new Set(st.flagged)].sort((a, b) => a - b);
+  const res = await finalizeDoc(doc, pages, opts, st, progress);
+  if (rawBuf !== false) lastConv = { pages, opts: { ...opts }, st, flagged: st.flagged.slice() };
+  await doc.destroy();
+  return res;
+}
+window.BCCore = { convertDoc, pageLines, groupTables, buildBlocks, layerBad, hasRasterImage };
 
 if (typeof App === 'undefined' || typeof document === 'undefined' || !document.body) return;
 
@@ -9318,16 +9447,62 @@ if (typeof App === 'undefined' || typeof document === 'undefined' || !document.b
    ===================================================================== */
 if (App.st.cols === undefined) App.st.cols = true;
 if (App.st.forceOcr === undefined) App.st.forceOcr = false;
-if (App.st.ocrDpi === undefined) App.st.ocrDpi = 300;
+if (App.st.ocrDpi === undefined) App.st.ocrDpi = 200;
+if (App.st.visionOcr === undefined) App.st.visionOcr = false;
 
-pdfToBook = async function (buf, opts, progress) {
-  progress(0.02, 'Loading PDF engine');
+async function loadPdfDoc(buf) {
   let PL = LIBS, pdfjs;
   try { pdfjs = await import(LIBS.pdf); } catch (e) { PL = LIBS_CDN; pdfjs = await import(LIBS_CDN.pdf); }
   pdfjs.GlobalWorkerOptions.workerSrc = PL.pdfWorker;
-  const doc = await pdfjs.getDocument({ data: buf, cMapUrl: PL.cmaps, cMapPacked: true, standardFontDataUrl: PL.fonts, isEvalSupported: false }).promise;
-  return convertDoc(doc, pdfjs, opts, progress);
+  const doc = await pdfjs.getDocument({ data: buf.slice(0), cMapUrl: PL.cmaps, cMapPacked: true, standardFontDataUrl: PL.fonts, isEvalSupported: false }).promise;
+  return { doc, pdfjs };
+}
+
+pdfToBook = async function (buf, opts, progress) {
+  progress(0.02, 'Loading PDF engine');
+  const { doc, pdfjs } = await loadPdfDoc(buf);
+  return convertDoc(doc, pdfjs, opts, progress, true);
 };
+
+async function retryFlaggedPages() {
+  if (!lastConv || !lastConv.flagged.length || !App.book || !App.lastFile) return;
+  const list = lastConv.flagged.slice();
+  busy(`Re-OCRing ${list.length} flagged page${list.length > 1 ? 's' : ''} at 300 DPI`, 0.05);
+  try {
+    const buf = await App.lastFile.arrayBuffer();
+    const { doc } = await loadPdfDoc(buf);
+    const retryOpts = { ...App.st, ocr: true, force300: true, binarize: true };
+    const st = { ...lastConv.st, low: 0, fail: 0, flagged: [] };
+    for (let k = 0; k < list.length; k++) {
+      const n = list[k], page = await doc.getPage(n), vp = page.getViewport({ scale: 1 }), info = lastConv.pages[n - 1];
+      busy(`Retrying page ${n} (${k + 1}/${list.length})`, 0.1 + 0.8 * (k / list.length));
+      try {
+        const r = await ocrPage(page, vp, retryOpts, p => busy(`Retrying page ${n} (${k + 1}/${list.length}): ${Math.round(p * 100)}%`, 0.1 + 0.8 * ((k + p) / list.length)));
+        info.img = null; info.ocrBlocks = null;
+        if (r.ocrBlocks && r.ocrBlocks.length) { info.ocrBlocks = r.ocrBlocks; st.ocr++; }
+        else if (r.items && r.items.length) {
+          info.items = r.items; info.lines = pageLines(info.items, vp.width, retryOpts); st.ocr++;
+          if (r.conf < 50) { st.low++; st.flagged.push(n); }
+        } else { info.img = r.thumb || await renderThumb(page, vp); st.img++; }
+      } catch (e) { console.warn('Retry OCR failed on page ' + n, e); st.fail++; st.flagged.push(n); }
+      page.cleanup();
+    }
+    const res = await finalizeDoc(doc, lastConv.pages, retryOpts, st, (p, m) => busy(m, p));
+    await doc.destroy();
+    res.blocks.forEach(b => delete b.page);
+    App.book.blocks = res.blocks;
+    App.book.notes = res.notes;
+    App.book.wc = 0;
+    lastConv.flagged = st.flagged.slice();
+    await DB.put(App.book);
+    await openBook_(App.book);
+    showToast(`Updated ${list.length} flagged page${list.length > 1 ? 's' : ''}`, 'success');
+    warn();
+  } catch (e) {
+    console.error(e);
+    showToast(e.message || 'Could not retry flagged pages', 'error');
+  } finally { busy(''); }
+}
 
 /* photos / screenshots imported as images use the same structured path */
 let lastImg = null;
@@ -9352,37 +9527,44 @@ function warn() {
   document.getElementById('bcOcrWarn')?.remove();
   if (!w || !App.book) return;
   const m = [], pl = n => n + (n === 1 ? ' page' : ' pages');
-  if (w.img) m.push(`${pl(w.img)} could not be read and ${w.img === 1 ? 'was' : 'were'} kept as picture${w.img === 1 ? '' : 's'}` + (w.off ? '. OCR is off, so scanned pages stay as images' : ''));
-  if (w.fail && !w.img) m.push(`OCR failed on ${pl(w.fail)}, so their original text layer was kept`);
-  if (w.low) m.push(`${pl(w.low)} had low OCR confidence, so some words may be wrong`);
+  const nFlag = (w.flagged && w.flagged.length) || 0;
+  if (w.off && w.img) m.push(`${pl(w.img)} kept as images (OCR is off)`);
+  else if (w.fail && !w.img) m.push(`OCR failed on ${pl(w.fail)}`);
+  else if (w.low) m.push(`${pl(w.low)} had low OCR confidence`);
   if (!m.length) return;
   const el = document.createElement('div'); el.id = 'bcOcrWarn'; el.className = 'toast-box show bc-pop'; el.style.bottom = '24px';
-  el.innerHTML = `<i class="ti ti-alert-triangle" style="color:#f59e0b;font-size:18px"></i><span>${m.join('. ')}.</span>${App.lastFile && !App.st.forceOcr ? '<button data-a="force">Force OCR and retry</button>' : ''}<button class="x" data-a="x" aria-label="Dismiss"><i class="ti ti-x"></i></button>`;
+  const retryBtn = (lastConv && nFlag) ? `<button data-a="retry">Retry ${pl(nFlag)} (300 DPI)</button>` : '';
+  const forceBtn = (App.lastFile && !App.st.forceOcr) ? '<button data-a="force">Force OCR all</button>' : '';
+  el.innerHTML = `<i class="ti ti-alert-triangle" style="color:#f59e0b;font-size:18px"></i><span>${m.join('. ')}.</span>${retryBtn}${forceBtn}<button class="x" data-a="x" aria-label="Dismiss"><i class="ti ti-x"></i></button>`;
   el.onclick = e => {
     const b = e.target.closest('[data-a]'); if (!b) return;
     el.remove();
-    if (b.dataset.a === 'force') { App.st.forceOcr = true; App.st.ocr = true; saveSettings(); importFile(App.lastFile); }
+    if (b.dataset.a === 'retry') retryFlaggedPages();
+    else if (b.dataset.a === 'force') { App.st.forceOcr = true; App.st.ocr = true; saveSettings(); importFile(App.lastFile); }
   };
   document.body.appendChild(el);
 }
 const _imp = importFile;
-importFile = async function () { window.__convWarn = null; const r = await _imp.apply(this, arguments); try { warn(); } catch (e) { /* cosmetic */ } return r; };
+importFile = async function () { window.__convWarn = null; lastConv = null; const r = await _imp.apply(this, arguments); try { warn(); } catch (e) { /* cosmetic */ } return r; };
 
 /* ---------- OCR + layout options back in the Import panel ---------- */
 const sw = (label, sub, key) => `<div class="irow wide"><span class="il">${label}<small>${sub}</small></span><button class="switch ${App.st[key] ? 'on' : ''}" role="switch" aria-checked="${!!App.st[key]}" aria-label="${label}" onclick="set('${key}',!App.st.${key})"><i></i></button></div>`;
 const cardHTML = () => {
   const b = App.book, langs = [['eng', 'English'], ['ara', 'Arabic'], ['eng+ara', 'English + Arabic'], ['fra', 'French'], ['deu', 'German'], ['spa', 'Spanish'], ['ita', 'Italian'], ['por', 'Portuguese']];
   return `<div class="bco2"><p class="section-label">CONVERSION</p>
-    ${sw('OCR scanned pages', 'Reads pages that have no text, or a broken one', 'ocr')}
-    ${sw('Force OCR on every page', 'Use when a PDF reads badly. Slower, ignores the text layer', 'forceOcr')}
+    ${sw('OCR scanned pages', 'Reads scanned pages and broken text layers automatically', 'ocr')}
+    ${sw('Force OCR on every page', 'Ignores the text layer on all pages', 'forceOcr')}
+    ${sw('AI Vision for scanned pages', 'Uses your Anthropic API key for cleaner OCR on scans', 'visionOcr')}
     ${sw('Remove headers &amp; page numbers', 'Repeated lines at the top and bottom of pages', 'strip')}
     ${sw('Detect two-column pages', 'Turn off if a table reads out of order', 'cols')}
     <div class="irow wide"><span class="il">OCR language</span><div class="insp-input-box"><select class="insp-select" onchange="set('lang',this.value)">${langs.map(([v, t]) => `<option value="${v}" ${App.st.lang === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
-    <div class="bco2-seg"><button class="${+App.st.ocrDpi === 200 ? 'on' : ''}" onclick="set('ocrDpi',200)">Fast · 200 DPI</button><button class="${+App.st.ocrDpi !== 200 ? 'on' : ''}" onclick="set('ocrDpi',300)">Best · 300 DPI</button></div>
+    <div class="bco2-seg"><button class="${+App.st.ocrDpi === 200 ? 'on' : ''}" onclick="set('ocrDpi',200)">Fast · 200 DPI</button><button class="${+App.st.ocrDpi !== 200 ? 'on' : ''}" onclick="set('ocrDpi',300)">Adaptive · up to 300 DPI</button></div>
     ${b && b.notes ? `<p class="bco2-note">${esc(b.format)} · ${b.blocks.length} blocks · ${esc(b.notes)}</p>` : ''}
+    ${lastConv && lastConv.flagged.length ? `<button class="insp-action-btn pri" onclick="document.querySelector('#bcOcrWarn [data-a=retry]')?.click() || window.__bcRetryFlagged?.()"><i class="ti ti-scan"></i> Retry ${lastConv.flagged.length} flagged page${lastConv.flagged.length > 1 ? 's' : ''}</button>` : ''}
     ${App.lastFile ? '<button class="insp-action-btn" onclick="importFile(App.lastFile)"><i class="ti ti-refresh"></i> Convert last file again</button>' : '<p class="bco2-note">Settings apply to the next file you add. To redo a book already in your library, remove it and add the PDF again.</p>'}
   </div>`;
 };
+window.__bcRetryFlagged = retryFlaggedPages;
 const _rv = renderVariants;
 renderVariants = function (pane, pill) {
   const r = _rv(pane, pill);
